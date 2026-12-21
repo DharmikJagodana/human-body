@@ -8,7 +8,7 @@ export const LEVELS = ['body', 'organ', 'tissue', 'cell', 'organelle', 'molecule
 /** Body systems shown when the whole body opens (the rest download when switched on). */
 /** Camera direction (and extra room, as fractions of the model's size) for models whose animation needs it:
  *  the eye is seen from its right side, with space in front for the object it looks at. */
-export const VIEWS = { eye: { dir: [-1, 0.18, 0.12], grow: [0, 0, 0.75] }, brain: { dir: [0.55, -0.55, -0.65] } };
+export const VIEWS = { eye: { dir: [-1, 0.18, 0.12], grow: [0, 0, 0.75] }, brain: { dir: [0.55, -0.55, -0.65] }, rhodopsin: { grow: [0, 0.4, 0] } };
 export const DEFAULT_SYSTEMS = ['skeleton', 'heart', 'respiratory', 'digestive', 'urinary', 'nervous', 'arteries', 'veins', 'lymphoid', 'reproductive'];
 /** The model files an item's view downloads first: for the whole body, its systems that start switched on. */
 export const modelFiles = it => (it.level === 'body' ? (anatomy?.systems || []).filter(s => DEFAULT_SYSTEMS.includes(s.id)).map(s => s.file)

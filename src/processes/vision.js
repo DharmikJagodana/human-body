@@ -6,6 +6,10 @@
 //   brain   at the optic chiasm the fibres from the nasal half of each retina cross, so each optic tract carries
 //           the opposite half of the view. The lateral geniculate body relays it along the optic radiation to
 //           the primary visual cortex at the back of the occipital lobe, ~60–100 ms after the light arrived.
+//   rhodopsin  a photon straightens 11-cis retinal to all-trans at the C11=C12 bond (~200 fs); the opsin's helices
+//           shift around it (metarhodopsin II, ~1 ms) and its cytoplasmic face switches on transducin G proteins
+//           one after another (hundreds per photon). Later the all-trans retinal leaves and the pigment epithelium
+//           returns it as 11-cis (the visual cycle). Times are stretched by many orders of magnitude.
 import { keys, smooth, gauss, centroid } from './kit.js';
 import { N_ } from '../i18n/index.js';
 
@@ -133,4 +137,80 @@ const visualPath = {
   },
 };
 
-export default { retina, visualPath };
+// ------------------------------------------------------------------ rhodopsin
+const FLIP = keys([[0, 0], [0.16, 0], [0.22, 1], [0.86, 1], [0.97, 0], [1, 0]]);
+const ACT = keys([[0, 0], [0.22, 0], [0.4, 1], [0.8, 1], [0.9, 0], [1, 0]]);
+const NT = 6;   // transducins drawn; really hundreds per photon
+const TD = p => Math.min(NT, Math.max(0, Math.floor((p - 0.45) / 0.05) + 1)) / NT * (1 - smooth((p - 0.86) / 0.1));
+
+const rhodopsin = {
+  title: N_('process.rhodopsin.light_switch'), rate: 1, period: 10, timeText: N_('common.not_time'),
+  setup(k) {
+    const { V, THREE } = k;
+    const opsin = k.one(/^opsin/i), ring = k.one(/retinal ring|ring end/i), tail = k.one(/retinal tail|tail, bonded/i);
+    if (!opsin || !ring || !tail) return { update() {} };
+    const op = k.pts([opsin], 4000), size = k.size([opsin]), up = V(0, 1, 0);
+    const top = Math.max(...op.map(q => q.y)), oc = centroid(op);
+    const rp = k.pts([ring], 800), tp = k.pts([tail], 600), rc = centroid(rp), tc = centroid(tp);
+    // the joint: the ring atom nearest the tail. Light straightens the bend there, so the ring end swings
+    // into line with the tail.
+    const pivot = rp.reduce((a, q) => (q.distanceTo(tc) < a.distanceTo(tc) ? q : a)).clone();
+    const tdir = pivot.clone().sub(tc).normalize(), rdir = rc.clone().sub(pivot).normalize();
+    const axis = V().crossVectors(rdir, tdir), ang = Math.max(0.7, Math.acos(Math.max(-1, Math.min(1, rdir.dot(tdir)))));   // at least ~40°, so the swing reads
+    if (axis.lengthSq() < 1e-8) axis.set(1, 0, 0); axis.normalize();
+    k.opacity(opsin, 0.3);
+    for (const m of k.find(/membrane/i)) k.opacity(m, 0.1);
+    for (const m of [ring, tail]) {   // the retinal is buried in the protein: draw it through everything
+      const mt = m.material, d0 = mt.depthTest, t0 = mt.transparent, o0 = m.renderOrder;
+      mt.depthTest = false; mt.transparent = true; m.renderOrder = 20;   // transparent pass, so it draws after the opsin
+      k.onDispose(() => { mt.depthTest = d0; mt.transparent = t0; m.renderOrder = o0; });
+    }
+    const rr = k.rig(ring), D = new THREE.Matrix4();
+    const gr = k.glow(ring), gt = k.glow(tail), go = k.glow(opsin);
+    const ro = k.rig(opsin), S = new THREE.Matrix4();   // the opsin swells a little as its helices shift
+    const photon = k.swarm(1, new THREE.SphereGeometry(size * 0.03, 12, 8), 0xffd84d, { emissive: 2 });
+    const from = rc.clone().add(V(size * 0.55, size * 0.3, size * 0.25));
+    const tds = k.swarm(NT, new THREE.SphereGeometry(size * 0.07, 14, 10), 0x46d0ff, { emissive: 1 });
+    const R = k.rng(11), dock = V(oc.x, top + size * 0.07, oc.z);
+    const tdd = Array.from({ length: NT }, (_, i) => V(Math.cos(i * 1.05 + R()), 0.35 + R() * 0.3, Math.sin(i * 1.05 + R())).normalize());
+    const P = V();
+    return {
+      update(p) {
+        const f = FLIP(p), a = ACT(p);
+        rr.set(k.rotAbout(pivot, axis, ang * smooth(f), D));
+        // photon: comes in, is absorbed at the retinal
+        const t = (p - 0.04) / 0.13;
+        if (t > 0 && t < 1) photon.set(0, P.copy(from).lerp(rc, t), 1); else photon.hide(0);
+        photon.commit();
+        const flash = gauss(p, 0.19, 0.03);
+        gr.uFlat.value.setRGB(1, 0.8, 0.2).multiplyScalar(1.4 * flash + 0.15 * f);
+        gt.uFlat.value.setRGB(1, 0.6, 0.15).multiplyScalar(0.8 * flash);
+        go.uFlat.value.setRGB(0.25, 0.45, 1).multiplyScalar(0.35 * a);
+        ro.set(k.stretchAbout(oc, up, 1 + 0.03 * a, 1 + 0.015 * a, S));
+        // transducins: each docks on the cytoplasmic face, is switched on and leaves
+        for (let i = 0; i < NT; i++) {
+          const t0 = 0.45 + i * 0.05, u = (p - t0) / 0.12;
+          if (u < -0.5 || u > 1 || p > 0.88) { tds.hide(i); continue; }
+          const d = tdd[i], far = size * 0.45;
+          if (u < 0) P.copy(dock).addScaledVector(d, far * (-u * 2));          // coming in
+          else P.copy(dock).addScaledVector(d, far * u * 1.2).addScaledVector(up, size * 0.1 * u);   // leaving, switched on
+          tds.set(i, P, u < 0 ? 0.8 : 1);
+        }
+        tds.commit();
+        tds.mesh.material.emissiveIntensity = 0.6 + 1.4 * a;
+      },
+      readout: {
+        key: [{ label: N_('process.key.light'), color: '#ffd84d' }, { label: N_('process.key.transducin'), color: '#46d0ff' }],
+        note: N_('process.rhodopsin.time_stretched'),
+        series: [
+          { label: N_('process.rhodopsin.active'), color: '#6f8bff', fn: ACT, min: -0.05, max: 1.15 },
+          { label: N_('process.rhodopsin.transducins_on'), color: '#46d0ff', fn: TD, min: -0.05, max: 1.15 },
+        ],
+        status: p => (p < 0.17 ? N_('process.rhodopsin.dark_11_cis') : p < 0.24 ? N_('process.rhodopsin.photon_flips')
+          : p < 0.44 ? N_('process.rhodopsin.opsin_shifts') : p < 0.86 ? N_('process.rhodopsin.transducin') : N_('process.rhodopsin.visual_cycle')),
+      },
+    };
+  },
+};
+
+export default { retina, visualPath, rhodopsin };

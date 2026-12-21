@@ -1549,7 +1549,7 @@ T['retina'] = dict(id='retina', level='tissue', title='Retina', size='~0.2 mm th
            ('amacrine_cells', 'Amacrine cells'), ('ganglion_cells', 'Ganglion cells'), ('nerve_fibres', 'Nerve fibre layer'), ('muller_cells', 'Müller glial cells'),
            ('inner_limiting_membrane', 'Inner limiting membrane'), ('pigment_epithelium', 'Pigment epithelium'), ('bruchs_membrane', "Bruch's membrane"),
            ('choriocapillaris', 'Choriocapillaris')],
-    parent='eye', children=['neuron'], anim='spin')
+    parent='eye', children=['rhodopsin', 'neuron'], anim='spin')
 
 REGISTRY = [
     (T['alveolus'], build_alveolus), (T['villus'], build_villus), (T['enterocyte'], build_enterocyte), (T['artery_wall'], build_artery_wall),

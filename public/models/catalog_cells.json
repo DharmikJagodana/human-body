@@ -3306,6 +3306,7 @@
    ],
    "parent": "eye",
    "children": [
+    "rhodopsin",
     "neuron"
    ],
    "anim": "spin"

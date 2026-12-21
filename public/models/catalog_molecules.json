@@ -979,6 +979,98 @@
    ]
   },
   {
+   "id": "rhodopsin",
+   "file": "mol_rhodopsin.glb",
+   "level": "molecule",
+   "title": "Rhodopsin",
+   "size": "~7.9 nm tall, 1 chain + retinal, ~2,800 heavy atoms",
+   "scale_m": 7.9e-09,
+   "units_per_nm": 0.2457,
+   "source": "PDB 1U19",
+   "summary": "Rhodopsin is the light detector of the rods. Each rod packs about 100 million of them into the stacked discs of its outer segment. The protein part, opsin, threads seven helices through the disc membrane and holds a small molecule made from vitamin A, 11-cis retinal, bent at one double bond. A single photon straightens it to all-trans in about 200 femtoseconds; the opsin changes shape around it and switches on hundreds of transducin proteins, starting the signal that ends with the rod releasing less glutamate.",
+   "facts": [
+    [
+     "~200 fs",
+     "for light to flip 11-cis retinal to all-trans, one of the fastest reactions in biology"
+    ],
+    [
+     "~2 in 3",
+     "absorbed photons that trigger the switch"
+    ],
+    [
+     "348",
+     "amino acids in opsin"
+    ],
+    [
+     "~100 million",
+     "rhodopsin molecules in one rod"
+    ]
+   ],
+   "parent": "retina",
+   "children": [],
+   "anim": "spin",
+   "labels": [
+    {
+     "text": "Retinal (11-cis): the light switch",
+     "pos": [
+      0.2703,
+      -0.2835,
+      0.1941
+     ]
+    },
+    {
+     "text": "Opsin: 7 helices through the membrane",
+     "pos": [
+      0.4508,
+      0.4897,
+      0.1333
+     ]
+    },
+    {
+     "text": "Cytoplasm side: transducin binds here",
+     "pos": [
+      0.0,
+      1.0194,
+      -0.0
+     ]
+    },
+    {
+     "text": "Inside the disc",
+     "pos": [
+      0.0,
+      -1.0164,
+      -0.0
+     ]
+    },
+    {
+     "text": "Disc membrane",
+     "pos": [
+      0.6319,
+      0.0468,
+      -0.0
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "opsin",
+     "text": "Opsin protein (7 helices through the membrane)"
+    },
+    {
+     "name": "retinal_ring",
+     "text": "Retinal: ring end"
+    },
+    {
+     "name": "retinal_tail",
+     "text": "Retinal: tail, bonded to lysine 296"
+    },
+    {
+     "name": "membrane",
+     "text": "Disc membrane (lipid bilayer)"
+    }
+   ]
+  },
+  {
    "id": "collagen",
    "file": "mol_collagen.glb",
    "level": "molecule",

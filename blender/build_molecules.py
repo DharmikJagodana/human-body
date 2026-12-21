@@ -1362,6 +1362,54 @@ def build_k_channel():
         parent='neuron', children=[], anim='spin'), protein_xyz=allx)
 
 
+# ---------------------------------------------------------------------- rhodopsin
+def build_rhodopsin():
+    """Bovine rhodopsin (1U19, chain A) in the disc membrane, cytoplasmic side up. The retinal is split at the
+    C11=C12 bond that light isomerises: ring end (C1-C11 and the methyls C16-C19) and tail (C12-C15, C20),
+    which is bonded to Lys296, so the process can swing the ring from 11-cis to all-trans."""
+    clear()
+    m = Model('rhodopsin')
+    A = read_atoms('1U19')
+    prot = sel(A, 'A', poly=True)
+    ret = [a for a in A if a['chain'] == 'A' and a['comp'] == 'RET']
+    P = arr(prot)
+    c, vt = pca_axes(P)
+    nrm = vt[0]
+    nterm = arr([a for a in prot if a['seq'] <= 30]).mean(0); cterm = arr([a for a in prot if a['seq'] >= 310]).mean(0)
+    if np.dot(cterm - nterm, nrm) < 0:
+        nrm = -nrm   # the C-terminus and the transducin-binding loops face the cytoplasm: up
+    rc = arr(ret).mean(0)
+    fr = Frame(c, make_R(nrm, face=rc - c))
+    ring_names = {'C%d' % i for i in list(range(1, 12)) + [16, 17, 18, 19]}
+    G = [Group('opsin', 'Opsin protein (7 helices through the membrane)', '#9d86d8', prot),
+         Group('retinal_ring', 'Retinal: ring end', '#ffcf3a', [a for a in ret if a['name'] in ring_names], mode='spacefill', rough=0.35),
+         Group('retinal_tail', 'Retinal: tail, bonded to lysine 296', '#ffa93a', [a for a in ret if a['name'] not in ring_names], mode='spacefill', rough=0.35)]
+    out = build_groups(G, fr, budget=70000, voxel_fine=0.6)
+    for g in G:
+        m.part(g.name, g.text)
+    px = out['opsin'][1]
+    zc = hydrophobic_center(prot, fr)
+    membrane(px, zc)
+    m.part('membrane', 'Disc membrane (lipid bilayer)')
+    rx = np.concatenate([out['retinal_ring'][1], out['retinal_tail'][1]])
+    m.label('Retinal (11-cis): the light switch', rx.mean(0) + np.array([11, -4, -5]))
+    m.label('Opsin: 7 helices through the membrane', surf_point(px, px, direction=[1, 0, 0.2]))
+    m.label('Cytoplasm side: transducin binds here', np.array([0, 0, px[:, 2].max() + 2]))
+    m.label('Inside the disc', np.array([0, 0, px[:, 2].min() - 2]))
+    m.label('Disc membrane', np.array([px[:, 0].max() + 8, 0, zc]))
+    finish_macro(m, out, '1U19', 'Rhodopsin', '~{nm} nm tall, 1 chain + retinal, ~{atoms} heavy atoms', dict(
+        summary=('Rhodopsin is the light detector of the rods. Each rod packs about 100 million of them into the stacked discs '
+                 'of its outer segment. The protein part, opsin, threads seven helices through the disc membrane and holds a small '
+                 'molecule made from vitamin A, 11-cis retinal, bent at one double bond. A single photon straightens it to all-trans '
+                 'in about 200 femtoseconds; the opsin changes shape around it and switches on hundreds of transducin proteins, '
+                 'starting the signal that ends with the rod releasing less glutamate.'),
+        facts=[['~200 fs', 'for light to flip 11-cis retinal to all-trans, one of the fastest reactions in biology'],
+               ['~2 in 3', 'absorbed photons that trigger the switch'],
+               ['348', 'amino acids in opsin'],
+               ['~100 million', 'rhodopsin molecules in one rod']],
+        parent='retina', children=[], anim='spin'), protein_xyz=px)
+
+
 # ---------------------------------------------------------------------- Na+/K+ pump
 def build_na_k_pump():
     clear()
@@ -1546,7 +1594,7 @@ BUILDERS = [('water', build_water), ('glucose', SMALL['glucose']), ('atp', SMALL
             ('hemoglobin', build_hemoglobin), ('actin', build_actin), ('collagen', build_collagen),
             ('k_channel', build_k_channel), ('aquaporin', build_aquaporin), ('nucleosome', build_nucleosome),
             ('antibody', build_antibody), ('myosin', build_myosin), ('na_k_pump', build_na_k_pump),
-            ('atp_synthase', build_atp_synthase)]
+            ('atp_synthase', build_atp_synthase), ('rhodopsin', build_rhodopsin)]
 
 
 def main():

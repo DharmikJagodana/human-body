@@ -145,6 +145,12 @@ export const STEPS = {
     ['Enzyme makers', 'Chief cells at the base store pepsinogen in zymogen granules.', /chief|zymogen/i],
     ['Hormone cells and blood', 'Enteroendocrine cells release hormones into capillaries in the lamina propria.', /enteroendocrine|capillar|lamina/i],
   ],
+  rhodopsin: [
+    ['A protein through the membrane', 'Opsin threads seven helices back and forth through the disc membrane, forming a pocket in the middle.', /opsin|membrane/i],
+    ['The light catcher', 'In that pocket sits retinal, made from vitamin A and bent at one double bond (11-cis). Its tail is bonded to lysine 296.', /retinal/i],
+    ['The switch', 'A photon straightens the retinal to all-trans. The pocket no longer fits, so the opsin changes shape and becomes active.', /retinal/i],
+    ['Amplifying the signal', 'On the cytoplasm side, active rhodopsin switches on hundreds of transducins, which lead to the closing of sodium channels in the rod.', /opsin/i],
+  ],
   retina: [
     ['Built back to front', 'Light crosses the clear inner layers first; the light-catching rods and cones sit at the very back, against the pigment epithelium.', /inner_limiting|nerve_fibres|ganglion/i],
     ['Rods and cones', 'Rhodopsin in the rod outer segments catches single photons in dim light; cones need more light but give colour and sharp detail.', /outer_segments/i],
@@ -248,11 +254,12 @@ export const STEPS = {
 export const TOURS = [
   { id: 'seeing', title: 'How we see', blurb: 'Light, lens, retina, optic nerve and the visual cortex: one look, step by step.',
     intro: 'Seeing takes about a tenth of a second. The cornea and lens focus light from an object into a small, upside-down image on the retina; rods and cones turn it into electrical signals; the retina\'s own nerve cells sharpen it; and the optic nerves carry it to the back of the brain, where the visual cortex starts to make sense of it.',
-    chain: ['body', 'eye', 'retina', 'brain'],
+    chain: ['body', 'eye', 'retina', 'rhodopsin', 'brain'],
     story: {
       body: 'Your eyes sit in bony sockets at the front of the skull, about 6 cm apart, so each sees the world from a slightly different angle. The brain uses that difference to judge depth.',
       eye: 'Light from the arrow is bent by the cornea and then by the lens, crosses inside the eye and lands upside down on the retina. In bright light the iris narrows the pupil; for something close the lens rounds up to keep the image sharp.',
       retina: 'At the back of the eye the light passes through clear nerve layers to the rods and cones. Rhodopsin catches it, the cells signal by releasing less glutamate, bipolar cells pass the change on and ganglion cells turn it into spikes.',
+      rhodopsin: 'Zoom into one rod and the catch itself is a single molecule. Inside rhodopsin, a photon straightens a bent vitamin-A molecule, retinal, in about 200 femtoseconds. The protein changes shape around it and switches on hundreds of transducins, which close the rod\'s sodium channels.',
       brain: 'The optic nerves meet at the chiasm, where half the fibres cross, so the left side of the brain gets the right half of the view. After a relay in the thalamus the signals reach the visual cortex at the back of the head, about a tenth of a second after the light reached the eye.',
     } },
   { id: 'oxygen', title: 'A breath of oxygen', blurb: 'From the lungs to the iron atom that carries O₂.', chain: ['body', 'lungs', 'alveolus', 'rbc', 'hemoglobin', 'heme', 'atom_Fe'] },
