@@ -1,0 +1,30 @@
+{
+  "name": "human-body",
+  "version": "1.0.0",
+  "description": "Open-source 3D explorer of the human body: real scanned organs down to cells, molecules and atoms.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DharmikJagodana/human-body.git"
+  },
+  "scripts": {
+    "draco": "node scripts/copy-draco.mjs",
+    "predev": "npm run draco",
+    "dev": "vite",
+    "prebuild": "npm run draco",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "node scripts/check-models.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "vite": "^6.4.6"
+  }
+}

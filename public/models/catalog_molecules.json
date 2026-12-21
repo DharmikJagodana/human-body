@@ -1,0 +1,1635 @@
+{
+ "items": [
+  {
+   "id": "water",
+   "file": "mol_water.glb",
+   "level": "molecule",
+   "title": "Water",
+   "size": "~0.28 nm per molecule (cluster shown ~0.8 nm, 12 molecules)",
+   "scale_m": 2.8e-10,
+   "units_per_nm": 2.42,
+   "source": "Built from measured gas-phase geometry (O–H 0.957 Å, H–O–H 104.5°); cluster on an ice-like lattice",
+   "summary": "Water is the most common molecule in your body: one oxygen atom sharing electrons with two hydrogen atoms in a bent shape. Oxygen pulls the shared electrons towards itself, so the oxygen end is slightly negative and the hydrogen ends slightly positive. Neighbouring molecules attract each other through these charges, forming the dashed hydrogen bonds shown. Those bonds make water an excellent solvent for blood plasma and cells and let it absorb a lot of heat, which helps keep body temperature steady.",
+   "facts": [
+    [
+     "~60%",
+     "of adult body mass is water"
+    ],
+    [
+     "104.5°",
+     "angle between the two O–H bonds"
+    ],
+    [
+     "0.096 nm",
+     "length of each O–H bond (0.957 Å)"
+    ],
+    [
+     "up to 4",
+     "hydrogen bonds per molecule (2 given, 2 received)"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Oxygen (slightly negative, δ−)",
+     "pos": [
+      0.0103,
+      0.1515,
+      0.1405
+     ]
+    },
+    {
+     "text": "Hydrogen (slightly positive, δ+)",
+     "pos": [
+      -0.1907,
+      0.1899,
+      0.1789
+     ]
+    },
+    {
+     "text": "Hydrogen bond",
+     "pos": [
+      -0.2658,
+      0.2616,
+      0.2647
+     ]
+    },
+    {
+     "text": "104.5° H–O–H angle",
+     "pos": [
+      -0.1107,
+      0.0063,
+      -0.0047
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "water_center",
+     "text": "One water molecule (H₂O)"
+    },
+    {
+     "name": "water_molecules",
+     "text": "Neighbouring water molecules"
+    },
+    {
+     "name": "hydrogen_bonds",
+     "text": "Hydrogen bonds"
+    }
+   ],
+   "parent": "plasma",
+   "children": [],
+   "anim": "spin"
+  },
+  {
+   "id": "glucose",
+   "file": "mol_glucose.glb",
+   "level": "molecule",
+   "title": "Glucose",
+   "size": "~1.1 nm across, C₆H₁₂O₆, 24 atoms",
+   "scale_m": 1.1e-09,
+   "units_per_nm": 2.4496,
+   "source": "RCSB ideal coordinates (GLC, α-D-glucose)",
+   "summary": "Glucose is the main sugar in your blood and the fuel most cells burn first. It is a ring of five carbon atoms and one oxygen atom with –OH groups sticking out, which make it dissolve easily in blood plasma. Gut cells absorb it from digested food, insulin helps cells take it in, and inside the cell its energy is captured as ATP.",
+   "facts": [
+    [
+     "C₆H₁₂O₆",
+     "formula: 6 carbon, 12 hydrogen, 6 oxygen atoms"
+    ],
+    [
+     "~4–5.5 mmol/L",
+     "normal fasting blood glucose (~70–100 mg/dL)"
+    ],
+    [
+     "~30–32",
+     "ATP made from one glucose with oxygen"
+    ],
+    [
+     "180 Da",
+     "molecular mass (180 g/mol)"
+    ]
+   ],
+   "parent": "plasma",
+   "children": [],
+   "anim": "spin",
+   "labels": [
+    {
+     "text": "Ring oxygen",
+     "pos": [
+      0.0835,
+      0.4851,
+      -0.1797
+     ]
+    },
+    {
+     "text": "Hydroxyl (–OH) groups make glucose dissolve in blood",
+     "pos": [
+      -0.3723,
+      0.6177,
+      0.3813
+     ]
+    },
+    {
+     "text": "Six-membered ring (5 carbons + 1 oxygen)",
+     "pos": [
+      -0.17,
+      0.1047,
+      -0.026
+     ]
+    },
+    {
+     "text": "CH₂OH group (carbon 6)",
+     "pos": [
+      0.6973,
+      0.0413,
+      -0.0772
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "carbon_ring",
+     "text": "Sugar ring with carbon backbone"
+    },
+    {
+     "name": "hydroxyl_groups",
+     "text": "Hydroxyl (–OH) groups"
+    }
+   ]
+  },
+  {
+   "id": "heme",
+   "file": "mol_heme.glb",
+   "level": "molecule",
+   "title": "Heme",
+   "size": "~1.8 nm across, C₃₄H₃₂FeN₄O₄, 75 atoms",
+   "scale_m": 1.8e-09,
+   "units_per_nm": 1.2537,
+   "source": "RCSB ideal coordinates (HEM)",
+   "summary": "Heme is the flat, ring-shaped molecule that gives blood its red colour. Four small rings (pyrroles) join into a large porphyrin ring, and their four nitrogen atoms hold one iron atom in the centre. In haemoglobin and myoglobin this iron binds an oxygen molecule; heme is also the active part of the cytochromes that make ATP in mitochondria.",
+   "facts": [
+    [
+     "1",
+     "iron atom at the centre, binding one O₂"
+    ],
+    [
+     "4",
+     "pyrrole rings joined into one porphyrin ring"
+    ],
+    [
+     "4",
+     "hemes in each haemoglobin molecule"
+    ],
+    [
+     "~616 Da",
+     "molecular mass (616 g/mol)"
+    ]
+   ],
+   "parent": "hemoglobin",
+   "children": [],
+   "anim": "spin",
+   "labels": [
+    {
+     "text": "Iron ion – binds one O₂",
+     "pos": [
+      0.1033,
+      0.0942,
+      0.0373
+     ]
+    },
+    {
+     "text": "Porphyrin ring (4 linked pyrroles)",
+     "pos": [
+      -0.1243,
+      0.516,
+      0.0267
+     ]
+    },
+    {
+     "text": "Propionate side chains",
+     "pos": [
+      -0.9463,
+      0.1155,
+      -0.0412
+     ]
+    },
+    {
+     "text": "Nitrogen atoms hold the iron",
+     "pos": [
+      -0.0809,
+      0.3379,
+      0.0297
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "iron",
+     "text": "Iron atom (Fe²⁺)"
+    },
+    {
+     "name": "porphyrin_ring",
+     "text": "Porphyrin ring"
+    },
+    {
+     "name": "side_chains",
+     "text": "Methyl, vinyl and propionate side groups"
+    }
+   ]
+  },
+  {
+   "id": "atp",
+   "file": "mol_atp.glb",
+   "level": "molecule",
+   "title": "ATP (adenosine triphosphate)",
+   "size": "~2.0 nm long, C₁₀H₁₆N₅O₁₃P₃, 47 atoms",
+   "scale_m": 2e-09,
+   "units_per_nm": 1.1228,
+   "source": "RCSB ideal coordinates (ATP)",
+   "summary": "ATP is the energy currency of every cell. It is made of the base adenine, the sugar ribose and a tail of three phosphate groups. Breaking off the last phosphate (making ADP) releases energy that powers muscle contraction, ion pumps and building new molecules; ATP synthase in the mitochondria then adds the phosphate back.",
+   "facts": [
+    [
+     "3",
+     "phosphate groups (α, β, γ)"
+    ],
+    [
+     "~30.5 kJ/mol",
+     "energy released by ATP → ADP + phosphate (standard conditions)"
+    ],
+    [
+     "~250 g",
+     "of ATP in the whole body at any moment"
+    ],
+    [
+     "~your body weight",
+     "of ATP recycled every day"
+    ]
+   ],
+   "parent": "cell",
+   "children": [],
+   "anim": "spin",
+   "labels": [
+    {
+     "text": "Adenine (base)",
+     "pos": [
+      -0.7953,
+      -0.1891,
+      -0.0086
+     ]
+    },
+    {
+     "text": "Ribose (sugar)",
+     "pos": [
+      -0.3836,
+      0.2138,
+      0.0197
+     ]
+    },
+    {
+     "text": "Three phosphate groups",
+     "pos": [
+      0.6364,
+      -0.1099,
+      0.0172
+     ]
+    },
+    {
+     "text": "Energy-rich bond: removing the last phosphate releases energy",
+     "pos": [
+      0.7064,
+      -0.2296,
+      -0.0946
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "adenine",
+     "text": "Adenine (base)"
+    },
+    {
+     "name": "ribose",
+     "text": "Ribose (sugar)"
+    },
+    {
+     "name": "phosphates",
+     "text": "Triphosphate tail (α, β, γ)"
+    }
+   ]
+  },
+  {
+   "id": "dna",
+   "file": "mol_dna.glb",
+   "level": "molecule",
+   "title": "DNA double helix",
+   "size": "~4.2 nm long × 2 nm wide, 12 base pairs, ~490 heavy atoms",
+   "scale_m": 4.2e-09,
+   "units_per_nm": 0.4443,
+   "source": "PDB 1BNA",
+   "summary": "DNA stores the genetic instructions in every cell nucleus. Two sugar–phosphate backbones (orange) wind around each other, and the bases in the middle pair up: A always with T and G always with C, held by hydrogen bonds. The order of these bases spells out genes; because each strand determines its partner, DNA can be copied exactly when a cell divides. This piece is the classic 12-base-pair \"Dickerson dodecamer\", the first B-DNA crystal structure.",
+   "facts": [
+    [
+     "~3.2 billion",
+     "base pairs in one copy of the human genome"
+    ],
+    [
+     "0.34 nm",
+     "rise per base pair along the helix"
+    ],
+    [
+     "~10.5",
+     "base pairs per full helical turn"
+    ],
+    [
+     "~2 m",
+     "of DNA in each human cell nucleus, if stretched out"
+    ]
+   ],
+   "parent": "nucleosome",
+   "children": [],
+   "anim": "spin",
+   "labels": [
+    {
+     "text": "Sugar–phosphate backbone",
+     "pos": [
+      0.4505,
+      -0.0894,
+      0.4152
+     ]
+    },
+    {
+     "text": "A–T base pair (2 hydrogen bonds)",
+     "pos": [
+      0.0468,
+      0.0394,
+      0.1892
+     ]
+    },
+    {
+     "text": "G–C base pair (3 hydrogen bonds)",
+     "pos": [
+      -0.0049,
+      0.4814,
+      0.1882
+     ]
+    },
+    {
+     "text": "Phosphate (negative charge)",
+     "pos": [
+      -0.3813,
+      -0.119,
+      0.2949
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "backbone_1",
+     "text": "Sugar–phosphate backbone (strand 1)"
+    },
+    {
+     "name": "backbone_2",
+     "text": "Sugar–phosphate backbone (strand 2)"
+    },
+    {
+     "name": "base_A",
+     "text": "Adenine (A)"
+    },
+    {
+     "name": "base_T",
+     "text": "Thymine (T)"
+    },
+    {
+     "name": "base_G",
+     "text": "Guanine (G)"
+    },
+    {
+     "name": "base_C",
+     "text": "Cytosine (C)"
+    }
+   ]
+  },
+  {
+   "id": "myoglobin",
+   "file": "mol_myoglobin.glb",
+   "level": "molecule",
+   "title": "Myoglobin",
+   "size": "~4.7 nm across, 1 chain, ~1,300 heavy atoms",
+   "scale_m": 4.7e-09,
+   "units_per_nm": 0.4062,
+   "source": "PDB 1MBN",
+   "summary": "Myoglobin is the oxygen store of muscle cells – it gives red meat and heart muscle their colour. It is a single protein chain folded into eight α-helices that cradle one heme group with an iron atom. Myoglobin grips oxygen more tightly than haemoglobin, so it takes O₂ from the blood and holds it until a hard-working muscle fibre needs it.",
+   "facts": [
+    [
+     "1",
+     "O₂ molecule bound per myoglobin"
+    ],
+    [
+     "153",
+     "amino acids in the chain"
+    ],
+    [
+     "~17,000 Da",
+     "molecular mass (about 17 kDa)"
+    ],
+    [
+     "1958",
+     "first protein structure ever solved (John Kendrew, sperm-whale myoglobin)"
+    ]
+   ],
+   "parent": "skeletal_fiber",
+   "children": [
+    "heme"
+   ],
+   "anim": "spin",
+   "labels": [
+    {
+     "text": "Heme with iron (binds O₂)",
+     "pos": [
+      0.0485,
+      0.2188,
+      0.2417
+     ]
+    },
+    {
+     "text": "Globin chain (153 amino acids)",
+     "pos": [
+      0.2789,
+      1.0515,
+      -0.2963
+     ]
+    },
+    {
+     "text": "Oxygen-binding pocket",
+     "pos": [
+      0.0153,
+      0.468,
+      0.7894
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "globin",
+     "text": "Globin protein chain (8 α-helices)"
+    },
+    {
+     "name": "heme",
+     "text": "Heme with iron"
+    }
+   ]
+  },
+  {
+   "id": "insulin",
+   "file": "mol_insulin.glb",
+   "level": "molecule",
+   "title": "Insulin (storage hexamer)",
+   "size": "~4.9 nm across, 6 insulin molecules + 2 Zn²⁺, ~2,400 heavy atoms",
+   "scale_m": 4.9e-09,
+   "units_per_nm": 0.3861,
+   "source": "PDB 4INS",
+   "summary": "Insulin is the hormone that lets cells take up glucose after a meal. It is made by beta cells in the pancreatic islets: each molecule is a small A chain and B chain joined by disulfide bridges. Inside the beta cells six insulin molecules pack around two zinc ions into this stable hexamer for storage; after release into the blood they separate into single active molecules that bind insulin receptors on muscle, fat and liver cells.",
+   "facts": [
+    [
+     "51",
+     "amino acids per insulin molecule (A 21 + B 30)"
+    ],
+    [
+     "3",
+     "disulfide bridges in each molecule (2 linking A and B)"
+    ],
+    [
+     "~5,800 Da",
+     "mass of one insulin molecule"
+    ],
+    [
+     "1921–22",
+     "insulin discovered and first used to treat diabetes (Banting & Best)"
+    ]
+   ],
+   "parent": "pancreas",
+   "children": [
+    "glucose"
+   ],
+   "anim": "spin",
+   "labels": [
+    {
+     "text": "One insulin molecule",
+     "pos": [
+      -0.7721,
+      0.6809,
+      0.2939
+     ]
+    },
+    {
+     "text": "A chain (21 amino acids)",
+     "pos": [
+      0.0707,
+      1.0109,
+      0.2444
+     ]
+    },
+    {
+     "text": "B chain (30 amino acids)",
+     "pos": [
+      -0.6024,
+      -0.5833,
+      0.8128
+     ]
+    },
+    {
+     "text": "Zinc ion holds the hexamer together",
+     "pos": [
+      -0.0138,
+      -0.0083,
+      0.4327
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "insulin_1",
+     "text": "Insulin molecule 1 (dark = A chain, light = B chain)"
+    },
+    {
+     "name": "insulin_2",
+     "text": "Insulin molecule 2 (dark = A chain, light = B chain)"
+    },
+    {
+     "name": "insulin_3",
+     "text": "Insulin molecule 3 (dark = A chain, light = B chain)"
+    },
+    {
+     "name": "insulin_4",
+     "text": "Insulin molecule 4 (dark = A chain, light = B chain)"
+    },
+    {
+     "name": "insulin_5",
+     "text": "Insulin molecule 5 (dark = A chain, light = B chain)"
+    },
+    {
+     "name": "insulin_6",
+     "text": "Insulin molecule 6 (dark = A chain, light = B chain)"
+    },
+    {
+     "name": "zinc_ions",
+     "text": "Zinc ions (2) on the 3-fold axis"
+    }
+   ]
+  },
+  {
+   "id": "k_channel",
+   "file": "mol_k_channel.glb",
+   "level": "molecule",
+   "title": "Potassium (K⁺) channel",
+   "size": "~5.7 nm tall, 4 subunits, ~2,800 heavy atoms",
+   "scale_m": 5.7e-09,
+   "units_per_nm": 0.2632,
+   "source": "PDB 1BL8",
+   "summary": "Potassium channels let K⁺ ions flow out of cells – this is what resets a nerve cell after each electrical signal (action potential). Four identical subunits form a pore through the membrane. At its narrowest point, the selectivity filter (amino acids T-V-G-Y-G), backbone oxygen atoms exactly fit a K⁺ ion that has lost its water shell, so K⁺ passes very fast while the smaller Na⁺ is kept out. This structure, KcsA from a bacterium, is the classic model for the channels in our neurons.",
+   "facts": [
+    [
+     "~100 million",
+     "K⁺ ions per second through one open channel"
+    ],
+    [
+     ">1,000×",
+     "more permeable to K⁺ than to Na⁺"
+    ],
+    [
+     "4",
+     "identical subunits around one central pore"
+    ],
+    [
+     "2003",
+     "Nobel Prize in Chemistry to Roderick MacKinnon for this structure"
+    ]
+   ],
+   "parent": "neuron",
+   "children": [],
+   "anim": "spin",
+   "labels": [
+    {
+     "text": "Selectivity filter (TVGYG)",
+     "pos": [
+      0.0001,
+      0.3516,
+      0.0004
+     ]
+    },
+    {
+     "text": "K⁺ ions in single file",
+     "pos": [
+      -0.0011,
+      0.2232,
+      0.0013
+     ]
+    },
+    {
+     "text": "Subunit (4 identical)",
+     "pos": [
+      -0.4947,
+      0.4676,
+      0.5649
+     ]
+    },
+    {
+     "text": "Cell membrane",
+     "pos": [
+      0.8917,
+      -0.1418,
+      -0.0
+     ]
+    },
+    {
+     "text": "Outside the cell",
+     "pos": [
+      0.0,
+      0.8071,
+      -0.0
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "subunit_1",
+     "text": "Subunit 1"
+    },
+    {
+     "name": "subunit_2",
+     "text": "Subunit 2"
+    },
+    {
+     "name": "subunit_3",
+     "text": "Subunit 3"
+    },
+    {
+     "name": "subunit_4",
+     "text": "Subunit 4"
+    },
+    {
+     "name": "k_ions",
+     "text": "Potassium ions (K⁺) in the pore"
+    },
+    {
+     "name": "membrane",
+     "text": "Cell membrane (lipid bilayer)"
+    }
+   ]
+  },
+  {
+   "id": "hemoglobin",
+   "file": "mol_hemoglobin.glb",
+   "level": "molecule",
+   "title": "Haemoglobin",
+   "size": "~6.6 nm across, 4 subunits, ~4,600 heavy atoms",
+   "scale_m": 6.6e-09,
+   "units_per_nm": 0.291,
+   "source": "PDB 4HHB",
+   "summary": "Haemoglobin fills your red blood cells and carries oxygen from the lungs to every tissue. It is built from four protein chains – two α and two β – and each chain holds a flat heme group with an iron atom at its centre that binds one O₂ molecule. When one iron binds oxygen the whole molecule shifts shape, making it easier for the others to bind – so haemoglobin loads oxygen efficiently in the lungs and releases it where oxygen is low.",
+   "facts": [
+    [
+     "4",
+     "O₂ molecules carried, one per heme iron"
+    ],
+    [
+     "~270 million",
+     "haemoglobin molecules in one red blood cell"
+    ],
+    [
+     "~64,500 Da",
+     "molecular mass (about 64.5 kDa)"
+    ],
+    [
+     "141 + 146",
+     "amino acids in each α and β chain"
+    ]
+   ],
+   "parent": "rbc",
+   "children": [
+    "heme"
+   ],
+   "anim": "spin",
+   "labels": [
+    {
+     "text": "α chain",
+     "pos": [
+      0.5377,
+      -0.8332,
+      0.4162
+     ]
+    },
+    {
+     "text": "β chain",
+     "pos": [
+      -0.6234,
+      -0.8151,
+      -0.3385
+     ]
+    },
+    {
+     "text": "Heme with iron (binds O₂)",
+     "pos": [
+      -0.4708,
+      -0.3444,
+      -0.2559
+     ]
+    },
+    {
+     "text": "Central cavity (2,3-BPG binds here)",
+     "pos": [
+      -0.0069,
+      0.1409,
+      0.0001
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "alpha_1",
+     "text": "α chain 1"
+    },
+    {
+     "name": "beta_1",
+     "text": "β chain 1"
+    },
+    {
+     "name": "alpha_2",
+     "text": "α chain 2"
+    },
+    {
+     "name": "beta_2",
+     "text": "β chain 2"
+    },
+    {
+     "name": "heme_1",
+     "text": "Heme 1 (with iron)"
+    },
+    {
+     "name": "heme_2",
+     "text": "Heme 2 (with iron)"
+    },
+    {
+     "name": "heme_3",
+     "text": "Heme 3 (with iron)"
+    },
+    {
+     "name": "heme_4",
+     "text": "Heme 4 (with iron)"
+    }
+   ]
+  },
+  {
+   "id": "actin",
+   "file": "mol_actin.glb",
+   "level": "molecule",
+   "title": "Actin (G-actin monomer)",
+   "size": "~7.2 nm across, 375 amino acids, ~2,900 heavy atoms",
+   "scale_m": 7.2e-09,
+   "units_per_nm": 0.2681,
+   "source": "PDB 1ATN",
+   "summary": "Actin is one of the most abundant proteins in our cells and the main protein of the thin filaments in muscle. Each monomer is folded into four subdomains around a central cleft that binds ATP. Monomers join head-to-tail into a twisted double-stranded filament; in muscle, myosin heads grab these filaments and pull, which makes the sarcomere shorten.",
+   "facts": [
+    [
+     "375",
+     "amino acids in one actin monomer"
+    ],
+    [
+     "~42,000 Da",
+     "molecular mass (about 42 kDa)"
+    ],
+    [
+     "~7 nm",
+     "diameter of an actin filament (F-actin)"
+    ],
+    [
+     "~36 nm",
+     "between crossovers of the filament’s two strands (~13 monomers)"
+    ]
+   ],
+   "parent": "sarcomere",
+   "children": [
+    "atp"
+   ],
+   "anim": "spin",
+   "labels": [
+    {
+     "text": "Subdomain 1",
+     "pos": [
+      -0.3219,
+      -1.0255,
+      -0.0043
+     ]
+    },
+    {
+     "text": "Subdomain 2",
+     "pos": [
+      0.9412,
+      -0.3609,
+      -0.0553
+     ]
+    },
+    {
+     "text": "Subdomain 3",
+     "pos": [
+      -0.9552,
+      0.4241,
+      -0.0089
+     ]
+    },
+    {
+     "text": "Subdomain 4",
+     "pos": [
+      0.0964,
+      1.0284,
+      0.1767
+     ]
+    },
+    {
+     "text": "ATP in the cleft",
+     "pos": [
+      0.0412,
+      0.0772,
+      0.0254
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "subdomain_1",
+     "text": "Subdomain 1"
+    },
+    {
+     "name": "subdomain_2",
+     "text": "Subdomain 2 (DNase-I-binding loop)"
+    },
+    {
+     "name": "subdomain_3",
+     "text": "Subdomain 3"
+    },
+    {
+     "name": "subdomain_4",
+     "text": "Subdomain 4"
+    },
+    {
+     "name": "atp",
+     "text": "ATP in the central cleft"
+    },
+    {
+     "name": "calcium",
+     "text": "Bound calcium ion"
+    }
+   ]
+  },
+  {
+   "id": "aquaporin",
+   "file": "mol_aquaporin.glb",
+   "level": "molecule",
+   "title": "Aquaporin-1 (water channel)",
+   "size": "~7.6 nm across, 4 subunits, ~7,400 heavy atoms",
+   "scale_m": 7.6e-09,
+   "units_per_nm": 0.1982,
+   "source": "PDB 1J4N",
+   "summary": "Aquaporins are water channels in cell membranes. Each of the four subunits has its own narrow pore that lets water molecules pass in single file while blocking ions and even H⁺. Aquaporin-1 is very abundant in the kidney tubules and in red blood cells; it lets the kidney pull water back from the filtrate into the blood so that only a little ends up as urine.",
+   "facts": [
+    [
+     "~3 billion",
+     "water molecules per second through one pore"
+    ],
+    [
+     "4",
+     "subunits, each a separate water pore"
+    ],
+    [
+     "~180 L",
+     "of fluid filtered by the kidneys daily – about 99% is reabsorbed"
+    ],
+    [
+     "2003",
+     "Nobel Prize in Chemistry to Peter Agre for discovering aquaporins"
+    ]
+   ],
+   "parent": "kidney_cell",
+   "children": [
+    "water"
+   ],
+   "anim": "spin",
+   "labels": [
+    {
+     "text": "Water pore (NPA filter)",
+     "pos": [
+      0.4124,
+      -0.0621,
+      0.0043
+     ]
+    },
+    {
+     "text": "Subunit (4 per channel)",
+     "pos": [
+      -0.8037,
+      -0.3032,
+      -0.1105
+     ]
+    },
+    {
+     "text": "Cell membrane",
+     "pos": [
+      0.9127,
+      -0.0417,
+      -0.0
+     ]
+    },
+    {
+     "text": "Outside the cell",
+     "pos": [
+      0.0,
+      0.6797,
+      -0.0
+     ]
+    },
+    {
+     "text": "Cytoplasm",
+     "pos": [
+      0.0,
+      -0.6799,
+      -0.0
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "aqp1_1",
+     "text": "Aquaporin subunit 1 (each has its own water pore)"
+    },
+    {
+     "name": "aqp1_2",
+     "text": "Aquaporin subunit 2 (each has its own water pore)"
+    },
+    {
+     "name": "aqp1_3",
+     "text": "Aquaporin subunit 3 (each has its own water pore)"
+    },
+    {
+     "name": "aqp1_4",
+     "text": "Aquaporin subunit 4 (each has its own water pore)"
+    },
+    {
+     "name": "membrane",
+     "text": "Cell membrane (lipid bilayer)"
+    }
+   ]
+  },
+  {
+   "id": "collagen",
+   "file": "mol_collagen.glb",
+   "level": "molecule",
+   "title": "Collagen (triple helix)",
+   "size": "~9.1 nm segment of a ~300 nm molecule, 3 chains, ~560 heavy atoms",
+   "scale_m": 9.1e-09,
+   "units_per_nm": 0.2145,
+   "source": "PDB 1BKV",
+   "summary": "Collagen is the most abundant protein in the body – the strong, rope-like fibre of skin, tendons, cartilage and bone. Three chains, each with the repeating pattern Gly-X-Y (often proline and hydroxyproline), twist around one another into a stiff triple helix. Only the tiny glycine fits in the crowded centre. Millions of these molecules line up and cross-link into fibrils that resist stretching; this model is a short collagen-like peptide.",
+   "facts": [
+    [
+     "~25–30%",
+     "of all protein in the body is collagen"
+    ],
+    [
+     "3",
+     "chains wound into one triple helix"
+    ],
+    [
+     "~300 nm × 1.5 nm",
+     "size of a full collagen molecule"
+    ],
+    [
+     "Gly-X-Y",
+     "repeat: glycine at every third position"
+    ]
+   ],
+   "parent": "bone",
+   "children": [],
+   "anim": "spin",
+   "labels": [
+    {
+     "text": "Three chains twist into a triple helix",
+     "pos": [
+      0.5838,
+      0.0316,
+      0.1679
+     ]
+    },
+    {
+     "text": "Glycine every 3rd residue packs in the centre",
+     "pos": [
+      0.1247,
+      -0.0598,
+      0.078
+     ]
+    },
+    {
+     "text": "Hydroxyproline (needs vitamin C) stabilises the helix",
+     "pos": [
+      -0.7554,
+      0.0006,
+      0.009
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "strand_1",
+     "text": "Chain 1"
+    },
+    {
+     "name": "strand_2",
+     "text": "Chain 2"
+    },
+    {
+     "name": "strand_3",
+     "text": "Chain 3"
+    }
+   ]
+  },
+  {
+   "id": "nucleosome",
+   "file": "mol_nucleosome.glb",
+   "level": "molecule",
+   "title": "Nucleosome",
+   "size": "~12.2 nm across, 8 histones + 146 bp DNA, ~12,000 heavy atoms",
+   "scale_m": 1.2e-08,
+   "units_per_nm": 0.1611,
+   "source": "PDB 1AOI",
+   "summary": "A nucleosome is the basic packing unit of DNA in the nucleus. About 147 base pairs of DNA wrap about 1.7 times around a core of eight histone proteins (two each of H2A, H2B, H3 and H4), like thread on a spool. Strings of nucleosomes fold further into chromatin and chromosomes, which is how about 2 m of DNA fits into a nucleus a few micrometres wide; loosening or tightening this wrap helps switch genes on and off.",
+   "facts": [
+    [
+     "8",
+     "histone proteins in the core (2 × H2A, H2B, H3, H4)"
+    ],
+    [
+     "~147",
+     "base pairs of DNA wrapped around each core"
+    ],
+    [
+     "~1.7",
+     "turns of DNA around the histone spool"
+    ],
+    [
+     "~30 million",
+     "nucleosomes in one human cell"
+    ]
+   ],
+   "parent": "cell",
+   "children": [
+    "dna"
+   ],
+   "anim": "spin",
+   "labels": [
+    {
+     "text": "DNA wraps ~1.7 turns",
+     "pos": [
+      0.8328,
+      0.3973,
+      0.3952
+     ]
+    },
+    {
+     "text": "Histone H3",
+     "pos": [
+      -0.5424,
+      0.7266,
+      0.0849
+     ]
+    },
+    {
+     "text": "Histone H4",
+     "pos": [
+      -0.1544,
+      0.6255,
+      0.5112
+     ]
+    },
+    {
+     "text": "Histone H2A",
+     "pos": [
+      0.8849,
+      -0.3148,
+      0.5824
+     ]
+    },
+    {
+     "text": "Histone H2B",
+     "pos": [
+      0.7646,
+      -0.0175,
+      0.5906
+     ]
+    },
+    {
+     "text": "Histone tail",
+     "pos": [
+      -0.8274,
+      -0.9911,
+      0.1372
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "H3_1",
+     "text": "Histone H3 (copy 1)"
+    },
+    {
+     "name": "H3_2",
+     "text": "Histone H3 (copy 2)"
+    },
+    {
+     "name": "H4_1",
+     "text": "Histone H4 (copy 1)"
+    },
+    {
+     "name": "H4_2",
+     "text": "Histone H4 (copy 2)"
+    },
+    {
+     "name": "H2A_1",
+     "text": "Histone H2A (copy 1)"
+    },
+    {
+     "name": "H2A_2",
+     "text": "Histone H2A (copy 2)"
+    },
+    {
+     "name": "H2B_1",
+     "text": "Histone H2B (copy 1)"
+    },
+    {
+     "name": "H2B_2",
+     "text": "Histone H2B (copy 2)"
+    },
+    {
+     "name": "dna_1",
+     "text": "DNA strand 1"
+    },
+    {
+     "name": "dna_2",
+     "text": "DNA strand 2"
+    }
+   ]
+  },
+  {
+   "id": "myosin",
+   "file": "mol_myosin.glb",
+   "level": "molecule",
+   "title": "Myosin II head (S1)",
+   "size": "~16.0 nm long, heavy chain + 2 light chains, ~6,800 heavy atoms modelled",
+   "scale_m": 1.6e-08,
+   "units_per_nm": 0.1215,
+   "source": "PDB 2MYS",
+   "summary": "Myosin is the motor protein of muscle. Its head (shown here) binds to an actin filament, splits one ATP and uses the energy to swing its lever arm – the \"power stroke\" that slides actin along and shortens the sarcomere. Two light chains wrap around and stiffen the lever arm. Hundreds of these heads stick out of every thick filament and cycle many times per second while a muscle contracts.",
+   "facts": [
+    [
+     "1",
+     "ATP split per power-stroke cycle"
+    ],
+    [
+     "~5–10 nm",
+     "distance actin is moved per stroke"
+    ],
+    [
+     "~300",
+     "myosin molecules in one thick filament"
+    ],
+    [
+     "~520,000 Da",
+     "mass of a whole myosin II molecule (2 heavy + 4 light chains)"
+    ]
+   ],
+   "parent": "sarcomere",
+   "children": [
+    "atp",
+    "actin"
+   ],
+   "anim": "spin",
+   "labels": [
+    {
+     "text": "Motor domain",
+     "pos": [
+      0.1982,
+      1.0118,
+      -0.0035
+     ]
+    },
+    {
+     "text": "Lever arm",
+     "pos": [
+      0.4304,
+      -0.1849,
+      0.018
+     ]
+    },
+    {
+     "text": "Essential light chain",
+     "pos": [
+      -0.4117,
+      -0.9872,
+      0.0102
+     ]
+    },
+    {
+     "text": "Regulatory light chain",
+     "pos": [
+      0.3022,
+      -0.6661,
+      -0.0943
+     ]
+    },
+    {
+     "text": "ATP-binding pocket",
+     "pos": [
+      0.0342,
+      0.3616,
+      -0.0351
+     ]
+    },
+    {
+     "text": "Actin-binding cleft",
+     "pos": [
+      0.2365,
+      0.8735,
+      -0.2296
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "motor_domain",
+     "text": "Motor domain (binds actin and ATP)"
+    },
+    {
+     "name": "lever_arm",
+     "text": "Lever arm (long α-helix)"
+    },
+    {
+     "name": "essential_light_chain",
+     "text": "Essential light chain"
+    },
+    {
+     "name": "regulatory_light_chain",
+     "text": "Regulatory light chain"
+    },
+    {
+     "name": "nucleotide_site",
+     "text": "Nucleotide (ATP) pocket – sulfate ion marks the site"
+    }
+   ]
+  },
+  {
+   "id": "na_k_pump",
+   "file": "mol_na_k_pump.glb",
+   "level": "molecule",
+   "title": "Sodium–potassium pump (Na⁺/K⁺-ATPase)",
+   "size": "~16.0 nm tall, 3 subunits, ~11,000 heavy atoms",
+   "scale_m": 1.6e-08,
+   "units_per_nm": 0.1223,
+   "source": "PDB 3WGU",
+   "summary": "The sodium–potassium pump sits in the membrane of almost every cell. Each cycle it splits one ATP and uses the energy to push 3 Na⁺ ions out of the cell and bring 2 K⁺ ions in. This keeps Na⁺ high outside and K⁺ high inside, creating the voltage that neurons and muscle use for signals and the sodium gradient the kidney and gut use to absorb nutrients. This structure catches the pump with 3 Na⁺ locked inside, just as ATP is being split.",
+   "facts": [
+    [
+     "3 Na⁺ out, 2 K⁺ in",
+     "for every ATP used"
+    ],
+    [
+     "~1/4–1/3",
+     "of a typical cell’s resting ATP spent on this pump (more in neurons)"
+    ],
+    [
+     "~100",
+     "pump cycles per second, at most"
+    ],
+    [
+     "1997",
+     "Nobel Prize in Chemistry to Jens Skou for discovering it"
+    ]
+   ],
+   "parent": "neuron",
+   "children": [
+    "atp"
+   ],
+   "anim": "spin",
+   "labels": [
+    {
+     "text": "Na⁺ binding sites (3 Na⁺)",
+     "pos": [
+      0.0049,
+      0.0598,
+      0.0301
+     ]
+    },
+    {
+     "text": "ATP site – phosphate is transferred here",
+     "pos": [
+      0.0554,
+      -0.5355,
+      0.0102
+     ]
+    },
+    {
+     "text": "α subunit (pump)",
+     "pos": [
+      0.4971,
+      -0.6035,
+      0.0938
+     ]
+    },
+    {
+     "text": "β subunit",
+     "pos": [
+      0.0187,
+      0.9624,
+      0.2413
+     ]
+    },
+    {
+     "text": "Outside the cell",
+     "pos": [
+      -0.4208,
+      0.5657,
+      -0.0
+     ]
+    },
+    {
+     "text": "Cytoplasm",
+     "pos": [
+      -0.4208,
+      -0.0704,
+      -0.0
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "alpha",
+     "text": "α subunit – the pump itself"
+    },
+    {
+     "name": "beta",
+     "text": "β subunit (needed to reach the membrane, sugar-coated outside)"
+    },
+    {
+     "name": "gamma_fxyd",
+     "text": "γ subunit (FXYD regulator)"
+    },
+    {
+     "name": "na_ions",
+     "text": "Sodium ions (Na⁺) bound inside"
+    },
+    {
+     "name": "adp",
+     "text": "ADP + AlF₄⁻ (mimics ATP being split)"
+    },
+    {
+     "name": "membrane",
+     "text": "Cell membrane (lipid bilayer)"
+    }
+   ]
+  },
+  {
+   "id": "antibody",
+   "file": "mol_antibody.glb",
+   "level": "molecule",
+   "title": "Antibody (IgG)",
+   "size": "~16.5 nm across, 2 heavy + 2 light chains, ~10,000 heavy atoms",
+   "scale_m": 1.7e-08,
+   "units_per_nm": 0.1189,
+   "source": "PDB 1IGT",
+   "summary": "Antibodies are Y-shaped proteins made by plasma cells, which develop from B lymphocytes. Two heavy chains and two light chains fold into two identical arms and a stem. The tips of the arms vary from antibody to antibody and fit a specific target (antigen), such as a part of a virus or bacterium; the stem (Fc) signals white blood cells and complement to destroy whatever the arms have grabbed.",
+   "facts": [
+    [
+     "2",
+     "identical antigen-binding sites per IgG"
+    ],
+    [
+     "~150,000 Da",
+     "molecular mass (about 150 kDa)"
+    ],
+    [
+     "4",
+     "protein chains: 2 heavy + 2 light, linked by disulfide bonds"
+    ],
+    [
+     "~75%",
+     "of the antibodies in blood are IgG"
+    ]
+   ],
+   "parent": "lymphocyte",
+   "children": [],
+   "anim": "spin",
+   "labels": [
+    {
+     "text": "Antigen-binding site (tip of each arm)",
+     "pos": [
+      0.9453,
+      0.6384,
+      -0.0043
+     ]
+    },
+    {
+     "text": "Heavy chain",
+     "pos": [
+      -0.9103,
+      0.269,
+      0.2183
+     ]
+    },
+    {
+     "text": "Light chain",
+     "pos": [
+      -1.0061,
+      0.4412,
+      0.0926
+     ]
+    },
+    {
+     "text": "Fc stem (signals to immune cells)",
+     "pos": [
+      0.0479,
+      -0.7347,
+      0.1864
+     ]
+    },
+    {
+     "text": "Flexible hinge",
+     "pos": [
+      -0.0066,
+      0.2406,
+      0.0072
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "heavy_1",
+     "text": "Heavy chain 1"
+    },
+    {
+     "name": "heavy_2",
+     "text": "Heavy chain 2"
+    },
+    {
+     "name": "light_1",
+     "text": "Light chain 1"
+    },
+    {
+     "name": "light_2",
+     "text": "Light chain 2"
+    },
+    {
+     "name": "glycans",
+     "text": "Sugar chains (glycans) on the Fc stem"
+    }
+   ]
+  },
+  {
+   "id": "atp_synthase",
+   "file": "mol_atp_synthase.glb",
+   "level": "molecule",
+   "title": "ATP synthase",
+   "size": "~21.4 nm tall, 22 protein chains (backbone model)",
+   "scale_m": 2.1e-08,
+   "units_per_nm": 0.0914,
+   "source": "PDB 5ARA",
+   "summary": "ATP synthase is the rotary motor in the inner membrane of mitochondria that makes most of your ATP. Protons (H⁺), pumped out by the respiratory chain, flow back through the membrane part and turn the c-ring like a water wheel. The ring spins the central shaft, which squeezes the three β subunits in the head one after another so each joins ADP and phosphate into ATP. A side stalk stops the head from spinning with the rotor.",
+   "facts": [
+    [
+     "3",
+     "ATP made per full turn of the rotor"
+    ],
+    [
+     "8",
+     "c subunits in the human/bovine rotor ring → ~8 H⁺ per turn"
+    ],
+    [
+     "~100+",
+     "rotations per second at full speed"
+    ],
+    [
+     "~your body weight",
+     "of ATP made and recycled every day"
+    ]
+   ],
+   "parent": "cell",
+   "children": [
+    "atp"
+   ],
+   "anim": "spin",
+   "labels": [
+    {
+     "text": "F₁ head – ATP is made here (3 β subunits)",
+     "pos": [
+      -0.1405,
+      0.5424,
+      0.4983
+     ]
+    },
+    {
+     "text": "Central shaft (γ) spins inside the head",
+     "pos": [
+      0.0206,
+      -0.0477,
+      -0.0038
+     ]
+    },
+    {
+     "text": "c-ring rotor in the membrane",
+     "pos": [
+      -0.158,
+      -0.5002,
+      0.0886
+     ]
+    },
+    {
+     "text": "Peripheral stalk holds the head still",
+     "pos": [
+      -0.5758,
+      0.2268,
+      -0.1059
+     ]
+    },
+    {
+     "text": "H⁺ enter here (subunit a)",
+     "pos": [
+      -0.4499,
+      -0.4996,
+      0.1803
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "alpha_1",
+     "text": "α subunit 1"
+    },
+    {
+     "name": "alpha_2",
+     "text": "α subunit 2"
+    },
+    {
+     "name": "alpha_3",
+     "text": "α subunit 3"
+    },
+    {
+     "name": "beta_1",
+     "text": "β subunit 1 (makes ATP)"
+    },
+    {
+     "name": "beta_2",
+     "text": "β subunit 2 (makes ATP)"
+    },
+    {
+     "name": "beta_3",
+     "text": "β subunit 3 (makes ATP)"
+    },
+    {
+     "name": "gamma",
+     "text": "γ subunit – central rotating shaft"
+    },
+    {
+     "name": "delta",
+     "text": "δ subunit (rotor foot)"
+    },
+    {
+     "name": "epsilon",
+     "text": "ε subunit (rotor foot)"
+    },
+    {
+     "name": "c_ring",
+     "text": "c-ring rotor (8 c subunits)"
+    },
+    {
+     "name": "oscp",
+     "text": "OSCP – stator cap"
+    },
+    {
+     "name": "stator_b",
+     "text": "Peripheral stalk subunit b"
+    },
+    {
+     "name": "stator_d",
+     "text": "Peripheral stalk subunit d"
+    },
+    {
+     "name": "stator_f6",
+     "text": "Peripheral stalk F6"
+    },
+    {
+     "name": "subunit_a",
+     "text": "Subunit a – proton path into the membrane"
+    },
+    {
+     "name": "membrane",
+     "text": "Inner mitochondrial membrane"
+    }
+   ]
+  }
+ ]
+}

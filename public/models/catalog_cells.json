@@ -1,0 +1,4205 @@
+{
+ "items": [
+  {
+   "id": "blood",
+   "file": "tissue_blood.glb",
+   "level": "tissue",
+   "title": "Blood flowing in a small vessel",
+   "size": "vessel ~30 µm wide",
+   "scale_m": 6e-05,
+   "summary": "Blood is a liquid tissue: cells suspended in plasma. Red cells, which carry oxygen, vastly outnumber white cells (defence) and platelets (clotting). Here a small vessel is cut open: red cells tumble in the stream and sometimes stack into rouleaux, a neutrophil rolls along the wall, and platelets drift near the edge.",
+   "facts": [
+    [
+     "~5 litres",
+     "of blood in an adult"
+    ],
+    [
+     "~45% / ~55%",
+     "cells / plasma by volume (hematocrit ~40–45%)"
+    ],
+    [
+     "~5 million",
+     "red cells per microlitre, versus ~4,000–11,000 white cells"
+    ],
+    [
+     "pH 7.35–7.45",
+     "tightly controlled acidity of blood"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Red blood cells (~45% of blood volume)",
+     "pos": [
+      0.0221,
+      0.3322,
+      0.1058
+     ]
+    },
+    {
+     "text": "Rouleau: red cells stacked like coins",
+     "pos": [
+      0.1781,
+      0.0248,
+      -0.0633
+     ]
+    },
+    {
+     "text": "Neutrophil rolling along the wall",
+     "pos": [
+      -0.3538,
+      -0.005,
+      -0.0614
+     ]
+    },
+    {
+     "text": "Lymphocyte",
+     "pos": [
+      0.4602,
+      0.0071,
+      -0.0202
+     ]
+    },
+    {
+     "text": "Platelet",
+     "pos": [
+      -0.5973,
+      -0.2272,
+      -0.1845
+     ]
+    },
+    {
+     "text": "Plasma (~55%: water, proteins, salts)",
+     "pos": [
+      -0.7953,
+      0.3159,
+      -0.2522
+     ]
+    },
+    {
+     "text": "Vessel wall (endothelium)",
+     "pos": [
+      0.0014,
+      0.4113,
+      -0.2375
+     ]
+    },
+    {
+     "text": "Endothelial cell nucleus",
+     "pos": [
+      0.1593,
+      -0.3321,
+      -0.2864
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "red_blood_cells",
+     "text": "Red blood cells"
+    },
+    {
+     "name": "neutrophil",
+     "text": "Neutrophil"
+    },
+    {
+     "name": "lymphocyte",
+     "text": "Lymphocyte"
+    },
+    {
+     "name": "platelets",
+     "text": "Platelets"
+    },
+    {
+     "name": "plasma",
+     "text": "Plasma"
+    },
+    {
+     "name": "vessel_wall",
+     "text": "Vessel wall"
+    },
+    {
+     "name": "endothelial_cell_nuclei",
+     "text": "Endothelial cell nuclei"
+    }
+   ],
+   "parent": "blood_vessels",
+   "children": [
+    "rbc",
+    "neutrophil",
+    "lymphocyte",
+    "platelet",
+    "monocyte",
+    "eosinophil",
+    "basophil",
+    "water",
+    "glucose"
+   ],
+   "anim": "flow"
+  },
+  {
+   "id": "rbc",
+   "file": "cell_rbc.glb",
+   "level": "cell",
+   "title": "Red blood cell (erythrocyte)",
+   "size": "~7.8 µm wide, ~2.6 µm thick at the rim",
+   "scale_m": 7.8e-06,
+   "summary": "Red blood cells carry oxygen from the lungs to every tissue and help bring carbon dioxide back. A mature red cell has no nucleus or mitochondria, so almost all of its space is packed with hemoglobin. Its biconcave disc shape gives a large surface for gas exchange and lets it fold to squeeze through capillaries narrower than itself.",
+   "facts": [
+    [
+     "~25 trillion",
+     "red cells in an adult, about 84% of all the cells in the body"
+    ],
+    [
+     "~120 days",
+     "lifespan before the spleen and liver recycle it"
+    ],
+    [
+     "~270 million",
+     "hemoglobin molecules in each red cell"
+    ],
+    [
+     "~2 million per second",
+     "new red cells released by the bone marrow"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Biconcave dimple (thin centre ~0.8 µm)",
+     "pos": [
+      -0.2953,
+      0.3755,
+      -0.0745
+     ]
+    },
+    {
+     "text": "Thick rim ~2.6 µm",
+     "pos": [
+      -0.691,
+      -0.0717,
+      0.5432
+     ]
+    },
+    {
+     "text": "Hemoglobin-packed cytoplasm (no nucleus)",
+     "pos": [
+      0.5683,
+      0.1233,
+      -0.0268
+     ]
+    },
+    {
+     "text": "Membrane + spectrin skeleton",
+     "pos": [
+      0.8025,
+      0.3321,
+      0.0952
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "membrane",
+     "text": "Cell membrane"
+    },
+    {
+     "name": "hemoglobin",
+     "text": "Hemoglobin-filled cytoplasm"
+    },
+    {
+     "name": "spectrin_skeleton",
+     "text": "Spectrin membrane skeleton"
+    }
+   ],
+   "parent": "blood",
+   "children": [
+    "hemoglobin",
+    "heme",
+    "aquaporin"
+   ],
+   "anim": "spin"
+  },
+  {
+   "id": "neutrophil",
+   "file": "cell_neutrophil.glb",
+   "level": "cell",
+   "title": "Neutrophil",
+   "size": "~12–15 µm across",
+   "scale_m": 1.2e-05,
+   "summary": "Neutrophils are the most common white blood cells and the first responders to infection. They squeeze out of blood vessels, crawl toward bacteria using pseudopods and swallow them (phagocytosis). Their granules are full of enzymes and antimicrobial proteins, and the lobed nucleus helps the cell squeeze through tight gaps.",
+   "facts": [
+    [
+     "~50–70%",
+     "of all white blood cells"
+    ],
+    [
+     "3–5 lobes",
+     "in the nucleus of a mature neutrophil"
+    ],
+    [
+     "~100 billion",
+     "neutrophils made by the bone marrow every day"
+    ],
+    [
+     "hours to ~1 day",
+     "time spent circulating in blood"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Nucleus: 3-5 lobes joined by thin strands",
+     "pos": [
+      0.0149,
+      0.2169,
+      0.169
+     ]
+    },
+    {
+     "text": "Granules (enzymes & antimicrobials)",
+     "pos": [
+      -0.1326,
+      0.1054,
+      0.8043
+     ]
+    },
+    {
+     "text": "Ruffled membrane / pseudopod",
+     "pos": [
+      0.8589,
+      -0.1665,
+      -0.4823
+     ]
+    },
+    {
+     "text": "Cut-away view of the cytoplasm",
+     "pos": [
+      -0.1751,
+      0.6556,
+      0.6732
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "membrane",
+     "text": "Cell membrane"
+    },
+    {
+     "name": "nucleus",
+     "text": "Multi-lobed nucleus"
+    },
+    {
+     "name": "granules",
+     "text": "Granules"
+    }
+   ],
+   "parent": "blood",
+   "children": [
+    "antibody"
+   ],
+   "anim": "spin"
+  },
+  {
+   "id": "eosinophil",
+   "file": "cell_eosinophil.glb",
+   "level": "cell",
+   "title": "Eosinophil",
+   "size": "~12–17 µm across",
+   "scale_m": 1.3e-05,
+   "summary": "Eosinophils are white blood cells that fight parasites such as worms and take part in allergic reactions and asthma. Their large granules stain orange-red with the dye eosin and contain toxic proteins they release onto targets too big to swallow.",
+   "facts": [
+    [
+     "~1–4%",
+     "of all white blood cells"
+    ],
+    [
+     "2 lobes",
+     "in the typical eosinophil nucleus"
+    ],
+    [
+     "~8–12 hours",
+     "in blood before moving into tissues"
+    ],
+    [
+     "major basic protein",
+     "the main toxic protein in the granule core"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Bilobed nucleus",
+     "pos": [
+      0.1694,
+      0.0769,
+      0.0529
+     ]
+    },
+    {
+     "text": "Large orange-red granules (major basic protein)",
+     "pos": [
+      -0.0736,
+      -0.1211,
+      0.8072
+     ]
+    },
+    {
+     "text": "Cell membrane",
+     "pos": [
+      -0.4538,
+      0.7972,
+      -0.3995
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "membrane",
+     "text": "Cell membrane"
+    },
+    {
+     "name": "nucleus",
+     "text": "Bilobed nucleus"
+    },
+    {
+     "name": "granules",
+     "text": "Eosinophilic granules"
+    }
+   ],
+   "parent": "blood",
+   "children": [
+    "antibody"
+   ],
+   "anim": "spin"
+  },
+  {
+   "id": "basophil",
+   "file": "cell_basophil.glb",
+   "level": "cell",
+   "title": "Basophil",
+   "size": "~10–14 µm across",
+   "scale_m": 1.1e-05,
+   "summary": "Basophils are the rarest white blood cells. Their dark purple granules store histamine and heparin. When triggered, for example by an allergen bound to IgE antibodies, they release these chemicals, which widen blood vessels and cause inflammation and allergy symptoms.",
+   "facts": [
+    [
+     "<1%",
+     "of all white blood cells"
+    ],
+    [
+     "histamine",
+     "widens and leaks blood vessels"
+    ],
+    [
+     "heparin",
+     "an anticoagulant also stored in the granules"
+    ],
+    [
+     "2 lobes",
+     "nucleus, often hidden by the granules"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Dark granules: histamine & heparin",
+     "pos": [
+      -0.0487,
+      0.1536,
+      0.7526
+     ]
+    },
+    {
+     "text": "Bilobed / S-shaped nucleus (hidden by granules)",
+     "pos": [
+      0.2322,
+      0.1924,
+      0.4314
+     ]
+    },
+    {
+     "text": "Cell membrane",
+     "pos": [
+      -0.3952,
+      0.8601,
+      -0.3168
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "membrane",
+     "text": "Cell membrane"
+    },
+    {
+     "name": "nucleus",
+     "text": "Bilobed nucleus"
+    },
+    {
+     "name": "granules",
+     "text": "Basophilic granules"
+    }
+   ],
+   "parent": "blood",
+   "children": [
+    "antibody"
+   ],
+   "anim": "spin"
+  },
+  {
+   "id": "lymphocyte",
+   "file": "cell_lymphocyte.glb",
+   "level": "cell",
+   "title": "Lymphocyte",
+   "size": "~7–10 µm across (small lymphocyte)",
+   "scale_m": 8e-06,
+   "summary": "Lymphocytes are the cells of adaptive immunity: B cells make antibodies, T cells kill infected cells and coordinate the response, and NK cells destroy virus-infected and tumour cells. A small lymphocyte is mostly nucleus with only a thin rim of cytoplasm. Memory lymphocytes can survive for years and remember past infections.",
+   "facts": [
+    [
+     "~20–40%",
+     "of all white blood cells"
+    ],
+    [
+     "B, T and NK",
+     "the three main kinds"
+    ],
+    [
+     "years to decades",
+     "possible lifespan of memory cells"
+    ],
+    [
+     "~7–10 µm",
+     "diameter, about the size of a red cell"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Large round nucleus (dense chromatin)",
+     "pos": [
+      0.4092,
+      0.2732,
+      0.5553
+     ]
+    },
+    {
+     "text": "Thin rim of cytoplasm",
+     "pos": [
+      -0.4793,
+      0.7019,
+      0.325
+     ]
+    },
+    {
+     "text": "Surface microvilli",
+     "pos": [
+      -0.9036,
+      0.3638,
+      -0.2593
+     ]
+    },
+    {
+     "text": "Mitochondrion",
+     "pos": [
+      -0.4153,
+      0.4937,
+      0.4901
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "membrane",
+     "text": "Cell membrane"
+    },
+    {
+     "name": "nucleus",
+     "text": "Round nucleus"
+    },
+    {
+     "name": "microvilli",
+     "text": "Surface microvilli"
+    },
+    {
+     "name": "mitochondria",
+     "text": "Mitochondria"
+    }
+   ],
+   "parent": "blood",
+   "children": [
+    "antibody",
+    "dna"
+   ],
+   "anim": "spin"
+  },
+  {
+   "id": "monocyte",
+   "file": "cell_monocyte.glb",
+   "level": "cell",
+   "title": "Monocyte",
+   "size": "~15–20 µm across",
+   "scale_m": 1.8e-05,
+   "summary": "Monocytes are the largest white blood cells. They circulate for a few days and then move into tissues, where they become macrophages and dendritic cells that eat microbes, dead cells and debris and show pieces of invaders to T cells. Their nucleus is typically kidney- or horseshoe-shaped.",
+   "facts": [
+    [
+     "~2–8%",
+     "of all white blood cells"
+    ],
+    [
+     "~1–3 days",
+     "circulating before entering tissues"
+    ],
+    [
+     "largest",
+     "white blood cell, up to ~20 µm"
+    ],
+    [
+     "macrophages",
+     "what they turn into inside tissues"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Kidney / horseshoe-shaped nucleus",
+     "pos": [
+      0.1427,
+      0.101,
+      0.2881
+     ]
+    },
+    {
+     "text": "Vacuoles",
+     "pos": [
+      -0.0461,
+      -0.3195,
+      -0.1058
+     ]
+    },
+    {
+     "text": "Fine granules (lysosomes)",
+     "pos": [
+      0.6517,
+      -0.1899,
+      -0.0201
+     ]
+    },
+    {
+     "text": "Ruffled membrane",
+     "pos": [
+      -0.3886,
+      0.8085,
+      -0.499
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "membrane",
+     "text": "Cell membrane"
+    },
+    {
+     "name": "nucleus",
+     "text": "Kidney-shaped nucleus"
+    },
+    {
+     "name": "vacuoles",
+     "text": "Vacuoles"
+    },
+    {
+     "name": "granules",
+     "text": "Fine granules (lysosomes)"
+    }
+   ],
+   "parent": "blood",
+   "children": [
+    "antibody"
+   ],
+   "anim": "spin"
+  },
+  {
+   "id": "platelet",
+   "file": "cell_platelet.glb",
+   "level": "cell",
+   "title": "Platelet (thrombocyte)",
+   "size": "~2–3 µm wide resting disc",
+   "scale_m": 3e-06,
+   "summary": "Platelets are tiny cell fragments pinched off from huge bone-marrow cells called megakaryocytes. At rest they are smooth discs held in shape by a ring of microtubules. When a vessel is damaged they become activated: they grow spiky filopodia, stick to the wound and to each other, and release granules that start the clotting cascade.",
+   "facts": [
+    [
+     "150,000–400,000",
+     "platelets per microlitre of blood"
+    ],
+    [
+     "~7–10 days",
+     "lifespan in the circulation"
+    ],
+    [
+     "~100 billion",
+     "platelets made every day"
+    ],
+    [
+     "no nucleus",
+     "they are fragments of megakaryocytes"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Resting disc ~2-3 µm",
+     "pos": [
+      -0.9819,
+      0.0113,
+      -0.3632
+     ]
+    },
+    {
+     "text": "Alpha granules (clotting proteins)",
+     "pos": [
+      -0.4736,
+      -0.0213,
+      -0.2028
+     ]
+    },
+    {
+     "text": "Dense granules (ADP, calcium, serotonin)",
+     "pos": [
+      -0.7485,
+      -0.123,
+      -0.1578
+     ]
+    },
+    {
+     "text": "Marginal microtubule band keeps the disc shape",
+     "pos": [
+      -0.5293,
+      -0.1817,
+      -0.0502
+     ]
+    },
+    {
+     "text": "Activated platelet with spiky filopodia",
+     "pos": [
+      0.5583,
+      0.274,
+      0.3041
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "membrane",
+     "text": "Plasma membrane"
+    },
+    {
+     "name": "alpha_granules",
+     "text": "Alpha granules"
+    },
+    {
+     "name": "dense_granules",
+     "text": "Dense granules"
+    },
+    {
+     "name": "marginal_microtubule_band",
+     "text": "Marginal microtubule band"
+    },
+    {
+     "name": "open_canalicular_system",
+     "text": "Open canalicular system"
+    },
+    {
+     "name": "mitochondria",
+     "text": "Mitochondria"
+    },
+    {
+     "name": "activated",
+     "text": "Activated platelet"
+    }
+   ],
+   "parent": "blood",
+   "children": [],
+   "anim": "spin"
+  },
+  {
+   "id": "cell",
+   "file": "cell_cell.glb",
+   "level": "cell",
+   "title": "Animal cell (cut-away)",
+   "size": "~20 µm across (typical cells 10–30 µm)",
+   "scale_m": 2e-05,
+   "summary": "Every tissue is built from cells like this one. The nucleus stores DNA and controls the cell; ribosomes on the rough ER make proteins, which the Golgi apparatus sorts and packages into vesicles. Mitochondria release energy from food as ATP, lysosomes digest waste, and a skeleton of microtubules and filaments gives the cell its shape and moves cargo around.",
+   "facts": [
+    [
+     "~30–37 trillion",
+     "cells in an adult human body"
+    ],
+    [
+     "~2 metres",
+     "of DNA packed inside each nucleus if stretched out"
+    ],
+    [
+     "~2,000–4,000",
+     "nuclear pores in the envelope of a typical mammalian nucleus"
+    ],
+    [
+     "9 triplets",
+     "of microtubules form the wall of each centriole"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Plasma membrane",
+     "pos": [
+      -0.3739,
+      0.5941,
+      0.4514
+     ]
+    },
+    {
+     "text": "Nucleus (double nuclear envelope)",
+     "pos": [
+      -0.0834,
+      0.3312,
+      -0.0321
+     ]
+    },
+    {
+     "text": "Nuclear pore",
+     "pos": [
+      -0.3404,
+      0.1575,
+      0.0764
+     ]
+    },
+    {
+     "text": "Nucleolus (makes ribosomes)",
+     "pos": [
+      0.0326,
+      0.13,
+      -0.0512
+     ]
+    },
+    {
+     "text": "Rough ER with ribosomes",
+     "pos": [
+      -0.3569,
+      -0.1634,
+      0.4473
+     ]
+    },
+    {
+     "text": "Golgi apparatus",
+     "pos": [
+      0.513,
+      0.1532,
+      -0.1816
+     ]
+    },
+    {
+     "text": "Mitochondrion (cut open: cristae)",
+     "pos": [
+      0.2826,
+      -0.3735,
+      -0.2531
+     ]
+    },
+    {
+     "text": "Centrosome: 2 centrioles at right angles",
+     "pos": [
+      0.1743,
+      -0.3884,
+      -0.0714
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "plasma_membrane",
+     "text": "Plasma membrane"
+    },
+    {
+     "name": "nuclear_envelope",
+     "text": "Nuclear envelope"
+    },
+    {
+     "name": "nuclear_pores",
+     "text": "Nuclear pores"
+    },
+    {
+     "name": "nucleolus",
+     "text": "Nucleolus"
+    },
+    {
+     "name": "chromatin",
+     "text": "Chromatin"
+    },
+    {
+     "name": "rough_er",
+     "text": "Rough endoplasmic reticulum"
+    },
+    {
+     "name": "ribosomes",
+     "text": "Ribosomes"
+    },
+    {
+     "name": "smooth_er",
+     "text": "Smooth endoplasmic reticulum"
+    },
+    {
+     "name": "golgi_apparatus",
+     "text": "Golgi apparatus"
+    },
+    {
+     "name": "golgi_vesicles",
+     "text": "Golgi vesicles"
+    },
+    {
+     "name": "secretory_vesicles",
+     "text": "Secretory vesicles"
+    },
+    {
+     "name": "mitochondria",
+     "text": "Mitochondria"
+    },
+    {
+     "name": "mitochondrion_cutaway",
+     "text": "Mitochondrion (cut open)"
+    },
+    {
+     "name": "lysosomes",
+     "text": "Lysosomes"
+    },
+    {
+     "name": "peroxisomes",
+     "text": "Peroxisomes"
+    },
+    {
+     "name": "centrioles",
+     "text": "Centrioles (centrosome)"
+    },
+    {
+     "name": "microtubules",
+     "text": "Microtubules"
+    },
+    {
+     "name": "actin_filaments",
+     "text": "Actin filaments"
+    },
+    {
+     "name": "intermediate_filaments",
+     "text": "Intermediate filaments"
+    }
+   ],
+   "parent": "skin",
+   "children": [
+    "mitochondrion",
+    "dna",
+    "nucleosome",
+    "atp",
+    "aquaporin",
+    "k_channel",
+    "na_k_pump"
+   ],
+   "anim": "spin"
+  },
+  {
+   "id": "mitochondrion",
+   "file": "cell_mitochondrion.glb",
+   "level": "cell",
+   "title": "Mitochondrion (cut open)",
+   "size": "~0.5–1 µm wide, ~1–2 µm long",
+   "scale_m": 2e-06,
+   "summary": "Mitochondria are the power stations of the cell. Enzymes in the matrix break down fuel from food, and the electron transport chain in the folded inner membrane pumps protons; as they flow back through ATP synthase, the enzyme spins and makes ATP. The cristae folds pack far more inner membrane, and so more ATP synthase, into a small space. Mitochondria have their own small circular DNA, inherited from the mother.",
+   "facts": [
+    [
+     "16,569 base pairs",
+     "in human mitochondrial DNA, coding 37 genes"
+    ],
+    [
+     "3 ATP",
+     "made per full turn of ATP synthase"
+    ],
+    [
+     "about your body weight",
+     "in ATP is made and recycled every day"
+    ],
+    [
+     "hundreds to thousands",
+     "mitochondria in a liver or heart muscle cell"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Outer membrane",
+     "pos": [
+      0.5415,
+      0.3892,
+      -0.0191
+     ]
+    },
+    {
+     "text": "Inner membrane folded into cristae",
+     "pos": [
+      0.2967,
+      -0.173,
+      0.2044
+     ]
+    },
+    {
+     "text": "ATP synthase \"knobs\" on the cristae",
+     "pos": [
+      -0.3529,
+      -0.0823,
+      0.1416
+     ]
+    },
+    {
+     "text": "Matrix granules (calcium phosphate)",
+     "pos": [
+      0.562,
+      -0.2409,
+      0.0174
+     ]
+    },
+    {
+     "text": "Mitochondrial DNA loop",
+     "pos": [
+      -0.5263,
+      0.1058,
+      0.0183
+     ]
+    },
+    {
+     "text": "Intermembrane space",
+     "pos": [
+      0.9821,
+      0.087,
+      0.1131
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "outer_membrane",
+     "text": "Outer membrane"
+    },
+    {
+     "name": "inner_membrane_cristae",
+     "text": "Inner membrane & cristae"
+    },
+    {
+     "name": "atp_synthase",
+     "text": "ATP synthase"
+    },
+    {
+     "name": "matrix_granules",
+     "text": "Matrix granules"
+    },
+    {
+     "name": "mtdna",
+     "text": "Mitochondrial DNA"
+    },
+    {
+     "name": "mito_ribosomes",
+     "text": "Mitochondrial ribosomes"
+    }
+   ],
+   "parent": "cell",
+   "children": [
+    "atp_synthase",
+    "atp",
+    "dna",
+    "glucose"
+   ],
+   "anim": "spin"
+  },
+  {
+   "id": "neuron",
+   "file": "cell_neuron.glb",
+   "level": "cell",
+   "title": "Motor neuron",
+   "size": "cell body ~50–70 µm; axon up to ~1 m long (shown shortened)",
+   "scale_m": 0.00025,
+   "summary": "A motor neuron carries commands from the spinal cord to a muscle. Dendrites and the cell body collect signals from other neurons; if they add up past threshold at the axon hillock, an action potential races down the axon. Myelin made by Schwann cells insulates the axon, so the impulse jumps from one node of Ranvier to the next, and the synaptic terminals release neurotransmitter onto the muscle.",
+   "facts": [
+    [
+     "~86 billion",
+     "neurons in the human brain"
+    ],
+    [
+     "up to ~120 m/s",
+     "conduction speed in large myelinated motor axons"
+    ],
+    [
+     "~1 metre",
+     "length of the longest axons, from spinal cord to the toes"
+    ],
+    [
+     "~ -70 mV",
+     "typical resting membrane potential"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Cell body (soma)",
+     "pos": [
+      -0.2181,
+      0.0414,
+      -0.1465
+     ]
+    },
+    {
+     "text": "Nucleus with large nucleolus",
+     "pos": [
+      -0.1763,
+      -0.044,
+      -0.07
+     ]
+    },
+    {
+     "text": "Nissl bodies (rough ER: protein factories)",
+     "pos": [
+      -0.1947,
+      -0.1009,
+      -0.0354
+     ]
+    },
+    {
+     "text": "Dendrites with spines (inputs)",
+     "pos": [
+      -0.4937,
+      0.1352,
+      -0.0523
+     ]
+    },
+    {
+     "text": "Axon hillock (impulse starts here)",
+     "pos": [
+      -0.0497,
+      -0.0489,
+      -0.0756
+     ]
+    },
+    {
+     "text": "Myelin sheath (Schwann cell, cut open)",
+     "pos": [
+      0.3372,
+      -0.0676,
+      -0.0771
+     ]
+    },
+    {
+     "text": "Node of Ranvier",
+     "pos": [
+      0.2367,
+      -0.0656,
+      -0.0876
+     ]
+    },
+    {
+     "text": "Synaptic terminals (outputs)",
+     "pos": [
+      0.9877,
+      -0.1124,
+      -0.0634
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "soma",
+     "text": "Cell body (soma)"
+    },
+    {
+     "name": "nucleus",
+     "text": "Nucleus"
+    },
+    {
+     "name": "nucleolus",
+     "text": "Nucleolus"
+    },
+    {
+     "name": "nissl_bodies",
+     "text": "Nissl bodies"
+    },
+    {
+     "name": "dendrites",
+     "text": "Dendrites"
+    },
+    {
+     "name": "dendritic_spines",
+     "text": "Dendritic spines"
+    },
+    {
+     "name": "axon_hillock",
+     "text": "Axon hillock"
+    },
+    {
+     "name": "axon",
+     "text": "Axon"
+    },
+    {
+     "name": "myelin_sheath",
+     "text": "Myelin sheath"
+    },
+    {
+     "name": "schwann_cell_nuclei",
+     "text": "Schwann cell nuclei"
+    },
+    {
+     "name": "nodes_of_ranvier",
+     "text": "Nodes of Ranvier"
+    },
+    {
+     "name": "synaptic_terminals",
+     "text": "Synaptic terminals"
+    },
+    {
+     "name": "synaptic_vesicles",
+     "text": "Synaptic vesicles"
+    }
+   ],
+   "parent": "brain",
+   "children": [
+    "synapse",
+    "nmj",
+    "k_channel",
+    "na_k_pump",
+    "atp"
+   ],
+   "anim": "spin"
+  },
+  {
+   "id": "synapse",
+   "file": "cell_synapse.glb",
+   "level": "cell",
+   "title": "Chemical synapse",
+   "size": "bouton ~1 µm; cleft ~20 nm",
+   "scale_m": 1.5e-06,
+   "summary": "A synapse is where one neuron passes its message to the next. When an impulse reaches the bouton, calcium channels open and synaptic vesicles fuse with the membrane, releasing neurotransmitter into the narrow cleft. The transmitter binds receptor channels held in the postsynaptic density, which open and change the voltage of the receiving cell. A mitochondrion in the bouton supplies the ATP needed to refill and recycle vesicles.",
+   "facts": [
+    [
+     "~20 nm",
+     "width of the synaptic cleft"
+    ],
+    [
+     "~40 nm",
+     "diameter of a synaptic vesicle"
+    ],
+    [
+     "~0.5 ms",
+     "synaptic delay from impulse arrival to postsynaptic response"
+    ],
+    [
+     "~100 trillion",
+     "synapses in the human brain (estimates vary)"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Presynaptic bouton (axon terminal)",
+     "pos": [
+      0.0426,
+      0.9906,
+      0.1037
+     ]
+    },
+    {
+     "text": "Synaptic vesicles (~40 nm, full of transmitter)",
+     "pos": [
+      0.1549,
+      0.2886,
+      0.1692
+     ]
+    },
+    {
+     "text": "Vesicle fusing: exocytosis",
+     "pos": [
+      0.0763,
+      0.1718,
+      0.1629
+     ]
+    },
+    {
+     "text": "Synaptic cleft ~20 nm",
+     "pos": [
+      0.0773,
+      0.1275,
+      0.147
+     ]
+    },
+    {
+     "text": "Receptors (ligand-gated ion channels)",
+     "pos": [
+      0.1323,
+      0.1128,
+      0.1669
+     ]
+    },
+    {
+     "text": "Postsynaptic density",
+     "pos": [
+      -0.17,
+      0.0992,
+      0.1754
+     ]
+    },
+    {
+     "text": "Mitochondrion (supplies ATP)",
+     "pos": [
+      0.1592,
+      0.4545,
+      0.0468
+     ]
+    },
+    {
+     "text": "Postsynaptic dendritic spine",
+     "pos": [
+      0.2771,
+      -0.0996,
+      0.1754
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "presynaptic_bouton",
+     "text": "Presynaptic bouton"
+    },
+    {
+     "name": "synaptic_vesicles",
+     "text": "Synaptic vesicles"
+    },
+    {
+     "name": "neurotransmitter",
+     "text": "Neurotransmitter"
+    },
+    {
+     "name": "active_zone",
+     "text": "Active zone"
+    },
+    {
+     "name": "calcium_channels",
+     "text": "Voltage-gated Ca2+ channels"
+    },
+    {
+     "name": "receptors",
+     "text": "Receptors"
+    },
+    {
+     "name": "postsynaptic_density",
+     "text": "Postsynaptic density"
+    },
+    {
+     "name": "postsynaptic_spine",
+     "text": "Postsynaptic spine"
+    },
+    {
+     "name": "mitochondrion",
+     "text": "Mitochondrion"
+    }
+   ],
+   "parent": "neuron",
+   "children": [
+    "k_channel",
+    "atp"
+   ],
+   "anim": "none"
+  },
+  {
+   "id": "skeletal_fiber",
+   "file": "cell_skeletal_fiber.glb",
+   "level": "cell",
+   "title": "Skeletal muscle fibre",
+   "size": "~10–100 µm wide (segment ~30 µm long shown)",
+   "scale_m": 3e-05,
+   "summary": "A skeletal muscle fibre is one giant cell formed by the fusion of many precursor cells, so it has many nuclei pressed under its membrane. It is packed with myofibrils whose repeating sarcomeres give the striped look. T-tubules carry the electrical signal deep inside, where the sarcoplasmic reticulum releases calcium that lets myosin pull on actin, and mitochondria between the myofibrils supply ATP.",
+   "facts": [
+    [
+     "~10–100 µm",
+     "diameter of a fibre; it can run several centimetres along the muscle"
+    ],
+    [
+     "~2.5 µm",
+     "length of a resting sarcomere"
+    ],
+    [
+     "hundreds",
+     "of nuclei can share one long fibre"
+    ],
+    [
+     "~40%",
+     "of body mass is skeletal muscle"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Sarcolemma (cell membrane)",
+     "pos": [
+      -0.9565,
+      0.4211,
+      0.0598
+     ]
+    },
+    {
+     "text": "Myofibrils with striations",
+     "pos": [
+      0.8996,
+      0.2225,
+      0.3449
+     ]
+    },
+    {
+     "text": "A band (dark: myosin)",
+     "pos": [
+      0.3576,
+      0.2751,
+      0.3719
+     ]
+    },
+    {
+     "text": "Z line",
+     "pos": [
+      0.1332,
+      0.3183,
+      0.2427
+     ]
+    },
+    {
+     "text": "Peripheral nuclei (one fibre, many nuclei)",
+     "pos": [
+      -0.9236,
+      0.3649,
+      -0.3089
+     ]
+    },
+    {
+     "text": "T-tubule + SR triad",
+     "pos": [
+      0.1739,
+      0.4088,
+      0.1317
+     ]
+    },
+    {
+     "text": "Sarcoplasmic reticulum (stores Ca2+)",
+     "pos": [
+      -0.1492,
+      0.143,
+      0.3947
+     ]
+    },
+    {
+     "text": "Mitochondria between myofibrils",
+     "pos": [
+      -0.3944,
+      0.273,
+      0.2222
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "sarcolemma",
+     "text": "Sarcolemma"
+    },
+    {
+     "name": "myofibrils",
+     "text": "Myofibrils"
+    },
+    {
+     "name": "nuclei",
+     "text": "Peripheral nuclei"
+    },
+    {
+     "name": "t_tubules",
+     "text": "T-tubules"
+    },
+    {
+     "name": "sarcoplasmic_reticulum",
+     "text": "Sarcoplasmic reticulum"
+    },
+    {
+     "name": "mitochondria",
+     "text": "Mitochondria"
+    },
+    {
+     "name": "endomysium",
+     "text": "Endomysium"
+    }
+   ],
+   "parent": "muscle",
+   "children": [
+    "sarcomere",
+    "actin",
+    "myosin",
+    "myoglobin",
+    "atp"
+   ],
+   "anim": "spin"
+  },
+  {
+   "id": "sarcomere",
+   "file": "cell_sarcomere.glb",
+   "level": "cell",
+   "title": "Sarcomere",
+   "size": "~2.5 µm long at rest (lattice spacing exaggerated)",
+   "scale_m": 2.5e-06,
+   "summary": "The sarcomere is the basic contracting unit of muscle. Thin actin filaments anchored to the Z discs overlap thick myosin filaments held in the middle by the M line. Using ATP, the myosin heads grab actin, pull and release, sliding the thin filaments toward the centre so the Z discs move closer and the muscle shortens. The giant spring protein titin keeps the thick filaments centred and makes stretched muscle spring back.",
+   "facts": [
+    [
+     "~1.6 µm",
+     "length of a thick (myosin) filament"
+    ],
+    [
+     "~1 µm",
+     "length of each thin (actin) filament"
+    ],
+    [
+     "~5–10 nm",
+     "distance moved per myosin power stroke"
+    ],
+    [
+     "~34,000 amino acids",
+     "in titin, the largest known human protein"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Z disc",
+     "pos": [
+      -0.9653,
+      0.1763,
+      0.0487
+     ]
+    },
+    {
+     "text": "Thin filament (actin)",
+     "pos": [
+      -0.698,
+      0.1379,
+      0.0329
+     ]
+    },
+    {
+     "text": "Thick filament (myosin)",
+     "pos": [
+      0.3861,
+      0.1222,
+      0.0656
+     ]
+    },
+    {
+     "text": "Myosin heads (cross-bridges)",
+     "pos": [
+      0.4343,
+      0.0788,
+      0.121
+     ]
+    },
+    {
+     "text": "M line",
+     "pos": [
+      0.0,
+      0.1276,
+      0.0656
+     ]
+    },
+    {
+     "text": "Titin (molecular spring)",
+     "pos": [
+      0.83,
+      0.1292,
+      0.0839
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "z_disc",
+     "text": "Z discs"
+    },
+    {
+     "name": "actin",
+     "text": "Thin filaments (actin)"
+    },
+    {
+     "name": "actin_left",
+     "text": "Actin (left half)"
+    },
+    {
+     "name": "actin_right",
+     "text": "Actin (right half)"
+    },
+    {
+     "name": "myosin",
+     "text": "Thick filaments (myosin)"
+    },
+    {
+     "name": "myosin_heads",
+     "text": "Myosin heads"
+    },
+    {
+     "name": "titin",
+     "text": "Titin"
+    },
+    {
+     "name": "m_line",
+     "text": "M line"
+    }
+   ],
+   "parent": "skeletal_fiber",
+   "children": [
+    "actin",
+    "myosin",
+    "atp"
+   ],
+   "anim": "contract"
+  },
+  {
+   "id": "cardiomyocyte",
+   "file": "cell_cardiomyocyte.glb",
+   "level": "cell",
+   "title": "Cardiac muscle cells",
+   "size": "each cell ~100 µm long, ~10–25 µm wide (shortened here)",
+   "scale_m": 0.00013,
+   "summary": "Heart muscle is made of short, branched, striated cells joined end to end by intercalated discs. Desmosomes in the discs hold the cells together while every beat pulls on them, and gap junctions let the electrical signal pass straight from cell to cell so the heart contracts as one. Each cell usually has one or two central nuclei and is packed with mitochondria, because the heart never rests.",
+   "facts": [
+    [
+     "~100,000",
+     "heartbeats per day"
+    ],
+    [
+     "~30%",
+     "of a cardiomyocyte volume is mitochondria"
+    ],
+    [
+     "1–2",
+     "central nuclei per cell"
+    ],
+    [
+     "~0.5–1% per year",
+     "of heart muscle cells are renewed in adults"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Cardiac muscle cell (cardiomyocyte)",
+     "pos": [
+      -0.7383,
+      -0.1416,
+      0.0824
+     ]
+    },
+    {
+     "text": "Intercalated disc (cells join end to end)",
+     "pos": [
+      -0.316,
+      -0.1522,
+      0.071
+     ]
+    },
+    {
+     "text": "Gap junctions pass the electrical signal",
+     "pos": [
+      0.3302,
+      -0.1215,
+      -0.0009
+     ]
+    },
+    {
+     "text": "Branching cell",
+     "pos": [
+      0.2327,
+      0.0185,
+      0.0996
+     ]
+    },
+    {
+     "text": "Central nucleus",
+     "pos": [
+      -0.0321,
+      -0.1594,
+      -0.0171
+     ]
+    },
+    {
+     "text": "Striated myofibrils",
+     "pos": [
+      -0.1558,
+      -0.1896,
+      0.029
+     ]
+    },
+    {
+     "text": "Mitochondria (~30% of cell volume)",
+     "pos": [
+      0.0979,
+      -0.1782,
+      0.0237
+     ]
+    },
+    {
+     "text": "Capillary",
+     "pos": [
+      0.5899,
+      -0.1909,
+      -0.2201
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "cardiomyocytes",
+     "text": "Cardiomyocytes"
+    },
+    {
+     "name": "cardiomyocyte_cutaway",
+     "text": "Branched cell (opened)"
+    },
+    {
+     "name": "intercalated_discs",
+     "text": "Intercalated discs"
+    },
+    {
+     "name": "gap_junctions",
+     "text": "Gap junctions"
+    },
+    {
+     "name": "nucleus",
+     "text": "Central nucleus"
+    },
+    {
+     "name": "myofibrils",
+     "text": "Myofibrils"
+    },
+    {
+     "name": "mitochondria",
+     "text": "Mitochondria"
+    },
+    {
+     "name": "capillary",
+     "text": "Capillary"
+    }
+   ],
+   "parent": "heart",
+   "children": [
+    "sarcomere",
+    "actin",
+    "myosin",
+    "myoglobin",
+    "atp"
+   ],
+   "anim": "beat"
+  },
+  {
+   "id": "alveolus",
+   "file": "tissue_alveolus.glb",
+   "level": "tissue",
+   "title": "Alveoli: where gas exchange happens",
+   "size": "each alveolus ~0.2 mm across",
+   "scale_m": 0.0007,
+   "summary": "At the end of the smallest airways the lungs open into grape-like clusters of alveoli. Their walls are lined mostly by extremely thin type I cells lying against a dense net of capillaries, so oxygen and carbon dioxide only have to cross about half a micrometre. Type II cells make surfactant that stops the alveoli collapsing, and macrophages patrol the surface eating dust and microbes.",
+   "facts": [
+    [
+     "~480 million",
+     "alveoli in an adult's two lungs"
+    ],
+    [
+     "~70 m²",
+     "gas-exchange surface, about a third of a tennis court"
+    ],
+    [
+     "~0.5 µm",
+     "thickness of the air-blood barrier"
+    ],
+    [
+     "~95%",
+     "of the alveolar surface is covered by type I cells"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Alveolus (opened air sac)",
+     "pos": [
+      0.3252,
+      0.1856,
+      0.034
+     ]
+    },
+    {
+     "text": "Type I pneumocytes: ultra-thin gas-exchange lining",
+     "pos": [
+      -0.0552,
+      0.2631,
+      -0.015
+     ]
+    },
+    {
+     "text": "Type II pneumocyte (makes surfactant)",
+     "pos": [
+      0.0451,
+      0.0717,
+      0.0299
+     ]
+    },
+    {
+     "text": "Alveolar macrophage (dust cell)",
+     "pos": [
+      0.1995,
+      0.4096,
+      -0.1275
+     ]
+    },
+    {
+     "text": "Capillary network",
+     "pos": [
+      -0.1626,
+      -0.4439,
+      0.549
+     ]
+    },
+    {
+     "text": "Red blood cells in capillaries",
+     "pos": [
+      0.3513,
+      -0.503,
+      0.393
+     ]
+    },
+    {
+     "text": "Respiratory bronchiole",
+     "pos": [
+      -0.0727,
+      -0.8655,
+      0.1101
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "alveolar_wall",
+     "text": "Alveolar wall"
+    },
+    {
+     "name": "type_i_nuclei",
+     "text": "Type I pneumocytes"
+    },
+    {
+     "name": "type_ii_pneumocytes",
+     "text": "Type II pneumocytes"
+    },
+    {
+     "name": "alveolar_macrophage",
+     "text": "Alveolar macrophage"
+    },
+    {
+     "name": "capillaries",
+     "text": "Capillaries"
+    },
+    {
+     "name": "red_blood_cells",
+     "text": "Red blood cells"
+    },
+    {
+     "name": "bronchiole",
+     "text": "Respiratory bronchiole"
+    },
+    {
+     "name": "smooth_muscle",
+     "text": "Smooth muscle"
+    }
+   ],
+   "parent": "lungs",
+   "children": [
+    "rbc",
+    "hemoglobin",
+    "water",
+    "aquaporin"
+   ],
+   "anim": "spin"
+  },
+  {
+   "id": "villus",
+   "file": "tissue_villus.glb",
+   "level": "tissue",
+   "title": "Small-intestine villi",
+   "size": "villi ~0.5–1 mm tall",
+   "scale_m": 0.0008,
+   "summary": "The lining of the small intestine is covered in millions of finger-like villi. Each villus is covered by enterocytes with a brush border of microvilli that absorb nutrients, plus goblet cells that make protective mucus. Sugars and amino acids pass into the capillary network, while fats go into the central lacteal, a lymph vessel. New cells are made in the crypts and move up the villus, being replaced every few days.",
+   "facts": [
+    [
+     "~30 m²",
+     "total absorptive surface of the small intestine"
+    ],
+    [
+     "~0.5–1 mm",
+     "height of a villus"
+    ],
+    [
+     "~3–5 days",
+     "lifespan of an enterocyte before it is shed"
+    ],
+    [
+     "~600x",
+     "area gain from folds (x3), villi (x10) and microvilli (x20)"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Villus (finger-like fold, ~0.5–1 mm tall)",
+     "pos": [
+      0.3907,
+      0.8348,
+      -0.0699
+     ]
+    },
+    {
+     "text": "Enterocytes with brush border",
+     "pos": [
+      -0.3987,
+      0.4918,
+      0.196
+     ]
+    },
+    {
+     "text": "Goblet cells (mucus)",
+     "pos": [
+      -0.2927,
+      0.2606,
+      0.3091
+     ]
+    },
+    {
+     "text": "Central lacteal (absorbs fats)",
+     "pos": [
+      0.0,
+      0.3691,
+      0.1851
+     ]
+    },
+    {
+     "text": "Capillary network (absorbs sugars, amino acids)",
+     "pos": [
+      0.0652,
+      0.7012,
+      0.1577
+     ]
+    },
+    {
+     "text": "Arteriole",
+     "pos": [
+      -0.0661,
+      -0.0121,
+      0.1488
+     ]
+    },
+    {
+     "text": "Crypt of Lieberkühn (new cells made here)",
+     "pos": [
+      0.0966,
+      -0.57,
+      0.3855
+     ]
+    },
+    {
+     "text": "Paneth cells (antimicrobial granules)",
+     "pos": [
+      -0.389,
+      -0.7414,
+      0.3702
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "enterocytes",
+     "text": "Enterocytes (epithelium)"
+    },
+    {
+     "name": "goblet_cells",
+     "text": "Goblet cells"
+    },
+    {
+     "name": "epithelial_nuclei",
+     "text": "Epithelial nuclei"
+    },
+    {
+     "name": "lacteal",
+     "text": "Lacteal"
+    },
+    {
+     "name": "capillary_network",
+     "text": "Capillary network"
+    },
+    {
+     "name": "arteriole",
+     "text": "Arteriole"
+    },
+    {
+     "name": "venule",
+     "text": "Venule"
+    },
+    {
+     "name": "smooth_muscle",
+     "text": "Smooth muscle"
+    },
+    {
+     "name": "crypts",
+     "text": "Crypts of Lieberkühn"
+    },
+    {
+     "name": "paneth_cells",
+     "text": "Paneth cells"
+    },
+    {
+     "name": "mucosa",
+     "text": "Mucosa (lamina propria)"
+    },
+    {
+     "name": "muscularis_mucosae",
+     "text": "Muscularis mucosae"
+    }
+   ],
+   "parent": "small_intestine",
+   "children": [
+    "enterocyte",
+    "glucose",
+    "water"
+   ],
+   "anim": "spin"
+  },
+  {
+   "id": "enterocyte",
+   "file": "cell_enterocyte.glb",
+   "level": "cell",
+   "title": "Enterocyte (absorptive cell)",
+   "size": "~20–25 µm tall, ~8 µm wide",
+   "scale_m": 2.5e-05,
+   "summary": "Enterocytes are the tall cells that line the villi and absorb digested food. Their top surface carries thousands of microvilli, forming a brush border that hugely increases the area and holds digestive enzymes. Tight junctions seal neighbouring cells together so that nutrients must pass through the cell, and many mitochondria power the pumps that move them into the blood. Fats are packed into chylomicrons by the ER and Golgi.",
+   "facts": [
+    [
+     "~1 µm",
+     "height of each microvillus (~0.1 µm wide)"
+    ],
+    [
+     "thousands",
+     "of microvilli on one enterocyte"
+    ],
+    [
+     "~3–5 days",
+     "from birth in the crypt to being shed at the villus tip"
+    ],
+    [
+     "~20x",
+     "surface gain from the microvilli alone"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Brush border: microvilli ~1 µm tall",
+     "pos": [
+      -0.2263,
+      0.9871,
+      0.1487
+     ]
+    },
+    {
+     "text": "Tight junction (seals the gut lining)",
+     "pos": [
+      -0.2643,
+      0.8687,
+      0.1773
+     ]
+    },
+    {
+     "text": "Desmosome",
+     "pos": [
+      -0.298,
+      0.0705,
+      -0.1294
+     ]
+    },
+    {
+     "text": "Nucleus (basal)",
+     "pos": [
+      0.1323,
+      -0.4265,
+      0.0819
+     ]
+    },
+    {
+     "text": "Mitochondria (power absorption pumps)",
+     "pos": [
+      0.1042,
+      0.4444,
+      -0.0196
+     ]
+    },
+    {
+     "text": "Golgi (packs fats into chylomicrons)",
+     "pos": [
+      0.1014,
+      0.0275,
+      0.007
+     ]
+    },
+    {
+     "text": "Basement membrane",
+     "pos": [
+      0.2897,
+      -0.9883,
+      0.2897
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "membrane",
+     "text": "Cell membrane"
+    },
+    {
+     "name": "microvilli",
+     "text": "Microvilli (brush border)"
+    },
+    {
+     "name": "glycocalyx",
+     "text": "Glycocalyx"
+    },
+    {
+     "name": "actin_core_rootlets",
+     "text": "Actin cores & terminal web"
+    },
+    {
+     "name": "tight_junction",
+     "text": "Tight junction"
+    },
+    {
+     "name": "adherens_junction",
+     "text": "Adherens junction"
+    },
+    {
+     "name": "desmosomes",
+     "text": "Desmosomes"
+    },
+    {
+     "name": "nucleus",
+     "text": "Nucleus"
+    },
+    {
+     "name": "nucleolus",
+     "text": "Nucleolus"
+    },
+    {
+     "name": "golgi",
+     "text": "Golgi apparatus"
+    },
+    {
+     "name": "er",
+     "text": "Endoplasmic reticulum"
+    },
+    {
+     "name": "mitochondria",
+     "text": "Mitochondria"
+    },
+    {
+     "name": "chylomicron_vesicles",
+     "text": "Chylomicron vesicles"
+    },
+    {
+     "name": "basement_membrane",
+     "text": "Basement membrane"
+    }
+   ],
+   "parent": "villus",
+   "children": [
+    "glucose",
+    "water",
+    "aquaporin",
+    "na_k_pump",
+    "atp"
+   ],
+   "anim": "spin"
+  },
+  {
+   "id": "artery_wall",
+   "file": "tissue_artery_wall.glb",
+   "level": "tissue",
+   "title": "Wall of a muscular artery",
+   "size": "wall ~0.5 mm thick (lumen ~2 mm wide)",
+   "scale_m": 0.0006,
+   "summary": "An artery wall has three layers. The tunica intima is a smooth lining of endothelial cells on a wavy internal elastic lamina. The thick tunica media is made of rings of smooth muscle that tighten or relax to control blood flow and pressure. The tunica externa (adventitia) is tough collagen that anchors the vessel and carries its own small blood vessels (vasa vasorum) and nerves.",
+   "facts": [
+    [
+     "3 layers",
+     "intima, media and externa (adventitia)"
+    ],
+    [
+     "~120/80 mmHg",
+     "typical pressure the arterial wall withstands"
+    ],
+    [
+     "up to ~40",
+     "layers of smooth muscle in the media of large muscular arteries"
+    ],
+    [
+     "1 cell thick",
+     "endothelium lining every blood vessel"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Tunica intima: endothelium",
+     "pos": [
+      -0.4667,
+      0.0014,
+      0.0181
+     ]
+    },
+    {
+     "text": "Internal elastic lamina",
+     "pos": [
+      -0.4738,
+      -0.3516,
+      0.4134
+     ]
+    },
+    {
+     "text": "Tunica media: smooth muscle rings",
+     "pos": [
+      -0.1583,
+      -0.3341,
+      0.4105
+     ]
+    },
+    {
+     "text": "External elastic lamina",
+     "pos": [
+      0.0981,
+      0.3495,
+      0.4134
+     ]
+    },
+    {
+     "text": "Tunica externa (adventitia): collagen",
+     "pos": [
+      0.4258,
+      0.2059,
+      0.4015
+     ]
+    },
+    {
+     "text": "Vasa vasorum (vessels of the vessel)",
+     "pos": [
+      0.4586,
+      -0.4877,
+      0.0181
+     ]
+    },
+    {
+     "text": "Nerve fibres (nervi vasorum)",
+     "pos": [
+      0.4881,
+      0.4205,
+      -0.2015
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "endothelium",
+     "text": "Endothelium"
+    },
+    {
+     "name": "endothelial_nuclei",
+     "text": "Endothelial nuclei"
+    },
+    {
+     "name": "subendothelial_layer",
+     "text": "Subendothelial layer"
+    },
+    {
+     "name": "internal_elastic_lamina",
+     "text": "Internal elastic lamina"
+    },
+    {
+     "name": "tunica_media",
+     "text": "Tunica media"
+    },
+    {
+     "name": "smooth_muscle_cells",
+     "text": "Smooth muscle cells"
+    },
+    {
+     "name": "smc_nuclei",
+     "text": "Smooth muscle nuclei"
+    },
+    {
+     "name": "external_elastic_lamina",
+     "text": "External elastic lamina"
+    },
+    {
+     "name": "tunica_externa",
+     "text": "Tunica externa"
+    },
+    {
+     "name": "collagen_fibres",
+     "text": "Collagen fibres"
+    },
+    {
+     "name": "fibroblasts",
+     "text": "Fibroblasts"
+    },
+    {
+     "name": "vasa_vasorum_artery",
+     "text": "Vasa vasorum (arteriole)"
+    },
+    {
+     "name": "vasa_vasorum_vein",
+     "text": "Vasa vasorum (venule)"
+    },
+    {
+     "name": "nervi_vasorum",
+     "text": "Nervi vasorum"
+    }
+   ],
+   "parent": "artery",
+   "children": [
+    "collagen",
+    "capillary"
+   ],
+   "anim": "spin"
+  },
+  {
+   "id": "capillary",
+   "file": "tissue_capillary.glb",
+   "level": "tissue",
+   "title": "Capillary",
+   "size": "~5–10 µm wide",
+   "scale_m": 4.5e-05,
+   "summary": "Capillaries are the smallest blood vessels and the place where blood actually exchanges oxygen, nutrients and waste with the tissues. The wall is a single thin layer of endothelial cells on a basement membrane, often hugged by a pericyte. Capillaries are so narrow that red cells pass in single file and bend into parachute shapes.",
+   "facts": [
+    [
+     "~5–10 µm",
+     "inner diameter, about one red cell wide"
+    ],
+    [
+     "~0.5 µm",
+     "thickness of the endothelial wall"
+    ],
+    [
+     "~1 second",
+     "time a red cell spends in a capillary"
+    ],
+    [
+     "single file",
+     "red cells squeeze through one at a time"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Endothelial cell (wall is one cell thick)",
+     "pos": [
+      -0.8095,
+      0.1564,
+      0.1084
+     ]
+    },
+    {
+     "text": "Endothelial nucleus",
+     "pos": [
+      -0.7657,
+      0.2371,
+      0.0039
+     ]
+    },
+    {
+     "text": "Red cells in single file (bent \"parachutes\")",
+     "pos": [
+      0.076,
+      0.1132,
+      0.1073
+     ]
+    },
+    {
+     "text": "Pericyte wrapping the capillary",
+     "pos": [
+      -0.1806,
+      -0.2223,
+      -0.1178
+     ]
+    },
+    {
+     "text": "Basement membrane",
+     "pos": [
+      0.7208,
+      0.2173,
+      -0.1055
+     ]
+    },
+    {
+     "text": "Cell junction",
+     "pos": [
+      -0.9508,
+      0.0369,
+      -0.1446
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "endothelial_cells",
+     "text": "Endothelial cells"
+    },
+    {
+     "name": "cell_junctions",
+     "text": "Cell junctions"
+    },
+    {
+     "name": "endothelial_nucleus",
+     "text": "Endothelial nucleus"
+    },
+    {
+     "name": "basement_membrane",
+     "text": "Basement membrane"
+    },
+    {
+     "name": "pericyte",
+     "text": "Pericyte"
+    },
+    {
+     "name": "pericyte_nucleus",
+     "text": "Pericyte nucleus"
+    },
+    {
+     "name": "red_blood_cells",
+     "text": "Red blood cells"
+    },
+    {
+     "name": "caveolae",
+     "text": "Caveolae (transport vesicles)"
+    }
+   ],
+   "parent": "blood_vessels",
+   "children": [
+    "rbc",
+    "water",
+    "glucose",
+    "aquaporin"
+   ],
+   "anim": "flow"
+  },
+  {
+   "id": "glomerulus",
+   "file": "tissue_glomerulus.glb",
+   "level": "tissue",
+   "title": "Renal corpuscle (glomerulus)",
+   "size": "~0.2 mm across",
+   "scale_m": 0.0003,
+   "summary": "Each nephron begins with a renal corpuscle: a knot of capillaries (the glomerulus) inside the cup of Bowman's capsule. Blood pressure pushes water and small molecules out through the capillary wall, the basement membrane and the slits between the podocytes' interlocking foot processes, while blood cells and most proteins stay behind. The filtrate then flows into the proximal tubule.",
+   "facts": [
+    [
+     "~1 million",
+     "glomeruli in each kidney"
+    ],
+    [
+     "~180 litres",
+     "of filtrate made per day (~125 mL/min)"
+    ],
+    [
+     "~99%",
+     "of the filtrate is reabsorbed further down the nephron"
+    ],
+    [
+     "~0.2 mm",
+     "diameter of a renal corpuscle"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Glomerulus: tuft of capillaries (filters blood)",
+     "pos": [
+      -0.3589,
+      -0.1829,
+      0.3948
+     ]
+    },
+    {
+     "text": "Podocyte (cell body)",
+     "pos": [
+      0.0423,
+      0.0693,
+      0.2722
+     ]
+    },
+    {
+     "text": "Interdigitating foot processes (filtration slits)",
+     "pos": [
+      -0.0302,
+      -0.1338,
+      0.2523
+     ]
+    },
+    {
+     "text": "Bowman's capsule",
+     "pos": [
+      -0.6147,
+      -0.1345,
+      -0.0859
+     ]
+    },
+    {
+     "text": "Afferent arteriole (blood in)",
+     "pos": [
+      -0.7721,
+      0.8099,
+      0.0775
+     ]
+    },
+    {
+     "text": "Efferent arteriole (blood out)",
+     "pos": [
+      0.3761,
+      0.7301,
+      0.0097
+     ]
+    },
+    {
+     "text": "Proximal tubule (filtrate leaves)",
+     "pos": [
+      0.5542,
+      -0.9125,
+      0.0769
+     ]
+    },
+    {
+     "text": "Macula densa (senses salt)",
+     "pos": [
+      -0.2714,
+      0.7206,
+      -0.0701
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "glomerular_capillaries",
+     "text": "Glomerular capillaries"
+    },
+    {
+     "name": "podocytes",
+     "text": "Podocytes"
+    },
+    {
+     "name": "podocyte_foot_processes",
+     "text": "Podocyte foot processes"
+    },
+    {
+     "name": "mesangial_cells",
+     "text": "Mesangial cells"
+    },
+    {
+     "name": "bowman_capsule",
+     "text": "Bowman's capsule"
+    },
+    {
+     "name": "afferent_arteriole",
+     "text": "Afferent arteriole"
+    },
+    {
+     "name": "efferent_arteriole",
+     "text": "Efferent arteriole"
+    },
+    {
+     "name": "proximal_tubule",
+     "text": "Proximal tubule"
+    },
+    {
+     "name": "juxtaglomerular_cells",
+     "text": "Juxtaglomerular cells"
+    },
+    {
+     "name": "macula_densa",
+     "text": "Macula densa"
+    }
+   ],
+   "parent": "kidney",
+   "children": [
+    "podocyte",
+    "water",
+    "glucose",
+    "aquaporin"
+   ],
+   "anim": "spin"
+  },
+  {
+   "id": "podocyte",
+   "file": "cell_podocyte.glb",
+   "level": "cell",
+   "title": "Podocyte",
+   "size": "cell body ~10 µm; foot processes ~0.25 µm wide",
+   "scale_m": 6e-05,
+   "summary": "Podocytes are octopus-like cells that wrap the glomerular capillaries. Their primary processes branch into thousands of tiny foot processes that interlock with those of neighbouring podocytes, leaving narrow filtration slits bridged by the slit diaphragm. Water and small solutes pass through; proteins such as albumin are held back.",
+   "facts": [
+    [
+     "~25–40 nm",
+     "width of the filtration slits"
+    ],
+    [
+     "~0.25 µm",
+     "width of a foot process"
+    ],
+    [
+     "albumin",
+     "is kept in the blood by the slit diaphragm and basement membrane"
+    ],
+    [
+     "3 layers",
+     "of the filter: endothelium, basement membrane, podocyte slits"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Podocyte cell body",
+     "pos": [
+      -0.0105,
+      0.3981,
+      0.0797
+     ]
+    },
+    {
+     "text": "Primary processes",
+     "pos": [
+      0.6553,
+      0.0283,
+      0.395
+     ]
+    },
+    {
+     "text": "Foot processes interlock (filtration slits ~25–40 nm)",
+     "pos": [
+      -0.7138,
+      0.0064,
+      0.5152
+     ]
+    },
+    {
+     "text": "Neighbouring podocyte's feet",
+     "pos": [
+      0.6983,
+      -0.0133,
+      -0.4365
+     ]
+    },
+    {
+     "text": "Glomerular capillary",
+     "pos": [
+      -0.9948,
+      -0.1907,
+      0.4037
+     ]
+    },
+    {
+     "text": "Glomerular basement membrane",
+     "pos": [
+      0.9104,
+      -0.0123,
+      0.0189
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "podocyte_cell_body",
+     "text": "Podocyte cell body & processes"
+    },
+    {
+     "name": "podocyte_nucleus",
+     "text": "Nucleus"
+    },
+    {
+     "name": "podocyte_foot_processes",
+     "text": "Foot processes"
+    },
+    {
+     "name": "neighbour_foot_processes",
+     "text": "Neighbour's foot processes"
+    },
+    {
+     "name": "glomerular_capillaries",
+     "text": "Capillaries"
+    },
+    {
+     "name": "glomerular_basement_membrane",
+     "text": "Glomerular basement membrane"
+    }
+   ],
+   "parent": "glomerulus",
+   "children": [
+    "water",
+    "aquaporin"
+   ],
+   "anim": "spin"
+  },
+  {
+   "id": "bone",
+   "file": "tissue_bone.glb",
+   "level": "tissue",
+   "title": "Compact and spongy bone",
+   "size": "osteons ~0.2 mm wide",
+   "scale_m": 0.0012,
+   "summary": "Compact bone is built from osteons: cylinders of concentric lamellae around a Haversian canal that carries blood vessels and nerves. Osteocytes live trapped in small lacunae between the lamellae and talk to each other through tiny canaliculi. Volkmann's canals link the osteons to the periosteum on the surface, and inside the bone a lattice of spongy-bone trabeculae holds red marrow, where blood cells are made.",
+   "facts": [
+    [
+     "~0.2 mm",
+     "typical diameter of an osteon"
+    ],
+    [
+     "~42 billion",
+     "osteocytes in the adult skeleton"
+    ],
+    [
+     "~10% per year",
+     "of the skeleton is remodelled"
+    ],
+    [
+     "about two-thirds",
+     "of bone's weight is mineral (hydroxyapatite)"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Osteon (Haversian system)",
+     "pos": [
+      0.0148,
+      0.507,
+      0.4542
+     ]
+    },
+    {
+     "text": "Concentric lamellae",
+     "pos": [
+      -0.6714,
+      0.532,
+      0.259
+     ]
+    },
+    {
+     "text": "Haversian canal: artery, vein, nerve",
+     "pos": [
+      -0.3886,
+      0.6894,
+      0.326
+     ]
+    },
+    {
+     "text": "Osteocytes in lacunae + canaliculi",
+     "pos": [
+      -0.6672,
+      0.5228,
+      0.3767
+     ]
+    },
+    {
+     "text": "Volkmann's canal",
+     "pos": [
+      -0.518,
+      -0.1592,
+      0.6898
+     ]
+    },
+    {
+     "text": "Periosteum (peeled back)",
+     "pos": [
+      0.7336,
+      0.2081,
+      0.8853
+     ]
+    },
+    {
+     "text": "Spongy bone trabeculae",
+     "pos": [
+      0.5295,
+      0.3961,
+      -0.8475
+     ]
+    },
+    {
+     "text": "Circumferential lamellae",
+     "pos": [
+      -0.6726,
+      0.4052,
+      0.5821
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "osteons",
+     "text": "Osteons (lamellae)"
+    },
+    {
+     "name": "osteocytes_in_lacunae",
+     "text": "Osteocytes in lacunae"
+    },
+    {
+     "name": "canaliculi",
+     "text": "Canaliculi"
+    },
+    {
+     "name": "blood_vessels_artery",
+     "text": "Arteries"
+    },
+    {
+     "name": "blood_vessels_vein",
+     "text": "Veins"
+    },
+    {
+     "name": "nerves",
+     "text": "Nerves"
+    },
+    {
+     "name": "interstitial_lamellae",
+     "text": "Interstitial lamellae"
+    },
+    {
+     "name": "circumferential_lamellae",
+     "text": "Circumferential lamellae"
+    },
+    {
+     "name": "periosteum",
+     "text": "Periosteum"
+    },
+    {
+     "name": "spongy_bone",
+     "text": "Spongy bone"
+    },
+    {
+     "name": "red_marrow",
+     "text": "Red marrow"
+    }
+   ],
+   "parent": "femur",
+   "children": [
+    "collagen"
+   ],
+   "anim": "spin"
+  },
+  {
+   "id": "skin",
+   "file": "tissue_skin.glb",
+   "level": "tissue",
+   "title": "Skin",
+   "size": "~2.4 mm wide block, ~3 mm deep",
+   "scale_m": 0.003,
+   "summary": "Skin has three layers. The epidermis is a stack of keratinocytes made in the stratum basale that flatten, fill with keratin and die as they rise, forming the tough stratum corneum. The dermis holds collagen, blood vessels, nerve endings, hair follicles, oil (sebaceous) glands and sweat glands. Below it the hypodermis stores fat that insulates and cushions the body.",
+   "facts": [
+    [
+     "~1.5–2 m²",
+     "area of an adult's skin, the largest organ"
+    ],
+    [
+     "about a month",
+     "for the epidermis to renew itself"
+    ],
+    [
+     "~2–4 million",
+     "sweat glands"
+    ],
+    [
+     "~0.1 mm",
+     "thickness of the epidermis over most of the body"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Epidermis: stratum corneum (dead keratin cells)",
+     "pos": [
+      -0.547,
+      0.6806,
+      0.3741
+     ]
+    },
+    {
+     "text": "Stratum basale (dividing cells, melanocytes)",
+     "pos": [
+      0.4874,
+      0.591,
+      0.3741
+     ]
+    },
+    {
+     "text": "Hair follicle and shaft",
+     "pos": [
+      -0.3176,
+      0.1423,
+      0.3741
+     ]
+    },
+    {
+     "text": "Sebaceous gland (oil)",
+     "pos": [
+      -0.3256,
+      0.4279,
+      0.3741
+     ]
+    },
+    {
+     "text": "Sweat gland coil",
+     "pos": [
+      0.3261,
+      -0.2722,
+      0.3741
+     ]
+    },
+    {
+     "text": "Capillary loops in dermal papillae",
+     "pos": [
+      0.5734,
+      0.5602,
+      0.3698
+     ]
+    },
+    {
+     "text": "Pacinian corpuscle (pressure, vibration)",
+     "pos": [
+      0.1121,
+      -0.6662,
+      0.3741
+     ]
+    },
+    {
+     "text": "Subcutaneous fat (hypodermis)",
+     "pos": [
+      -0.5424,
+      -0.8133,
+      0.3741
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "stratum_corneum",
+     "text": "Stratum corneum"
+    },
+    {
+     "name": "stratum_granulosum",
+     "text": "Stratum granulosum"
+    },
+    {
+     "name": "stratum_spinosum",
+     "text": "Stratum spinosum"
+    },
+    {
+     "name": "stratum_basale",
+     "text": "Stratum basale"
+    },
+    {
+     "name": "papillary_dermis",
+     "text": "Papillary dermis"
+    },
+    {
+     "name": "reticular_dermis",
+     "text": "Reticular dermis"
+    },
+    {
+     "name": "hypodermis",
+     "text": "Hypodermis"
+    },
+    {
+     "name": "adipocytes",
+     "text": "Fat cells"
+    },
+    {
+     "name": "hair_follicle",
+     "text": "Hair follicle"
+    },
+    {
+     "name": "hair_shaft",
+     "text": "Hair shaft"
+    },
+    {
+     "name": "dermal_papilla",
+     "text": "Hair papilla"
+    },
+    {
+     "name": "arrector_pili_muscle",
+     "text": "Arrector pili muscle"
+    },
+    {
+     "name": "sebaceous_gland",
+     "text": "Sebaceous gland"
+    },
+    {
+     "name": "sweat_gland",
+     "text": "Sweat gland"
+    },
+    {
+     "name": "arteries",
+     "text": "Arteries"
+    },
+    {
+     "name": "veins",
+     "text": "Veins"
+    },
+    {
+     "name": "capillary_loops",
+     "text": "Capillary loops"
+    },
+    {
+     "name": "nerves",
+     "text": "Nerves"
+    },
+    {
+     "name": "meissner_corpuscle",
+     "text": "Meissner corpuscle"
+    },
+    {
+     "name": "pacinian_corpuscle",
+     "text": "Pacinian corpuscle"
+    },
+    {
+     "name": "collagen_bundles",
+     "text": "Collagen bundles"
+    }
+   ],
+   "parent": "skin_organ",
+   "children": [
+    "collagen",
+    "water"
+   ],
+   "anim": "spin"
+  },
+  {
+   "id": "nmj",
+   "file": "tissue_nmj.glb",
+   "level": "tissue",
+   "title": "Neuromuscular junction",
+   "size": "end plate ~30 µm across",
+   "scale_m": 5e-05,
+   "summary": "The neuromuscular junction is the synapse between a motor neuron and a skeletal muscle fibre. When an impulse arrives, the axon terminal releases acetylcholine from its vesicles. It crosses the cleft and opens acetylcholine receptors packed on the crests of the junctional folds, starting an action potential in the muscle fibre. Acetylcholinesterase in the cleft then breaks the transmitter down within milliseconds.",
+   "facts": [
+    [
+     "1 junction",
+     "per muscle fibre"
+    ],
+    [
+     "~5,000–10,000",
+     "acetylcholine molecules in each vesicle"
+    ],
+    [
+     "~50 nm",
+     "width of the primary synaptic cleft"
+    ],
+    [
+     "~1 µm",
+     "depth of the junctional folds"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Motor axon (myelinated)",
+     "pos": [
+      -0.7375,
+      0.651,
+      -0.2124
+     ]
+    },
+    {
+     "text": "Axon terminal (bouton)",
+     "pos": [
+      -0.2874,
+      -0.0978,
+      0.0877
+     ]
+    },
+    {
+     "text": "Synaptic vesicles full of acetylcholine",
+     "pos": [
+      0.23,
+      -0.1009,
+      0.0711
+     ]
+    },
+    {
+     "text": "Junctional folds (secondary clefts)",
+     "pos": [
+      0.1454,
+      -0.1986,
+      0.0699
+     ]
+    },
+    {
+     "text": "ACh receptors on the fold crests",
+     "pos": [
+      0.2848,
+      -0.161,
+      0.0649
+     ]
+    },
+    {
+     "text": "Terminal Schwann cell (cap)",
+     "pos": [
+      -0.1318,
+      -0.0771,
+      -0.2116
+     ]
+    },
+    {
+     "text": "Muscle fibre (striated)",
+     "pos": [
+      -0.7601,
+      -0.433,
+      0.4189
+     ]
+    },
+    {
+     "text": "Mitochondria in the terminal",
+     "pos": [
+      0.0781,
+      -0.107,
+      0.0613
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "motor_axon",
+     "text": "Motor axon"
+    },
+    {
+     "name": "myelin",
+     "text": "Myelin"
+    },
+    {
+     "name": "axon_terminal",
+     "text": "Axon terminal"
+    },
+    {
+     "name": "ach_vesicles",
+     "text": "Acetylcholine vesicles"
+    },
+    {
+     "name": "terminal_mitochondria",
+     "text": "Mitochondria"
+    },
+    {
+     "name": "junctional_folds",
+     "text": "Junctional folds"
+    },
+    {
+     "name": "ach_receptors",
+     "text": "ACh receptors"
+    },
+    {
+     "name": "terminal_schwann_cell",
+     "text": "Terminal Schwann cell"
+    },
+    {
+     "name": "muscle_fibre",
+     "text": "Muscle fibre"
+    },
+    {
+     "name": "myofibrils",
+     "text": "Myofibrils"
+    },
+    {
+     "name": "fibre_nuclei",
+     "text": "Fibre nuclei"
+    }
+   ],
+   "parent": "muscle",
+   "children": [
+    "skeletal_fiber",
+    "synapse",
+    "k_channel",
+    "atp"
+   ],
+   "anim": "spin"
+  },
+  {
+   "id": "liver_lobule",
+   "file": "tissue_liver_lobule.glb",
+   "level": "tissue",
+   "title": "Liver lobule",
+   "size": "~0.7–1 mm across (hexagon), shown as a ~0.1 mm thick slice",
+   "scale_m": 0.0008,
+   "summary": "The liver is built from about a million hexagonal lobules. At every corner sits a portal triad: a branch of the portal vein bringing nutrient-rich blood from the gut, a branch of the hepatic artery bringing oxygen, and a bile ductule. Blood from both trickles inward through sinusoids between plates of hepatocytes, one cell thick, and drains into the central vein. Bile flows the opposite way, outward through tiny canaliculi between the hepatocytes to the bile ductules.",
+   "facts": [
+    [
+     "~1 million",
+     "lobules in an adult liver"
+    ],
+    [
+     "~75% / ~25%",
+     "of the liver's blood comes from the portal vein / hepatic artery"
+    ],
+    [
+     "~1.5 litres",
+     "of blood flow through the liver every minute"
+    ],
+    [
+     "opposite directions",
+     "blood flows to the centre, bile flows out to the triads"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Central vein (blood leaves the lobule)",
+     "pos": [
+      -0.0023,
+      0.1904,
+      0.11
+     ]
+    },
+    {
+     "text": "Portal triad",
+     "pos": [
+      0.4525,
+      0.0965,
+      0.8681
+     ]
+    },
+    {
+     "text": "Portal venule (nutrient-rich blood from the gut)",
+     "pos": [
+      0.4665,
+      0.1952,
+      0.8238
+     ]
+    },
+    {
+     "text": "Hepatic arteriole (oxygen-rich blood)",
+     "pos": [
+      0.4704,
+      0.1809,
+      0.7345
+     ]
+    },
+    {
+     "text": "Bile ductule (bile flows out)",
+     "pos": [
+      0.5239,
+      0.1714,
+      0.7659
+     ]
+    },
+    {
+     "text": "Hepatocyte plates (one cell thick)",
+     "pos": [
+      0.3438,
+      0.1159,
+      0.4088
+     ]
+    },
+    {
+     "text": "Sinusoids (fenestrated endothelium)",
+     "pos": [
+      -0.3244,
+      0.0902,
+      0.3247
+     ]
+    },
+    {
+     "text": "Kupffer cell (resident macrophage)",
+     "pos": [
+      -0.3525,
+      0.0818,
+      -0.4506
+     ]
+    },
+    {
+     "text": "Bile canaliculi between hepatocytes",
+     "pos": [
+      0.5582,
+      0.1197,
+      -0.0697
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "hepatocyte_plates",
+     "text": "Hepatocyte plates"
+    },
+    {
+     "name": "hepatocyte_nuclei",
+     "text": "Hepatocyte nuclei"
+    },
+    {
+     "name": "sinusoids",
+     "text": "Sinusoids"
+    },
+    {
+     "name": "red_blood_cells",
+     "text": "Red blood cells"
+    },
+    {
+     "name": "kupffer_cells",
+     "text": "Kupffer cells"
+    },
+    {
+     "name": "bile_canaliculi",
+     "text": "Bile canaliculi"
+    },
+    {
+     "name": "central_vein",
+     "text": "Central vein"
+    },
+    {
+     "name": "portal_tract",
+     "text": "Portal tract (connective tissue)"
+    },
+    {
+     "name": "portal_venules",
+     "text": "Portal venules & inlet venules"
+    },
+    {
+     "name": "hepatic_arterioles",
+     "text": "Hepatic arterioles"
+    },
+    {
+     "name": "bile_ductules",
+     "text": "Bile ductules"
+    }
+   ],
+   "parent": "liver",
+   "children": [
+    "hepatocyte",
+    "rbc",
+    "glucose"
+   ],
+   "anim": "spin"
+  },
+  {
+   "id": "hepatocyte",
+   "file": "cell_hepatocyte.glb",
+   "level": "cell",
+   "title": "Hepatocyte (liver cell)",
+   "size": "~20–30 µm across",
+   "scale_m": 3.2e-05,
+   "summary": "Hepatocytes do most of the liver's chemistry. Their sinusoidal faces carry microvilli that reach into the space of Disse, behind a sieve-like endothelium, to take up and release nutrients, proteins and toxins. Their lateral faces form grooves that join with the neighbouring cell's grooves to make bile canaliculi, sealed by tight junctions. Inside are huge numbers of mitochondria, rough ER making plasma proteins such as albumin, and smooth ER that detoxifies drugs and sits among rosettes of stored glycogen. Many hepatocytes have two nuclei.",
+   "facts": [
+    [
+     "~1,000–2,000",
+     "mitochondria in one hepatocyte"
+    ],
+    [
+     "~25–30%",
+     "of adult hepatocytes have two nuclei"
+    ],
+    [
+     "~150–200 days",
+     "typical hepatocyte lifespan; the liver can regrow after losing much of its mass"
+    ],
+    [
+     "~100 nm",
+     "size of the fenestrae in the endothelium (shown enlarged)"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Sinusoidal face with microvilli (space of Disse)",
+     "pos": [
+      -0.5019,
+      0.5092,
+      0.3769
+     ]
+    },
+    {
+     "text": "Fenestrated endothelium (sieve plates)",
+     "pos": [
+      -0.7525,
+      0.5376,
+      -0.6284
+     ]
+    },
+    {
+     "text": "Bile canaliculus (groove between hepatocytes)",
+     "pos": [
+      -0.3846,
+      -0.1656,
+      0.6618
+     ]
+    },
+    {
+     "text": "Tight junctions seal the canaliculus",
+     "pos": [
+      0.7432,
+      -0.0946,
+      -0.3653
+     ]
+    },
+    {
+     "text": "Two nuclei (binucleate cell)",
+     "pos": [
+      0.3136,
+      0.1041,
+      -0.0
+     ]
+    },
+    {
+     "text": "Mitochondria (~1,000–2,000 per cell)",
+     "pos": [
+      0.2147,
+      0.2479,
+      0.0457
+     ]
+    },
+    {
+     "text": "Glycogen rosettes with smooth ER",
+     "pos": [
+      -0.2889,
+      -0.4244,
+      0.4377
+     ]
+    },
+    {
+     "text": "Rough ER (makes albumin and other plasma proteins)",
+     "pos": [
+      -0.0277,
+      -0.5034,
+      0.3006
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "membrane",
+     "text": "Cell membrane"
+    },
+    {
+     "name": "sinusoidal_microvilli",
+     "text": "Sinusoidal microvilli"
+    },
+    {
+     "name": "fenestrated_endothelium",
+     "text": "Fenestrated endothelium"
+    },
+    {
+     "name": "red_blood_cell",
+     "text": "Red blood cell (sinusoid)"
+    },
+    {
+     "name": "bile_canaliculus",
+     "text": "Bile canaliculus"
+    },
+    {
+     "name": "canalicular_microvilli",
+     "text": "Canalicular microvilli"
+    },
+    {
+     "name": "tight_junctions",
+     "text": "Tight junctions"
+    },
+    {
+     "name": "nuclei",
+     "text": "Two nuclei"
+    },
+    {
+     "name": "nucleoli",
+     "text": "Nucleoli"
+    },
+    {
+     "name": "chromatin",
+     "text": "Chromatin"
+    },
+    {
+     "name": "mitochondria",
+     "text": "Mitochondria"
+    },
+    {
+     "name": "mitochondria_cutaway",
+     "text": "Mitochondria (opened)"
+    },
+    {
+     "name": "rough_er",
+     "text": "Rough ER"
+    },
+    {
+     "name": "ribosomes",
+     "text": "Ribosomes"
+    },
+    {
+     "name": "smooth_er",
+     "text": "Smooth ER"
+    },
+    {
+     "name": "glycogen_rosettes",
+     "text": "Glycogen rosettes"
+    },
+    {
+     "name": "golgi",
+     "text": "Golgi apparatus"
+    },
+    {
+     "name": "peroxisomes",
+     "text": "Peroxisomes"
+    },
+    {
+     "name": "lysosomes",
+     "text": "Lysosomes"
+    },
+    {
+     "name": "lipid_droplets",
+     "text": "Lipid droplets"
+    }
+   ],
+   "parent": "liver_lobule",
+   "children": [
+    "mitochondrion",
+    "glucose",
+    "atp",
+    "dna",
+    "cell"
+   ],
+   "anim": "spin"
+  },
+  {
+   "id": "gastric_pit",
+   "file": "tissue_gastric_pit.glb",
+   "level": "tissue",
+   "title": "Gastric pits and glands (stomach lining)",
+   "size": "mucosa ~0.6 mm deep; pits ~60 µm wide",
+   "scale_m": 0.00062,
+   "summary": "The stomach lining is dotted with millions of gastric pits. Each pit is lined by surface mucous cells and leads down into a few long gastric glands. Mucous neck cells sit high in the gland, big pink parietal cells make hydrochloric acid and intrinsic factor, and blue-staining chief cells at the base make pepsinogen. Scattered enteroendocrine cells release hormones; in the antrum these include G cells, which release gastrin. Capillaries in the lamina propria between the glands carry away bicarbonate, and a thin muscularis mucosae lies below.",
+   "facts": [
+    [
+     "~3.5 million",
+     "gastric pits in the stomach lining"
+    ],
+    [
+     "~1.5–2 litres",
+     "of gastric juice made per day"
+    ],
+    [
+     "pH ~1.5–3.5",
+     "typical acidity of the stomach contents"
+    ],
+    [
+     "~3–5 days",
+     "before the surface mucous cells are replaced"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Gastric pit (foveola) opening on the surface",
+     "pos": [
+      0.0481,
+      0.8786,
+      0.3728
+     ]
+    },
+    {
+     "text": "Surface mucous cells (protective mucus)",
+     "pos": [
+      -0.3528,
+      0.9723,
+      0.0188
+     ]
+    },
+    {
+     "text": "Mucous neck cells",
+     "pos": [
+      -0.0422,
+      0.1889,
+      0.3744
+     ]
+    },
+    {
+     "text": "Parietal cells (acid + intrinsic factor)",
+     "pos": [
+      0.0681,
+      -0.1021,
+      0.3753
+     ]
+    },
+    {
+     "text": "Chief cells (pepsinogen)",
+     "pos": [
+      -0.0584,
+      -0.5841,
+      0.3738
+     ]
+    },
+    {
+     "text": "Enteroendocrine cells (e.g. G cells: gastrin, mainly in the antrum)",
+     "pos": [
+      0.5009,
+      -0.3787,
+      0.3658
+     ]
+    },
+    {
+     "text": "Lamina propria capillaries",
+     "pos": [
+      -0.2534,
+      -0.0069,
+      0.3822
+     ]
+    },
+    {
+     "text": "Muscularis mucosae",
+     "pos": [
+      -0.4832,
+      -0.9511,
+      0.3764
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "surface_epithelium",
+     "text": "Surface epithelium"
+    },
+    {
+     "name": "surface_mucous_cells",
+     "text": "Surface mucous cells (pit lining)"
+    },
+    {
+     "name": "mucus_layer",
+     "text": "Mucus layer"
+    },
+    {
+     "name": "mucous_neck_cells",
+     "text": "Mucous neck cells"
+    },
+    {
+     "name": "parietal_cells",
+     "text": "Parietal cells"
+    },
+    {
+     "name": "chief_cells",
+     "text": "Chief cells"
+    },
+    {
+     "name": "zymogen_granules",
+     "text": "Zymogen (pepsinogen) granules"
+    },
+    {
+     "name": "enteroendocrine_cells",
+     "text": "Enteroendocrine cells"
+    },
+    {
+     "name": "nuclei",
+     "text": "Nuclei"
+    },
+    {
+     "name": "lamina_propria",
+     "text": "Lamina propria"
+    },
+    {
+     "name": "capillaries",
+     "text": "Capillaries"
+    },
+    {
+     "name": "lamina_propria_cells",
+     "text": "Immune cells"
+    },
+    {
+     "name": "muscularis_mucosae",
+     "text": "Muscularis mucosae"
+    }
+   ],
+   "parent": "stomach",
+   "children": [
+    "parietal_cell",
+    "cell"
+   ],
+   "anim": "spin"
+  },
+  {
+   "id": "parietal_cell",
+   "file": "cell_parietal_cell.glb",
+   "level": "cell",
+   "title": "Parietal cell (acid-making cell)",
+   "size": "~20–25 µm across",
+   "scale_m": 2.5e-05,
+   "summary": "Parietal cells pump hydrochloric acid into the stomach. Each has a deep, branching intracellular canaliculus that opens into the gland lumen. When the cell is stimulated by histamine, gastrin or acetylcholine, tubulovesicles packed with H+/K+-ATPase proton pumps fuse with the canaliculus. Its surface then bristles with long microvilli covered in pumps. The pumps swap hydrogen ions for potassium using ATP made by the cell's very many mitochondria. Parietal cells also secrete intrinsic factor, needed to absorb vitamin B12.",
+   "facts": [
+    [
+     "~1 million-fold",
+     "H+ concentration gradient the proton pump works against (pH ~7 vs <1)"
+    ],
+    [
+     "~30–40%",
+     "of the cell volume is mitochondria"
+    ],
+    [
+     "~1 billion",
+     "parietal cells in the human stomach"
+    ],
+    [
+     "1 ATP",
+     "swaps 1 H+ out for 1 K+ in at each pump cycle"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Opening into the gland lumen (apical surface)",
+     "pos": [
+      -0.0019,
+      0.9966,
+      0.1181
+     ]
+    },
+    {
+     "text": "Intracellular canaliculus",
+     "pos": [
+      0.2181,
+      0.3265,
+      0.0004
+     ]
+    },
+    {
+     "text": "Microvilli lining the canaliculus",
+     "pos": [
+      0.5727,
+      0.2723,
+      -0.0059
+     ]
+    },
+    {
+     "text": "Proton pumps (H+/K+-ATPase)",
+     "pos": [
+      -0.0064,
+      0.3362,
+      0.4984
+     ]
+    },
+    {
+     "text": "Tubulovesicles (stored pumps)",
+     "pos": [
+      -0.2311,
+      0.2594,
+      0.5271
+     ]
+    },
+    {
+     "text": "Mitochondria (~30–40% of the cell volume)",
+     "pos": [
+      0.4085,
+      -0.3919,
+      0.0506
+     ]
+    },
+    {
+     "text": "Nucleus",
+     "pos": [
+      -0.0008,
+      -0.1762,
+      0.267
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "membrane",
+     "text": "Cell membrane"
+    },
+    {
+     "name": "tight_junctions",
+     "text": "Tight junctions"
+    },
+    {
+     "name": "intracellular_canaliculus",
+     "text": "Intracellular canaliculus"
+    },
+    {
+     "name": "canalicular_microvilli",
+     "text": "Canalicular microvilli"
+    },
+    {
+     "name": "proton_pumps",
+     "text": "Proton pumps (H+/K+-ATPase)"
+    },
+    {
+     "name": "tubulovesicles",
+     "text": "Tubulovesicles"
+    },
+    {
+     "name": "mitochondria",
+     "text": "Mitochondria"
+    },
+    {
+     "name": "mitochondria_cutaway",
+     "text": "Mitochondria (opened)"
+    },
+    {
+     "name": "nucleus",
+     "text": "Nucleus"
+    },
+    {
+     "name": "nucleolus",
+     "text": "Nucleolus"
+    },
+    {
+     "name": "chromatin",
+     "text": "Chromatin"
+    },
+    {
+     "name": "golgi",
+     "text": "Golgi apparatus"
+    }
+   ],
+   "parent": "gastric_pit",
+   "children": [
+    "mitochondrion",
+    "atp",
+    "cell"
+   ],
+   "anim": "spin"
+  },
+  {
+   "id": "pancreatic_islet",
+   "file": "tissue_pancreatic_islet.glb",
+   "level": "tissue",
+   "title": "Pancreatic islet (islet of Langerhans)",
+   "size": "islet ~0.15 mm across, in exocrine acini",
+   "scale_m": 0.00032,
+   "summary": "Scattered through the pancreas, among the enzyme-making acini, are about a million small islets of Langerhans, its hormone glands. Beta cells make insulin, which lowers blood sugar. Alpha cells make glucagon, which raises it, and delta cells make somatostatin, which damps both. In human islets the three types are mixed together, often with alpha cells along the vessels, rather than forming the beta-cell core seen in rodents. A dense net of fenestrated capillaries carries the hormones away. Around the islet, acinar cells store digestive enzymes as zymogen granules and release them into tiny intercalated ducts.",
+   "facts": [
+    [
+     "~1 million",
+     "islets in an adult pancreas"
+    ],
+    [
+     "~1–2%",
+     "of the pancreas is islet tissue; the rest is exocrine"
+    ],
+    [
+     "~50–70%",
+     "of human islet cells are insulin-making beta cells"
+    ],
+    [
+     "~10%",
+     "of the pancreas's blood flow goes to the islets"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Islet of Langerhans (human pattern: cell types intermingled)",
+     "pos": [
+      0.0025,
+      0.4749,
+      0.2425
+     ]
+    },
+    {
+     "text": "Beta cells: insulin (~50–70%)",
+     "pos": [
+      0.0109,
+      -0.0327,
+      0.2536
+     ]
+    },
+    {
+     "text": "Alpha cells: glucagon (~20–40%)",
+     "pos": [
+      0.181,
+      0.1306,
+      0.0025
+     ]
+    },
+    {
+     "text": "Delta cells: somatostatin (~10%)",
+     "pos": [
+      0.0138,
+      0.2117,
+      0.4631
+     ]
+    },
+    {
+     "text": "Fenestrated capillaries",
+     "pos": [
+      0.0006,
+      -0.3241,
+      0.3358
+     ]
+    },
+    {
+     "text": "Acinar cells (zymogen granules: digestive enzymes)",
+     "pos": [
+      -0.2898,
+      0.3072,
+      0.7782
+     ]
+    },
+    {
+     "text": "Intercalated duct",
+     "pos": [
+      0.0138,
+      0.881,
+      0.873
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "beta_cells",
+     "text": "Beta cells (insulin)"
+    },
+    {
+     "name": "alpha_cells",
+     "text": "Alpha cells (glucagon)"
+    },
+    {
+     "name": "delta_cells",
+     "text": "Delta cells (somatostatin)"
+    },
+    {
+     "name": "islet_nuclei",
+     "text": "Islet cell nuclei"
+    },
+    {
+     "name": "secretory_granules",
+     "text": "Hormone granules"
+    },
+    {
+     "name": "capillaries",
+     "text": "Fenestrated capillaries"
+    },
+    {
+     "name": "red_blood_cells",
+     "text": "Red blood cells"
+    },
+    {
+     "name": "acinar_cells",
+     "text": "Acinar cells"
+    },
+    {
+     "name": "zymogen_granules",
+     "text": "Zymogen granules"
+    },
+    {
+     "name": "acinar_nuclei",
+     "text": "Acinar nuclei"
+    },
+    {
+     "name": "intercalated_duct",
+     "text": "Intercalated duct"
+    }
+   ],
+   "parent": "pancreas",
+   "children": [
+    "insulin",
+    "glucose",
+    "atp",
+    "cell"
+   ],
+   "anim": "spin"
+  },
+  {
+   "id": "colon_crypt",
+   "file": "tissue_colon_crypt.glb",
+   "level": "tissue",
+   "title": "Colon mucosa and crypts",
+   "size": "crypts ~0.4–0.5 mm deep, ~50–60 µm wide",
+   "scale_m": 0.00052,
+   "summary": "Unlike the small intestine, the colon has no villi. Its flat surface is pitted by straight, tightly packed crypts of Lieberkühn. The crypts are full of goblet cells, whose mucus lubricates the stool and keeps bacteria away from the lining, and of colonocytes, which absorb water and salt. Stem cells at the base of each crypt divide continuously; their daughters move up and are shed at the surface within about a week. The lamina propria between the crypts holds capillaries and many immune cells.",
+   "facts": [
+    [
+     "~10 million",
+     "crypts in the human colon"
+    ],
+    [
+     "~2,000",
+     "cells in a single colonic crypt"
+    ],
+    [
+     "~5–7 days",
+     "for the colon lining to renew itself"
+    ],
+    [
+     "~1–1.5 litres",
+     "of water absorbed by the colon each day"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Crypt of Lieberkühn (no villi in the colon)",
+     "pos": [
+      -0.1941,
+      0.8143,
+      0.4245
+     ]
+    },
+    {
+     "text": "Goblet cells (mucus)",
+     "pos": [
+      -0.1499,
+      0.1833,
+      0.4285
+     ]
+    },
+    {
+     "text": "Colonocytes (absorb water and salt)",
+     "pos": [
+      0.5543,
+      0.7343,
+      0.4136
+     ]
+    },
+    {
+     "text": "Stem cells at the crypt base",
+     "pos": [
+      -0.209,
+      -0.7696,
+      0.4268
+     ]
+    },
+    {
+     "text": "Flat surface with crypt openings",
+     "pos": [
+      -0.0141,
+      0.9593,
+      -0.1147
+     ]
+    },
+    {
+     "text": "Lymphocytes in the lamina propria",
+     "pos": [
+      -0.0394,
+      0.1046,
+      0.4254
+     ]
+    },
+    {
+     "text": "Capillaries",
+     "pos": [
+      0.3608,
+      -0.321,
+      0.4338
+     ]
+    },
+    {
+     "text": "Muscularis mucosae",
+     "pos": [
+      -0.4021,
+      -0.9612,
+      0.4273
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "colonocytes",
+     "text": "Colonocytes"
+    },
+    {
+     "name": "goblet_cells",
+     "text": "Goblet cells"
+    },
+    {
+     "name": "goblet_mouths",
+     "text": "Goblet cell openings"
+    },
+    {
+     "name": "stem_cells",
+     "text": "Stem cells"
+    },
+    {
+     "name": "enteroendocrine_cells",
+     "text": "Enteroendocrine cells"
+    },
+    {
+     "name": "epithelial_nuclei",
+     "text": "Nuclei"
+    },
+    {
+     "name": "surface_epithelium",
+     "text": "Surface epithelium"
+    },
+    {
+     "name": "mucus_layer",
+     "text": "Mucus layer"
+    },
+    {
+     "name": "lamina_propria",
+     "text": "Lamina propria"
+    },
+    {
+     "name": "capillaries",
+     "text": "Capillaries"
+    },
+    {
+     "name": "lymphocytes",
+     "text": "Lymphocytes"
+    },
+    {
+     "name": "plasma_cells",
+     "text": "Plasma cells"
+    },
+    {
+     "name": "muscularis_mucosae",
+     "text": "Muscularis mucosae"
+    }
+   ],
+   "parent": "large_intestine",
+   "children": [
+    "cell",
+    "lymphocyte"
+   ],
+   "anim": "spin"
+  },
+  {
+   "id": "spleen_pulp",
+   "file": "tissue_spleen_pulp.glb",
+   "level": "tissue",
+   "title": "Spleen: white pulp and red pulp",
+   "size": "~0.65 mm wide block",
+   "scale_m": 0.00066,
+   "summary": "The spleen filters the blood. In the white pulp, lymphocytes gather around the central arterioles: T cells form a sheath (the PALS), and B cells form follicles that develop germinal centres when fighting an infection. A marginal zone rich in B cells and macrophages surrounds the white pulp and samples the blood flowing past. In the red pulp, blood flows openly through the cords of Billroth and must squeeze between the rod-like stave cells of the venous sinusoids. Old or stiff red cells cannot get through and are eaten by macrophages.",
+   "facts": [
+    [
+     "~120 days",
+     "red-cell lifespan before splenic macrophages recycle the cell"
+    ],
+    [
+     "~5%",
+     "of the cardiac output flows through the spleen"
+    ],
+    [
+     "<1 µm",
+     "width of the slits between stave cells that a ~7.5 µm red cell must squeeze through"
+    ],
+    [
+     "~150 g",
+     "weight of an adult spleen, about fist-sized"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Central arteriole",
+     "pos": [
+      -0.47,
+      -0.1303,
+      0.2865
+     ]
+    },
+    {
+     "text": "PALS: T-cell sheath around the arteriole",
+     "pos": [
+      -0.7076,
+      -0.0263,
+      0.2839
+     ]
+    },
+    {
+     "text": "Lymphoid follicle (B cells)",
+     "pos": [
+      -0.1431,
+      0.5531,
+      0.2848
+     ]
+    },
+    {
+     "text": "Germinal centre",
+     "pos": [
+      0.1391,
+      0.464,
+      0.2856
+     ]
+    },
+    {
+     "text": "Marginal zone",
+     "pos": [
+      0.4511,
+      0.5531,
+      0.2821
+     ]
+    },
+    {
+     "text": "Red pulp venous sinusoid (stave cells and ring fibres)",
+     "pos": [
+      0.0049,
+      -0.6922,
+      0.2707
+     ]
+    },
+    {
+     "text": "Red blood cells in the cords of Billroth",
+     "pos": [
+      0.8029,
+      0.7306,
+      0.1173
+     ]
+    },
+    {
+     "text": "Red-pulp macrophages (remove old red cells)",
+     "pos": [
+      -0.7464,
+      -0.6445,
+      -0.1024
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "central_arteriole",
+     "text": "Central arteriole"
+    },
+    {
+     "name": "arteriole_lumen",
+     "text": "Arteriole lumen"
+    },
+    {
+     "name": "pals",
+     "text": "PALS (T-cell zone)"
+    },
+    {
+     "name": "t_cells",
+     "text": "T cells"
+    },
+    {
+     "name": "follicle",
+     "text": "Follicle (B-cell zone)"
+    },
+    {
+     "name": "b_cells",
+     "text": "B cells"
+    },
+    {
+     "name": "germinal_centre",
+     "text": "Germinal centre"
+    },
+    {
+     "name": "germinal_centre_cells",
+     "text": "Germinal-centre B cells"
+    },
+    {
+     "name": "marginal_zone",
+     "text": "Marginal zone"
+    },
+    {
+     "name": "marginal_zone_cells",
+     "text": "Marginal-zone cells"
+    },
+    {
+     "name": "sinusoids",
+     "text": "Venous sinusoids (stave cells)"
+    },
+    {
+     "name": "ring_fibres",
+     "text": "Ring fibres"
+    },
+    {
+     "name": "reticular_fibres",
+     "text": "Reticular fibres (cords)"
+    },
+    {
+     "name": "red_blood_cells",
+     "text": "Red blood cells"
+    },
+    {
+     "name": "macrophages",
+     "text": "Macrophages"
+    },
+    {
+     "name": "penicillar_arterioles",
+     "text": "Penicillar arterioles"
+    }
+   ],
+   "parent": "spleen",
+   "children": [
+    "rbc",
+    "lymphocyte",
+    "hemoglobin"
+   ],
+   "anim": "spin"
+  }
+ ]
+}

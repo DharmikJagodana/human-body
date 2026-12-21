@@ -1,0 +1,16 @@
+node_modules/
+dist/
+public/draco/
+.DS_Store
+*.log
+
+# Raw downloads (see tools/fetch_data.sh) and large Blender outputs
+data/
+blender/output/
+blender/__pycache__/
+tools/__pycache__/
+
+# base64 copies of the models, only for the claude.ai artifact preview
+artifact/
+
+.claude/settings.local.json

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Human body explorer</title>
+<meta name="description" content="An open-source 3D explorer of the human body, from real scanned organs down to cells, molecules and atoms, with step-by-step walkthroughs and guided tours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Schibsted+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#explore-body">Human body explorer</a>
+  <nav class="scroll" id="nav">
+    <a href="#explore">Body → atoms</a>
+    <a href="#gallery">Gallery &amp; tours</a>
+  </nav>
+</header>
+
+<main class="app">
+  <section class="stage" id="stage">
+    <canvas id="gl"></canvas>
+    <div id="labels"></div>
+    <div class="loading" id="loading">Loading models…</div>
+    <div class="phase-now" id="phaseNow"></div>
+    <div class="toolbar">
+      <button id="play" type="button" aria-label="Pause">Pause</button>
+      <label class="speed">Speed <select id="speed">
+        <option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option>
+      </select></label>
+      <button id="xray" type="button" aria-pressed="false">X-ray</button>
+      <button id="labelsBtn" type="button" aria-pressed="true">Labels</button>
+      <button id="resetView" type="button">Reset view</button>
+    </div>
+  </section>
+
+  <section class="graph" id="graphBox">
+    <p class="cap" id="graphCap"></p>
+    <canvas id="graph"></canvas>
+  </section>
+
+  <aside class="panel" id="panel">
+    <p class="tag" id="tag"></p>
+    <h1 id="title">Human body explorer</h1>
+    <p class="lead" id="lead">Loading…</p>
+    <div id="controls" class="controls"></div>
+    <h2 id="phasesHead">What happens, step by step</h2>
+    <ol id="phases" class="phases"></ol>
+    <figure class="micro" id="microBox">
+      <figcaption id="microCap"></figcaption>
+      <canvas id="micro"></canvas>
+    </figure>
+    <h2 id="factsHead">Numbers worth knowing</h2>
+    <dl id="facts" class="facts"></dl>
+    <p class="note">Anatomy: BodyParts3D, © The Database Center for Life Science, licensed under CC Attribution 4.0 International (lungs, liver and thyroid reconstructed). Molecules: atomic coordinates from the RCSB Protein Data Bank (CC0). Cells and tissues are procedural Blender models built from published dimensions. Figures are typical adult values (about).</p>
+  </aside>
+</main>
+
+<script type="module" src="/src/app.js"></script>
+</body>
+</html>
