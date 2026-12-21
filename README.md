@@ -2,13 +2,13 @@
 
 **Zoom from your whole body down to a single atom, in 3D, with every step explained.**
 
-[**Open the live site →**](https://human-body-bd0.pages.dev/)
+[**Open the live site →**](https://human-body.dharmikjagodana.com/)
 
 [![CI](https://github.com/DharmikJagodana/human-body/actions/workflows/ci.yml/badge.svg)](https://github.com/DharmikJagodana/human-body/actions/workflows/ci.yml)
 [![Code: MIT](https://img.shields.io/badge/code-MIT-9d8fff)](LICENSE)
 [![Models: CC BY 4.0](https://img.shields.io/badge/models-CC%20BY%204.0-ff6b9d)](LICENSE-ASSETS.md)
 
-[![The home page: seven eyepiece views from the whole body down to an iron atom](docs/screenshots/home.webp)](https://human-body-bd0.pages.dev/)
+[![The home page: seven eyepiece views from the whole body down to an iron atom](docs/screenshots/home.webp)](https://human-body.dharmikjagodana.com/)
 
 A free, open-source teaching app for students, teachers and anyone curious about how the body works. It uses
 real data wherever it exists:
@@ -96,14 +96,14 @@ Each tour flies through one process from the whole body down to an atom, playing
 
 | Tour | The route it takes |
 | --- | --- |
-| [A breath of oxygen](https://human-body-bd0.pages.dev/#tour-oxygen) | lungs → alveoli → red blood cell → haemoglobin → heme → iron |
-| [One heartbeat](https://human-body-bd0.pages.dev/#tour-heartbeat) | heart → heart muscle cell → sarcomere → myosin → ATP → phosphorus |
-| [Digesting a meal](https://human-body-bd0.pages.dev/#tour-meal) | stomach → gastric pits → small intestine → villi → enterocyte → glucose → carbon |
-| [Making energy](https://human-body-bd0.pages.dev/#tour-energy) | liver → lobule → liver cell → mitochondrion → ATP synthase → ATP → phosphorus |
-| [Cleaning the blood](https://human-body-bd0.pages.dev/#tour-kidney) | kidneys → glomerulus → podocyte → aquaporin → water → oxygen |
-| [A thought](https://human-body-bd0.pages.dev/#tour-thought) | brain → neuron → synapse → potassium channel → oxygen |
-| [Blood sugar control](https://human-body-bd0.pages.dev/#tour-sugar) | pancreas → islet → insulin → sulfur |
-| [Taking a step](https://human-body-bd0.pages.dev/#tour-walk) | leg → muscle fibre → sarcomere → actin → nitrogen |
+| [A breath of oxygen](https://human-body.dharmikjagodana.com/#tour-oxygen) | lungs → alveoli → red blood cell → haemoglobin → heme → iron |
+| [One heartbeat](https://human-body.dharmikjagodana.com/#tour-heartbeat) | heart → heart muscle cell → sarcomere → myosin → ATP → phosphorus |
+| [Digesting a meal](https://human-body.dharmikjagodana.com/#tour-meal) | stomach → gastric pits → small intestine → villi → enterocyte → glucose → carbon |
+| [Making energy](https://human-body.dharmikjagodana.com/#tour-energy) | liver → lobule → liver cell → mitochondrion → ATP synthase → ATP → phosphorus |
+| [Cleaning the blood](https://human-body.dharmikjagodana.com/#tour-kidney) | kidneys → glomerulus → podocyte → aquaporin → water → oxygen |
+| [A thought](https://human-body.dharmikjagodana.com/#tour-thought) | brain → neuron → synapse → potassium channel → oxygen |
+| [Blood sugar control](https://human-body.dharmikjagodana.com/#tour-sugar) | pancreas → islet → insulin → sulfur |
+| [Taking a step](https://human-body.dharmikjagodana.com/#tour-walk) | leg → muscle fibre → sarcomere → actin → nitrogen |
 
 ### Browse everything in the library
 
