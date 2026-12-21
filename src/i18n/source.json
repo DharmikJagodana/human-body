@@ -1900,7 +1900,7 @@
  "step.atp_synthase.2.title": "Making ATP",
  "step.atp_synthase.2.text": "The spinning γ deforms the three β subunits in turn, so each binds ADP + phosphate, makes ATP and releases it.",
  "step.atp_synthase.3.title": "Holding it still",
- "step.atp_synthase.3.text": "A peripheral stalk (b, d, F6, OSCP) stops the head from spinning with the rotor.",
+ "step.atp_synthase.3.text": "A peripheral stalk (b, d, F6, OSCP) is the stator: it pins the head to the membrane, so only the shaft turns inside it.",
  "step.dna.0.title": "Two strands",
  "step.dna.0.text": "Sugar–phosphate backbones twist into a right-handed double helix, one turn every ~3.4 nm.",
  "step.dna.1.title": "Base pairs",

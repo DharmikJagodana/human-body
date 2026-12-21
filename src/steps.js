@@ -226,7 +226,7 @@ export const STEPS = {
     ['In the membrane', 'The c-ring sits in the inner mitochondrial membrane.', /c_ring|membrane|subunit_a/i],
     ['Proton turbine', 'Protons flowing back through subunit a spin the c-ring and the central stalk (γ), about 100+ turns a second.', /c_ring|gamma|subunit_a/i],
     ['Making ATP', 'The spinning γ deforms the three β subunits in turn, so each binds ADP + phosphate, makes ATP and releases it.', /beta|alpha|gamma/i],
-    ['Holding it still', 'A peripheral stalk (b, d, F6, OSCP) stops the head from spinning with the rotor.', /stator|oscp/i],
+    ['Holding it still', 'A peripheral stalk (b, d, F6, OSCP) is the stator: it pins the head to the membrane, so only the shaft turns inside it.', /stator|oscp/i],
   ],
   dna: [
     ['Two strands', 'Sugar–phosphate backbones twist into a right-handed double helix, one turn every ~3.4 nm.', /backbone/i],
