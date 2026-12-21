@@ -78,6 +78,7 @@ export default {
         as.commit();
       },
       readout: {
+        key: [{ label: N_('process.key.protons'), color: '#ffc94d' }, { label: N_('process.key.atp'), color: '#ff9f43' }],
         note: N_('process.atp_synthase.about_130_turns_second'),
         xLabel: N_('process.atp_synthase.one_full_turn'),
         series: [{ label: N_('process.atp_synthase.rotor_angle_0_360'), color: '#ffc94d', fn: x => ANGLE(x), min: -10, max: 370 }],

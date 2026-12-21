@@ -96,6 +96,7 @@ export default {
         }
       },
       readout: {
+        key: [{ label: N_('process.key.calcium'), color: '#9d8fff' }, { label: N_('process.key.neurotransmitter'), color: '#ffc94d' }],
         note: N_('process.synapse.whole_sequence_takes_few_ms'),
         series: [
           { label: C.label[0], color: '#9d8fff', fn: C.axon ? EPP : PRE, min: -95, max: 40 },

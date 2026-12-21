@@ -64,6 +64,7 @@ export default {
         S.forEach(u => u.uFlat.value.setRGB(0.25, 0.2, 0.5).multiplyScalar(p < 0.43 ? Math.min(1, dep) * 0.8 : 0));
       },
       readout: {
+        key: [{ label: N_('process.key.nerve_impulse'), color: '#ff6b9d' }],
         note: N_('process.neuron.spike_lasts_about_1_ms'),
         series: [{ label: N_('process.neuron.voltage_axon_hillock'), color: '#ff6b9d', fn: VM, min: -85, max: 45 }],
         guides: [{ y: -55, label: N_('process.neuron.threshold_55_mv') }],

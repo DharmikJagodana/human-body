@@ -321,9 +321,10 @@ function setPlaying(on) {
   b.setAttribute('aria-label', on ? t('common.pause_motion') : t('app.play_motion')); b.title = b.getAttribute('aria-label');
 }
 $('play').addEventListener('click', () => setPlaying(!state.playing));
+addEventListener('hb:play', e => setPlaying(!!e.detail));   // the process timeline pauses while you scrub or step
 if (reduced) setPlaying(false);   // motion waits for the play button
-const SPEEDS = [0.5, 1, 2];
-function setSpeed(v) { state.speed = v; const b = $('speed'); b.textContent = (v === 0.5 ? '½' : v) + '×'; b.setAttribute('aria-label', t('app.speed_s', { s: b.textContent })); }
+const SPEEDS = [0.25, 0.5, 1, 2, 4];
+function setSpeed(v) { state.speed = v; const b = $('speed'); b.textContent = ({ 0.25: '¼', 0.5: '½' }[v] ?? v) + '×'; b.setAttribute('aria-label', t('app.speed_s', { s: b.textContent })); }
 $('speed').addEventListener('click', () => setSpeed(SPEEDS[(SPEEDS.indexOf(state.speed) + 1) % SPEEDS.length]));
 $('xray').addEventListener('click', () => {
   state.xray = !state.xray; $('xray').setAttribute('aria-pressed', String(state.xray));
@@ -446,7 +447,7 @@ canvas.addEventListener('keydown', e => {
 const KEYS = [
   [['←', '→', '↑', '↓'], N_('app.turn_model_3d_view_must')],
   [['+', '−'], N_('app.zoom_in_out')],
-  [['K'], N_('app.pause_play_motion')], [['S'], N_('app.change_speed')], [['X'], N_('common.x_ray_see_through')], [['L'], N_('app.show_hide_labels')],
+  [['K'], N_('app.pause_play_motion')], [['S'], N_('app.change_speed')], [[',', '.'], N_('app.previous_next_phase')], [['X'], N_('common.x_ray_see_through')], [['L'], N_('app.show_hide_labels')],
   [['R'], N_('app.reset_view')], [['[', ']'], N_('app.previous_next_step')], [['/'], N_('app.search')], [['T'], N_('app.light_dark_theme')],
   [[N_('app.esc')], N_('app.close_step_card_details')], [['?'], N_('app.show_these_shortcuts')],
 ];
@@ -508,6 +509,7 @@ addEventListener('keydown', e => {
       else if (e.key === 'x' || e.key === 'X') press('xray');
       else if (e.key === 'l' || e.key === 'L') press('labelsBtn');
       else if (e.key === 'r' || e.key === 'R') press('resetView');
+      else if (e.key === ',' || e.key === '.') { const b = document.querySelector(`#readout [data-k=${e.key === ',' ? 'phase-prev' : 'phase-next'}]`); if (b) { e.preventDefault(); b.click(); } }
       else if (e.key === '[' || e.key === ']') { const b = $('caption').querySelector(e.key === '[' ? '[data-k=prev]' : '[data-k=next]'); if (b && !b.disabled) { e.preventDefault(); b.click(); } }
   }
 });

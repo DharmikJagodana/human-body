@@ -74,6 +74,7 @@ export default {
         o2.commit(); co2.commit();
       },
       readout: {
+        key: [{ label: N_('process.key.oxygen'), color: '#46d0ff' }, { label: N_('process.key.co2'), color: '#b7a9ff' }],
         note: N_('process.alveolus.about_0_75_s_in'),
         xLabel: N_('common.along_capillary'),
         series: [{ label: N_('process.alveolus.oxygen_in_blood_mmhg'), color: '#ff6b9d', fn: PO2, min: 30, max: 110 }],

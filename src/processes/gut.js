@@ -152,6 +152,7 @@ const villus = {
         for (const r of rigs) r.set(M);
       },
       readout: {
+        key: [{ label: N_('process.key.sugars_amino_acids'), color: '#ffe066' }, { label: N_('process.key.fats'), color: '#fff7e6' }],
         status: p => (p > 0.4 && p < 0.62 ? N_('process.gut.villus_shortens_squeezing_lacteal_pushing')
           : N_('process.gut.sugars_amino_acids_yellow_cross')),
       },
@@ -209,6 +210,7 @@ const gastricPit = {
         for (const u of uP) u.uFlat.value.setRGB(0.45 * a, 0.08 * a, 0.08 * a);
       },
       readout: {
+        key: [{ label: N_('process.key.acid'), color: '#ff4d4d' }, { label: N_('process.key.pepsinogen'), color: '#ffb347' }, { label: N_('process.key.mucus'), color: '#9fd8ff' }],
         note: N_('process.gut.4_hours_after_meal'),
         xLabel: N_('process.gut.meal_4_hours'),
         series: [
@@ -258,6 +260,7 @@ const lobule = {
         sb.commit();
       },
       readout: {
+        key: [{ label: N_('process.key.bile'), color: '#7ddc6a' }],
         note: N_('process.gut.blood_crosses_in_about_10'),
         status: () => N_('process.gut.blood_portal_vein_hepatic_artery'),
       },

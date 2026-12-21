@@ -124,6 +124,7 @@ export default {
         sw.blue.commit(); sw.red.commit();
       },
       readout: {
+        key: [{ label: N_('process.key.oxygen_poor_blood'), color: '#5b78ff' }, { label: N_('process.key.oxygen_rich_blood'), color: '#ff4d5e' }],
         note: N_('process.heart.72_beats_minute'),
         series: [
           { label: N_('process.heart.ecg'), color: '#ff6b9d', fn: ECG, min: -0.35, max: 1.12 },

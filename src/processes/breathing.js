@@ -72,6 +72,7 @@ export default {
         sw.commit();
       },
       readout: {
+        key: [{ label: N_('process.key.air'), color: '#46d0ff' }],
         note: N_('process.breathing.15_breaths_minute'),
         series: [{ label: N_('process.breathing.air_breathed_in_0_500'), color: '#9d8fff', fn: VOL, min: -0.05, max: 1.1 }],
         status: p => (p < 0.4 ? N_('process.breathing.breathing_in_diaphragm_contracts_moves')

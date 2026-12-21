@@ -46,6 +46,7 @@ export default {
         cs.commit();
       },
       readout: {
+        key: [{ label: N_('process.key.food'), color: '#d9a35b' }],
         note: N_('process.stomach.about_3_waves_minute'),
         series: [{ label: N_('process.stomach.squeeze_pylorus'), color: '#ff6b9d', fn: SQUEEZE, min: -0.05, max: 1.1 }],
         status: p => (p < 0.42 ? N_('process.stomach.swallow_ring_muscle_squeezes_behind')

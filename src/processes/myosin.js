@@ -60,6 +60,7 @@ export default {
         nuc.commit();
       },
       readout: {
+        key: [{ label: N_('process.key.atp_adp'), color: '#ffc94d' }],
         note: N_('process.myosin.one_cycle_80_ms'),
         series: [{ label: N_('process.myosin.lever_arm_cocked'), color: '#9d8fff', fn: LEVER, min: -0.1, max: 1.15 }],
         status: STATE,

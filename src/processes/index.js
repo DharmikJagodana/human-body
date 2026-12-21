@@ -38,6 +38,11 @@ const REG = {
   glomerulus: pick(() => import('./kidney.js'), 'glomerulus'),
   kidneys: pick(() => import('./kidney.js'), 'kidneys'),
   eye: () => import('./eye.js'),
+  cardiomyocyte: pick(() => import('./cells.js'), 'cardiomyocyte'),
+  mitochondrion: pick(() => import('./cells.js'), 'mitochondrion'),
+  parietal_cell: pick(() => import('./cells.js'), 'parietal'),
+  enterocyte: pick(() => import('./cells.js'), 'enterocyte'),
+  myoglobin: pick(() => import('./cells.js'), 'myoglobin'),
   arm: () => import('./arm.js'),
 };
 export const hasProcess = id => id in REG;
@@ -56,7 +61,7 @@ export async function startProcess(it, space, alive) {
   let inst;
   try { inst = mod.setup(kit, it); } catch (e) { console.error('process setup failed', it.id, e); kit.dispose(); return; }
   const def = typeof mod.forItem === 'function' ? mod.forItem(it) : mod;
-  run = { def: { ...mod, ...def, ...(inst.rate ? { rate: inst.rate } : {}) }, inst, kit, T: 0, step: -1, last: '' };
+  run = { def: { ...mod, ...def, ...(inst.rate ? { rate: inst.rate } : {}) }, inst, kit, T: 0, step: -1, last: '', phases: phasesOf(inst.readout) };
   buildReadout();
   updateProcess(0, 1);
 }
@@ -68,6 +73,36 @@ export function stopProcess() {
 }
 /** Which step of the walkthrough is showing (-1: none): its part of the cycle is shaded on the chart. */
 export function processStep(i) { if (run) run.step = i; }
+
+/** The cycle's phases, found from where the status text changes: [{ p0, p1, key }]. */
+function phasesOf(r) {
+  if (!r?.status) return [];
+  const N = 400, out = [];
+  for (let i = 0; i < N; i++) {
+    const p = (i + 0.5) / N, key = r.status(p, 0);
+    if (out.length && out.at(-1).key === key) out.at(-1).p1 = (i + 1) / N; else out.push({ p0: i / N, p1: (i + 1) / N, key });
+  }
+  // a cycle that ends in the phase it began with: one phase, drawn across the loop
+  if (out.length > 1 && out[0].key === out.at(-1).key) { out[0].p0 = out.at(-1).p0 - 1; out.pop(); }
+  return out.length > 1 ? out : [];
+}
+const phaseAt = p => run.phases.findIndex(f => (p >= f.p0 && p < f.p1) || (f.p0 < 0 && p >= f.p0 + 1));
+/** Jump to a moment of the cycle (0-1), keeping the current loop. */
+export function seekProcess(p) {
+  if (!run) return;
+  const per = run.def.period;
+  run.T = Math.floor(run.T / per) * per + ((p % 1) + 1) % 1 * per;
+  updateProcess(0, run.speed ?? 1);
+}
+const pause = () => dispatchEvent(new CustomEvent('hb:play', { detail: false }));
+/** Step to the previous (-1) or next (+1) phase and hold there, so its caption can be read. */
+export function stepPhase(d) {
+  if (!run?.phases.length) return;
+  const n = run.phases.length, p = (run.T % run.def.period) / run.def.period;
+  const i = (phaseAt(p) + d + n) % n, f = run.phases[i];
+  pause();
+  seekProcess(Math.max(f.p0, 0) + Math.min(0.02, (f.p1 - Math.max(f.p0, 0)) * 0.3));
+}
 
 function timeText(rate) {
   // large factors in words, in the reader's own number system: "100 million" in English, "10 करोड़" in Hindi
@@ -83,6 +118,15 @@ function buildReadout() {
   box.replaceChildren();
   const head = mk('p', 'ro-head');
   head.append(mk('span', 'ro-name', t(run.def.title || '')), mk('span', 'ro-time', ''));
+  // fold the panel down to this line, to see the whole model (remembered between visits)
+  const fold = mk('button', 'ro-fold'); fold.type = 'button';
+  const setFold = v => {
+    box.classList.toggle('folded', v); fold.setAttribute('aria-expanded', String(!v));
+    fold.setAttribute('aria-label', t(v ? 'process.show_details' : 'process.hide_details')); fold.title = fold.getAttribute('aria-label');
+    try { localStorage.setItem('hb:ro-fold', v ? '1' : ''); } catch { /* private mode */ }
+  };
+  fold.addEventListener('click', () => setFold(!box.classList.contains('folded')));
+  head.prepend(fold);
   box.append(head);
   if (r.series?.length) {
     const cv = mk('canvas', 'ro-chart'); cv.setAttribute('aria-hidden', 'true'); box.append(cv);
@@ -91,13 +135,40 @@ function buildReadout() {
     if (r.xLabel) lg.append(mk('span', 'ro-x', t(r.xLabel)));
     box.append(lg);
   }
+  if (r.key?.length) {   // what the moving dots and colours stand for
+    const kk = mk('p', 'ro-key');
+    for (const x of r.key) { const i = mk('i'), it = mk('span'); i.style.setProperty('--c', ink(x.color)); it.append(i, t(x.label)); kk.append(it); }
+    box.append(kk);
+  }
+  // timeline: drag or use the arrow keys to move through the cycle; phase boundaries are ticks on the track
+  const ctl = mk('div', 'ro-ctl');
+  const scrub = mk('input', 'ro-scrub'); scrub.type = 'range'; scrub.min = '0'; scrub.max = '1000'; scrub.step = '1';
+  scrub.setAttribute('aria-label', t('process.timeline'));
+  const ticks = run.phases.map(f => Math.max(0, f.p0)).filter(x => x > 0.001);
+  scrub.style.setProperty('--ticks', ticks.map(x => `transparent calc(${(x * 100).toFixed(2)}% - 1px), var(--tick) calc(${(x * 100).toFixed(2)}% - 1px), var(--tick) calc(${(x * 100).toFixed(2)}% + 1px), transparent calc(${(x * 100).toFixed(2)}% + 1px)`).join(', ') || 'transparent 0, transparent 100%'); // i18n-ignore: CSS gradient, not text
+  scrub.addEventListener('pointerdown', pause);
+  scrub.addEventListener('keydown', e => { if (e.key.startsWith('Arrow') || e.key === 'Home' || e.key === 'End' || e.key.startsWith('Page')) pause(); });
+  scrub.addEventListener('input', () => seekProcess(+scrub.value / 1000));
+  ctl.append(scrub);
+  if (run.phases.length) {
+    const prev = mk('button', 'ro-btn', '‹'), next = mk('button', 'ro-btn', '›'), lab = mk('span', 'ro-phase', '');
+    prev.type = next.type = 'button'; prev.dataset.k = 'phase-prev'; next.dataset.k = 'phase-next';
+    prev.setAttribute('aria-label', t('process.previous_phase')); prev.title = prev.getAttribute('aria-label');
+    next.setAttribute('aria-label', t('process.next_phase')); next.title = next.getAttribute('aria-label');
+    prev.addEventListener('click', () => stepPhase(-1)); next.addEventListener('click', () => stepPhase(1));
+    const row = mk('div', 'ro-steps'); row.append(prev, lab, next); ctl.append(row);
+  }
+  box.append(ctl);
   box.append(mk('p', 'ro-state', ''));
+  let folded = false; try { folded = !!localStorage.getItem('hb:ro-fold'); } catch { /* private mode */ }
+  setFold(folded);
   box.hidden = false;
 }
 /** Called every frame with the on-screen time step (0 while paused) and the speed setting. */
 export function updateProcess(dt, speed = 1) {
   if (!run) return;
   const { def, inst } = run;
+  run.speed = speed;
   const real = dt * def.rate;
   run.T += real;
   const p = (run.T % def.period) / def.period;
@@ -111,6 +182,11 @@ export function updateProcess(dt, speed = 1) {
   if (cv) drawChart(cv, { series: r.series, cursor: r.cursor ? r.cursor(p, run.T) : p, window: run.step >= 0 ? r.windows?.[run.step] : null, guides: (r.guides || []).map(g => ({ ...g, label: g.label && t(g.label) })) });
   const st = box.querySelector('.ro-state'), s = r.status ? t(r.status(p, run.T)) : '';
   if (st.textContent !== s) st.textContent = s;
+  const sc = box.querySelector('.ro-scrub');
+  if (sc && document.activeElement !== sc) sc.value = String(Math.round(p * 1000));
+  if (sc) sc.setAttribute('aria-valuetext', s || `${Math.round(p * 100)}%`);
+  const ph = box.querySelector('.ro-phase');
+  if (ph) { const i = phaseAt(p), x = t('process.phase_i_of_n', { i: num(i + 1), n: num(run.phases.length) }); if (ph.textContent !== x) ph.textContent = x; }
 }
 // debug hook for checking a moment of a cycle (development builds only)
 if (import.meta.env.DEV) window.__proc = { get run() { return run; }, at(p) { if (run) { run.T = p * run.def.period; updateProcess(0, 1); } } };

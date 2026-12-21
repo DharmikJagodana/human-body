@@ -60,6 +60,7 @@ const glomerulus = {
         fs.commit();
       },
       readout: {
+        key: [{ label: N_('process.key.red_cells'), color: '#d8283a' }, { label: N_('process.key.filtrate'), color: '#fff0a0' }],
         note: N_('process.kidney.about_125_ml_minute_both'),
         xLabel: N_('common.along_capillary'),
         series: [
@@ -109,6 +110,7 @@ const kidneys = {
         if (blRig) { const f = FILL(((T / 20) % LONG) / LONG); blRig.set(k.scaleAbout(base, 1 + 0.22 * f, 1 + 0.3 * f, 1 + 0.22 * f, M)); }
       },
       readout: {
+        key: [{ label: N_('process.key.urine'), color: '#ffd84d' }],
         note: N_('process.kidney.wave_about_every_20_s'),
         series: tubes.map((t, i) => ({ label: i ? N_('process.kidney.other_ureter') : N_('process.kidney.ureter_wave'), color: i ? '#9d8fff' : '#ff6b9d', fn: p => { const w = (p + t.ph) % 1; return w < 0.55 ? Math.sin(Math.PI * w / 0.55) : 0; }, min: -0.1, max: 1.1 })),
         status: () => N_('process.kidney.rings_muscle_squeeze_each_ureter'),

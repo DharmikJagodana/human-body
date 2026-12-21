@@ -61,6 +61,7 @@ const kChannel = {
         for (const u of us) { u.uFront.value = clamp01(0.5 + (f0 + d) / (2 * H)); u.uGlow.value = 0.25 + 0.6 * g; }
       },
       readout: {
+        key: [{ label: N_('process.key.potassium'), color: '#9d8fff' }],
         note: N_('process.channels.about_100_million_ions_second'),
         status: p => (p > 0.3 && p < 0.65 ? N_('process.channels.new_k_enters_filter_cavity')
           : N_('process.channels.k_ions_sit_in_narrow')),
@@ -108,6 +109,7 @@ const aquaporin = {
         O.commit(); Hs.commit();
       },
       readout: {
+        key: [{ label: N_('process.key.water'), color: '#ff5a5a' }],
         note: N_('process.channels.about_3_billion_water_molecules'),
         status: () => N_('process.channels.water_crosses_single_file_through'),
       },
@@ -183,6 +185,7 @@ const pump = {
         for (const u of ud) u.uFlat.value.setRGB(atp * 0.6, atp * 0.45, atp * 0.1);
       },
       readout: {
+        key: [{ label: N_('process.key.sodium'), color: '#ffb347' }, { label: N_('process.key.potassium'), color: '#9d8fff' }, { label: N_('process.key.phosphate'), color: '#ffe066' }],
         note: N_('process.channels.about_100_cycles_second'),
         xLabel: N_('process.channels.one_cycle_one_atp'),
         series: [
