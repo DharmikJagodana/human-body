@@ -17,6 +17,8 @@ test('catches untranslated text', () => {
     `el('p', 'lead', t('Hello there, reader'));`,           // English instead of a key
     `const S = [N_('The heart fills with blood.')];`,
     `b.textContent = t('explore.no_such_key_anywhere');`.replace('explore.no_such_key_anywhere', 'Play the steps'),
+    `import { tx } from './i18n/index.js'; for (const T of a) { const tx = el('span'); tx.append(tx(T.title)); }`, // hides tx()
+    `import { t } from '../i18n/index.js'; items.map(t => t('app.close'));`,                          // hides t()
   ]) assert.equal(lint(code).length, 1, code);
 });
 
@@ -36,6 +38,7 @@ test('accepts translated text and code', () => {
     `const x = 'Right sclera';   // i18n-ignore: a part name`,
     `$('labelsBtn').click(); load('atom_Fe');`,
     `g.font = '10px "IBM Plex Mono", monospace';`,
+    `import { t } from './i18n/index.js'; function f() { const t = clock(); return t * 2; }`,   // a time variable called t
   ]) assert.deepEqual(lint(code), [], code);
 });
 

@@ -312,8 +312,8 @@ def export(objs, fname, target_verts=None, min_keep=400):
     path = os.path.join(OUT, fname)
     bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_apply=True, export_yup=True,
                               export_extras=True, export_draco_mesh_compression_enable=True,
-                              export_draco_mesh_compression_level=6, export_draco_position_quantization=14,
-                              export_draco_normal_quantization=10)
+                              export_draco_mesh_compression_level=6, export_draco_position_quantization=12,
+                              export_draco_normal_quantization=8)
     for o, m in mods: o.modifiers.remove(m)
     log('exported', fname, f'{os.path.getsize(path) / 1e6:.2f} MB', 'from', total, 'verts, ratio', round(ratio, 3))
 

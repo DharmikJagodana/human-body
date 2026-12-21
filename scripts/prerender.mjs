@@ -4,7 +4,7 @@
 //   dist/<lang>/…                                                                        (each ready language)
 //   dist/sitemap.xml (with hreflang), robots.txt, llms.txt, llms-full.txt, 404.html, thumbs/<id>.jpg
 // Text comes from the same places as the app (src/data.js, src/steps.js, src/i18n), through the same t().
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { execSync } from 'node:child_process';
 import { createServer } from 'vite';
@@ -18,9 +18,9 @@ const READY = 0.9;   // below this share translated, a language's pages are buil
 const vite = await createServer({ root: ROOT, logLevel: 'error', server: { middlewareMode: true }, appType: 'custom', optimizeDeps: { noDiscovery: true, include: [] } });
 const realFetch = globalThis.fetch;
 globalThis.fetch = async url => {
-  const m = String(url).match(/models\/([\w.-]+)$/);
+  const m = String(url).match(/(models|thumbs)\/([\w.-]+)$/);
   if (!m) return realFetch(url);
-  const f = join(ROOT, 'public/models', m[1]);
+  const f = join(ROOT, 'public', m[1], m[2]);
   return existsSync(f) ? new Response(readFileSync(f)) : new Response('', { status: 404 });
 };
 const i18n = await vite.ssrLoadModule('/src/i18n/index.js');
@@ -28,7 +28,7 @@ const data = await vite.ssrLoadModule('/src/data.js');
 const router = await vite.ssrLoadModule('/src/router.js');
 const { t, tx, N_, LANGS, DEFAULT, useLang, getLang } = i18n;
 const { items, order, thumbs } = await data.loadCatalog();
-const { TOURS, tr, trFacts, shortTitle, LEVEL_NAME, sizeText } = data;
+const { TOURS, tr, trFacts, shortTitle, LEVEL_NAME, sizeText, modelFiles } = data;
 const { href } = router;
 
 // What the page may load: its own files, Google Fonts, the Draco decoder (WebAssembly in a blob worker), and
@@ -53,32 +53,15 @@ for (const L of LANGS) {
   else console.log(`prerender: ${L.code} is ${done}/${keyCount} translated: pages built with noindex, left out of the sitemap until ${READY * 100}%`);
 }
 
-// drops JPEG comment and EXIF segments (Blender writes its file name, scene and camera there)
-function stripJpeg(buf) {
-  if (buf[0] !== 0xff || buf[1] !== 0xd8) return buf;
-  const keep = [buf.subarray(0, 2)];
-  let i = 2;
-  while (i < buf.length && buf[i] === 0xff && buf[i + 1] !== 0xda) {
-    const len = buf.readUInt16BE(i + 2), m = buf[i + 1];
-    if (m !== 0xfe && m !== 0xe1) keep.push(buf.subarray(i, i + 2 + len));
-    i += 2 + len;
-  }
-  keep.push(buf.subarray(i));
-  return Buffer.concat(keep);
-}
+// preview pictures: public/thumbs/<id>.jpg (scripts/thumbs.mjs), copied into dist by Vite; the base64 bundle is not shipped
+rmSync(join(DIST, 'models/thumbs.json'), { force: true });
 
-// ---------- thumbnails as files (link previews, and lighter than the 750 KB base64 bundle)
-mkdirSync(join(DIST, 'thumbs'), { recursive: true });
-for (const [id, uri] of Object.entries(thumbs)) {
-  const m = uri.match(/^data:image\/(\w+);base64,(.+)$/);
-  if (m) writeFileSync(join(DIST, 'thumbs', `${id}.${m[1] === 'jpeg' ? 'jpg' : m[1]}`), stripJpeg(Buffer.from(m[2], 'base64')));
-}
 // Link-preview pictures: the 1200×630 card from scripts/og-cards.mjs when there is one, else the small render
 const jpegSize = buf => { for (let i = 2; i < buf.length;) { const m = buf[i + 1], len = buf.readUInt16BE(i + 2);
   if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return { w: buf.readUInt16BE(i + 7), h: buf.readUInt16BE(i + 5) }; i += 2 + len; } return null; };
 const imgOf = path => { const f = join(DIST, path); const d = existsSync(f) && jpegSize(readFileSync(f)); return { url: SITE + path, ...(d || { w: 1200, h: 630 }) }; };
 const slugOf = id => href('explore', id, DEFAULT).split('/').filter(Boolean).pop();
-const image = id => (existsSync(join(DIST, 'og', slugOf(id) + '.jpg')) ? imgOf(`/og/${slugOf(id)}.jpg`) : thumbs[id] ? imgOf(`/thumbs/${id}.jpg`) : imgOf('/og.jpg'));
+const image = id => (existsSync(join(DIST, 'og', slugOf(id) + '.jpg')) ? imgOf(`/og/${slugOf(id)}.jpg`) : existsSync(join(DIST, 'thumbs', id + '.jpg')) ? imgOf(`/thumbs/${id}.jpg`) : imgOf('/og.jpg'));
 const ogLocale = L => (L.code.includes('-') ? L.code.replace(/-(\w+)$/, (_, r) => '_' + r.toUpperCase()) : `${L.code}_${L.region || (L.code === 'en' ? 'US' : L.code.toUpperCase())}`);
 const imageLd = (img, caption) => ({ '@type': 'ImageObject', contentUrl: img.url, url: img.url, width: img.w, height: img.h, caption });
 const ME = { '@type': 'Person', '@id': SITE + '/#author', name: 'Dharmik Jagodana', url: 'https://github.com/DharmikJagodana' };
@@ -87,11 +70,20 @@ const today = new Date().toISOString().slice(0, 10);
 const aboutOf = it => ({ '@type': { molecule: 'MolecularEntity', atom: 'ChemicalSubstance' }[it.level] || (it.level === 'body' ? 'AnatomicalSystem' : 'AnatomicalStructure'), name: tr(it, 'title') });
 
 // ---------- one page
+// Start downloading the page's 3D model (and the Draco decoder) with the HTML, not after the scripts have run
+function preloads(kind, id) {
+  const it = kind === 'explore' ? items[id || 'body'] : kind === 'tour' ? items[TOURS.find(T => T.id === id)?.chain[0]] : null;
+  const files = it ? modelFiles(it) : [];
+  if (!files.length) return '';
+  return ['/draco/draco_wasm_wrapper.js', '/draco/draco_decoder.wasm', ...files.map(f => '/models/' + f)]
+    .map(u => `\n<link rel="preload" href="${u}" as="fetch" crossorigin>`).join('');
+}
 function page({ kind, id = null, title, description, body, ld, img = imgOf('/og.jpg'), alt = t('common.human_body_explorer'), lang }) {
   const url = SITE + href(kind, id, lang.code);
+  const pre = preloads(kind, id);
   const alts = langs.map(L => `<link rel="alternate" hreflang="${L.code}" href="${SITE + href(kind, id, L.code)}">`).join('\n')
     + `\n<link rel="alternate" hreflang="x-default" href="${SITE + href(kind, id, DEFAULT)}">`;
-  const head = `<link rel="canonical" href="${url}">
+  const head = `<link rel="canonical" href="${url}">${pre}
 ${alts}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(t('common.human_body_explorer'))}">

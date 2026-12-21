@@ -14,7 +14,7 @@ for path in sorted(glob.glob(os.path.join(OUT, '*.glb'))):
     before = os.path.getsize(path)
     kw = dict(filepath=path, export_format='GLB', export_yup=True, export_extras=True,
               export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=6,
-              export_draco_position_quantization=14, export_draco_normal_quantization=10, export_draco_color_quantization=8)
+              export_draco_position_quantization=12, export_draco_normal_quantization=8, export_draco_color_quantization=8)
     if 'export_vertex_color' in props: kw['export_vertex_color'] = 'ACTIVE'
     if 'export_all_vertex_colors' in props: kw['export_all_vertex_colors'] = True
     bpy.ops.export_scene.gltf(**kw)

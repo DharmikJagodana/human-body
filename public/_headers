@@ -9,7 +9,7 @@
 /models/*.json
   Cache-Control: public, max-age=3600
 /models/*.glb
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
 /draco/*
   Cache-Control: public, max-age=2592000, immutable
 /assets/*

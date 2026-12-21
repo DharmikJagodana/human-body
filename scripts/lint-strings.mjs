@@ -19,6 +19,7 @@ import * as walk from 'acorn-walk';
 const ROOT = new URL('..', import.meta.url).pathname;
 const EN = JSON.parse(readFileSync(join(ROOT, 'src/i18n/locales/en.json'), 'utf8'));
 const KEY = /^[a-z][a-z0-9_]*(\.[a-z0-9_-]+)+$/;
+const SHADOW = new Set(['t', 'tx', 'N_', 'num']);
 const SKIP_FILES = ['src/i18n/index.js',   // the translation layer itself
   'src/steps.js'];                          // data: every step and tour string is collected by npm run i18n and shown through t()
 
@@ -93,6 +94,19 @@ export function lintJs(file, src = readFileSync(file, 'utf8')) {
     }
     problems.push(`${rel(file)}:${node.loc.start.line}: "${text.slice(0, 90)}${text.length > 90 ? '…' : ''}"`);
   };
+  // A local variable named like a translation function this file imports hides it: a call to it in the same scope
+  // then breaks at run time ("tx is not a function"). Time variables called t that are never called are fine.
+  const imported = new Set(ast.body.filter(n => n.type === 'ImportDeclaration' && /i18n\/index\.js$/.test(n.source.value))
+    .flatMap(n => n.specifiers.map(x => x.local.name)).filter(x => SHADOW.has(x)));
+  const callsIn = (scope, name) => { let hit = false; walk.simple(scope, { CallExpression(c) { if (c.callee.type === 'Identifier' && c.callee.name === name) hit = true; } }); return hit; };
+  const hides = (id, scope, what) => {
+    if (id?.type === 'Identifier' && imported.has(id.name) && scope && callsIn(scope, id.name))
+      problems.push(`${rel(file)}:${id.loc.start.line}: a ${what} named "${id.name}" hides the translation function ${id.name}(), which is called in the same scope`);
+  };
+  if (imported.size) walk.ancestor(ast, {
+    VariableDeclarator(n, _s, anc) { hides(n.id, [...anc].reverse().find(a => /^(BlockStatement|Program|SwitchCase)$/.test(a.type) || /Function/.test(a.type)), 'variable'); },
+    Function(n) { for (const p of n.params) hides(p, n.body, 'parameter'); },
+  });
   walk.fullAncestor(ast, (node, _state, ancestors) => {
     if (node.type === 'Literal' && typeof node.value === 'string') check(node, node.value, ancestors);
     else if (node.type === 'TemplateLiteral') {

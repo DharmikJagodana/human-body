@@ -17,3 +17,6 @@ artifact/
 
 # CI test language (scripts/i18n.mjs --fixture); never committed
 src/i18n/locales/en-xa.json
+
+# unpacked from public/models/thumbs.json by scripts/thumbs.mjs
+public/thumbs/

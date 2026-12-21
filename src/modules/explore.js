@@ -1,7 +1,7 @@
 // Explore: one continuous zoom from the real whole body (BodyParts3D) down through organs, tissues,
 // cells and molecules (PDB coordinates) to single atoms with their electron clouds.
 import { smooth } from '../lib.js';
-import { loadCatalog, LEVEL_NAME, ELEMENTS, TOURS, sizeText, tr, trFacts, shortTitle } from '../data.js';
+import { loadCatalog, LEVEL_NAME, ELEMENTS, TOURS, sizeText, tr, trFacts, shortTitle, DEFAULT_SYSTEMS } from '../data.js';
 import { t, tx, N_, num } from '../i18n/index.js';
 import { href, parse, record } from '../router.js';
 import { hasProcess, startProcess, stopProcess, updateProcess, processStep } from '../processes/index.js';
@@ -27,20 +27,36 @@ function normalise(obj, target = 2) {
   return { wrap, size: s.multiplyScalar(k) };
 }
 
+// Only the systems that are switched on are downloaded; the others (muscles 3 MB, skin) load the first time
+// they are switched on, so the body appears after ~10 MB instead of ~14.
+let bodyGroup = null;
+const loadingSystems = {};
+async function addSystem(ctx, g, s) {
+  const m = await ctx.load(s.file.replace('.glb', ''));
+  m.userData.system = s.id;
+  m.visible = sysVisible[s.id] ?? defaultOn(s.id);
+  styleSystem(m); prepMaterials(m);
+  g.add(m); return m;
+}
 async function buildBody(ctx) {
   const g = new THREE.Group();
-  const systems = anatomy?.systems || [];
-  const loads = systems.map(async s => {
-    const m = await ctx.load(s.file.replace('.glb', ''));
-    m.userData.system = s.id;
-    m.visible = sysVisible[s.id] ?? defaultOn(s.id);
-    g.add(m); return m;
-  });
-  await Promise.all(loads);
-  for (const m of g.children) styleSystem(m);
+  const on = (anatomy?.systems || []).filter(s => sysVisible[s.id] ?? defaultOn(s.id));
+  await Promise.all(on.map(s => addSystem(ctx, g, s)));
+  bodyGroup = g;
   return g;
 }
-const defaultOn = s => ['skeleton', 'heart', 'respiratory', 'digestive', 'urinary', 'nervous', 'arteries', 'veins', 'lymphoid', 'reproductive'].includes(s);
+/** Shows or hides a body system, downloading it first if it has not been yet. */
+async function setSystem(ctx, id, v) {
+  sysVisible[id] = v;
+  document.querySelector(`.sys[data-sys="${id}"]`)?.setAttribute('aria-pressed', String(v));
+  const g = bodyGroup;
+  if (v && g && !g.children.some(m => m.userData.system === id)) {
+    const s = anatomy.systems.find(x => x.id === id);
+    if (s) await (loadingSystems[id] ||= addSystem(ctx, g, s).finally(() => delete loadingSystems[id]));
+  }
+  model?.traverse(o => { if (o.userData.system === id) o.visible = sysVisible[id]; });
+}
+const defaultOn = s => DEFAULT_SYSTEMS.includes(s);
 function styleSystem(m) {
   if (m.userData.system === 'skin') m.traverse(o => { if (o.isMesh) { o.material.transparent = true; o.material.opacity = 0.18; o.material.depthWrite = false; o.renderOrder = 3; } });
 }
@@ -158,15 +174,15 @@ async function go(ctx, id, dir = 0, newStack = null, fromTour = false) {
   stepPlay = null; dimmed = false;
   const token = ++goToken;
   ctx.root.userData.busy = true;
-  $('loading').hidden = false; $('loading').textContent = t('explore.loading_name', { name: tr(it, 'title') });
+  ctx.loading({ name: t('explore.loading_name', { name: tr(it, 'title') }), poster: thumbs[id] });
   let obj;
   try {
     if (it.level === 'body') obj = await buildBody(ctx);
     else if (it.level === 'atom') obj = atomModel(it.elem);
     else obj = await ctx.load(it.file.replace('.glb', ''));
-  } catch (e) { console.error(e); $('loading').textContent = t('explore.could_not_load_name', { name: tr(it, 'title') }); return; }
+  } catch (e) { console.error(e); ctx.loading({ error: t('explore.could_not_load_name', { name: tr(it, 'title') }) }); return; }
   if (token !== goToken || !ctx.alive()) return;
-  $('loading').hidden = true;
+  ctx.loading(null);
   prepMaterials(obj);
   const { wrap, size } = it.level === 'body' || it.level === 'organ' ? { wrap: bodySpace(obj, it), size: null } : normalise(obj);
   // transition: old model swells (zoom in) or shrinks (zoom out) and fades; new one grows from the opposite size
@@ -258,8 +274,8 @@ function zoomCards(ctx, ids) {
   for (const k of ids) {
     const c = items[k]; if (!c) continue;
     const b = el('button', 'zcard'); b.type = 'button';
-    const tx = el('span', 'ztext'); tx.append(el('b', '', tr(c, 'title')), el('small', '', [t(LEVEL_NAME[c.level]), tr(c, 'size')].filter(Boolean).join(' · ')));
-    b.append(el('span', 'eye', ''), tx);
+    const txt = el('span', 'ztext'); txt.append(el('b', '', tr(c, 'title')), el('small', '', [t(LEVEL_NAME[c.level]), tr(c, 'size')].filter(Boolean).join(' · ')));
+    b.append(el('span', 'eye', ''), txt);
     b.firstChild.append(thumbOf(k));
     b.addEventListener('click', () => go(ctx, k, 1));
     grid.append(b);
@@ -336,8 +352,8 @@ function tourCards(ctx) {
     const b = el('button', 'tcard'); b.type = 'button';
     const strip = el('span', 'tstrip');
     for (const k of chain.slice(1)) { const e = el('span', 'eye sm'); e.append(thumbOf(k)); strip.append(e); }
-    const tx = el('span', 'ztext'); tx.append(el('b', '', tx(T.title)), el('small', '', tx(T.blurb) + ' ' + t('explore.n_stops', { n: chain.length })));
-    b.append(strip, tx);
+    const txt = el('span', 'ztext'); txt.append(el('b', '', tx(T.title)), el('small', '', tx(T.blurb) + ' ' + t('explore.n_stops', { n: chain.length })));
+    b.append(strip, txt);
     b.addEventListener('click', () => { ctx.openSheet(false); startTour(ctx, T.id); });
     list.append(b);
   }
@@ -449,8 +465,7 @@ function bodyControls(ctx) {
     const b = el('button', 'sys'); b.type = 'button'; b.setAttribute('aria-pressed', String(on)); b.dataset.sys = s.id;
     b.append(el('span', 'sw'), el('b', '', tx(s.title)), el('small', '', tx(s.summary || '')));
     b.addEventListener('click', () => {
-      const v = !(sysVisible[s.id] ?? defaultOn(s.id)); sysVisible[s.id] = v; b.setAttribute('aria-pressed', String(v));
-      model?.traverse(o => { if (o.userData.system === s.id) o.visible = v; });
+      setSystem(ctx, s.id, !(sysVisible[s.id] ?? defaultOn(s.id)));
     });
     list.append(b);
   }
@@ -469,11 +484,8 @@ function searchBox(ctx, only = null) {
     for (const p of hits) {
       const b = el('button', 'hit', p.label); b.type = 'button';
       b.append(el('small', '', ' ' + p.system));
-      b.addEventListener('click', () => {
-        if (cur.level === 'body' && sysVisible[p.system] === false || (cur.level === 'body' && sysVisible[p.system] === undefined && !defaultOn(p.system))) {
-          sysVisible[p.system] = true; model.traverse(o => { if (o.userData.system === p.system) o.visible = true; });
-          document.querySelector(`.sys[data-sys="${p.system}"]`)?.setAttribute('aria-pressed', 'true');
-        }
+      b.addEventListener('click', async () => {
+        if (cur.level === 'body' && !(sysVisible[p.system] ?? defaultOn(p.system))) await setSystem(ctx, p.system, true);
         highlight(ctx, p.name, true); ctx.openSheet(false);
       });
       res.append(b);

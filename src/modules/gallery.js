@@ -83,9 +83,9 @@ const module = {
       const a = el('a', 'tourcard'); a.href = href('tour', T.id);
       const strip = el('span', 'tstrip');
       for (const k of chain.slice(1)) { const e = el('span', 'eye sm'); e.append(img(items[k], thumbs)); strip.append(e); }
-      const tx = el('span', 'tc-text');
-      tx.append(el('b', '', tx(T.title)), el('small', '', tx(T.blurb)), el('span', 'tc-n', t('gallery.n_stops', { n: chain.length }) + ' · ' + chain.slice(1).map(k => shortTitle(items[k])).join(' → ')));
-      a.append(strip, tx);
+      const txt = el('span', 'tc-text');
+      txt.append(el('b', '', tx(T.title)), el('small', '', tx(T.blurb)), el('span', 'tc-n', t('gallery.n_stops', { n: chain.length }) + ' · ' + chain.slice(1).map(k => shortTitle(items[k])).join(' → ')));
+      a.append(strip, txt);
       tgrid.append(a);
     }
     tsec.append(th, tgrid);

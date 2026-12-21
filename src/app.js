@@ -5,7 +5,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import './style.css';
-import { t, N_, initI18n, LANGS, getLang } from './i18n/index.js';
+import { t, N_, num, initI18n, LANGS, getLang } from './i18n/index.js';
 import { parse, langFromPath, upgradeHash, interceptLinks, navigate, inLanguage, href } from './router.js';
 
 {
@@ -20,7 +20,7 @@ const canvas = $('gl');
 const hasWebGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
 if (!hasWebGL) {   // the page's own text (pre-rendered) stays readable; say why there is no 3D view
   const p = document.createElement('p'); p.className = 'nowebgl';
-  $('stage').append(p); $('loading').hidden = true;
+  $('stage').append(p); $('loading').hidden = true; ld.active = false;
   initI18n(langFromPath()).then(() => { p.textContent = t('app.3d_view_needs_webgl_which'); });
   throw new Error('WebGL is not available');
 }
@@ -58,14 +58,66 @@ const draco = new DRACOLoader().setDecoderPath(import.meta.env.BASE_URL + 'draco
 loader.setDRACOLoader(draco);
 const cache = {};
 const progress = {};
+// The loader: while a view's model downloads, its own picture (soft and breathing) with real progress, shown only if
+// loading takes longer than a moment, so a cached model never flashes it. loading({ name, poster }) when a view
+// starts, loading(null) when it is ready, loading({ error }) if it fails. Downloads started later (a body system
+// switched on) show the small bar alone.
+const ld = { active: false, timer: 0 };
+function loading(state) {
+  const el = $('loading');
+  clearTimeout(ld.timer);
+  if (!state) {   // ready: fade out
+    ld.active = false;
+    if (el.hidden) return;
+    el.classList.add('out');
+    ld.timer = setTimeout(() => { el.hidden = true; el.classList.remove('out'); }, reduced ? 0 : 350);
+    return;
+  }
+  ld.active = true;
+  el.classList.remove('out', 'small', 'error');
+  const poster = $('ldPoster');
+  if (state.error) {
+    el.classList.add('error'); poster.hidden = true; $('ldName').textContent = state.error; el.hidden = false; return;
+  }
+  $('ldName').textContent = state.name;
+  poster.hidden = true;
+  if (state.poster) drawPoster(poster, state.poster);
+  showProgress();
+  ld.timer = setTimeout(() => { if (ld.active) el.hidden = false; }, 150);
+}
+// The preview renders sit on a flat dark backdrop: key it out (by distance from the corner colour) so the model
+// floats on the stage in either theme.
+function drawPoster(cv, url) {
+  const im = new Image();
+  im.onload = () => {
+    if (!ld.active) return;
+    const g = cv.getContext('2d', { willReadFrequently: true });
+    g.clearRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0, cv.width, cv.height);
+    const px = g.getImageData(0, 0, cv.width, cv.height), d = px.data, [r0, g0, b0] = d;
+    for (let i = 0; i < d.length; i += 4) {
+      const dist = Math.abs(d[i] - r0) + Math.abs(d[i + 1] - g0) + Math.abs(d[i + 2] - b0);
+      d[i + 3] = Math.max(0, Math.min(255, (dist - 24) * 4));
+    }
+    g.putImageData(px, 0, 0); cv.hidden = false;
+  };
+  im.src = url;
+}
 function showProgress() {
   const vals = Object.values(progress);
   const busy = vals.some(p => p.done < p.total || !p.total);
-  const el = $('loading');
-  if (!busy) { el.hidden = true; return; }
-  const done = vals.reduce((a, p) => a + p.done, 0), total = vals.reduce((a, p) => a + (p.total || 0), 0);
-  el.hidden = false;
-  el.textContent = t('app.loading_3d_models_done_total', { done: (done / 1e6).toFixed(1), total: (total / 1e6).toFixed(1) });
+  const el = $('loading'), bar = $('ldBar');
+  const done = vals.filter(p => p.done < p.total || !p.total).reduce((a, p) => a + p.done, 0);
+  const total = vals.filter(p => p.done < p.total || !p.total).reduce((a, p) => a + (p.total || 0), 0);
+  if (!ld.active) {   // a download outside a view change: the small bar alone, gone when it is done
+    if (!busy) { if (el.classList.contains('small')) loading(null); return; }
+    el.classList.add('small'); $('ldPoster').hidden = true; $('ldName').textContent = t('page.loading_models');
+    clearTimeout(ld.timer); ld.timer = setTimeout(() => { el.hidden = false; }, 150);
+  }
+  const pct = total ? Math.min(100, Math.round(done / total * 100)) : 0;
+  bar.classList.toggle('wait', !busy || !total);
+  bar.style.setProperty('--p', pct + '%');
+  bar.setAttribute('aria-valuenow', String(busy ? pct : 100));
+  $('ldSize').textContent = busy && total ? t('app.mb_done_total', { done: num(+(done / 1e6).toFixed(1)), total: num(+(total / 1e6).toFixed(1)) }) : t('app.preparing_model');
 }
 const onProg = name => e => { progress[name] = { done: e.loaded, total: e.total || e.loaded * 1.2 }; showProgress(); };
 function finish(name, g) { progress[name].done = progress[name].total = progress[name].total || 1; showProgress(); return g; }
@@ -322,7 +374,7 @@ async function route() {
   const root = new THREE.Group(); scene.add(root);
   ctx = {
     THREE, root, scene, camera, renderer, state,
-    load, label, view, info, facts, phases, describe: text => canvas.setAttribute('aria-label', text), setPhase, headline, caption, sheet, openSheet, find, mk,
+    load, loading, label, view, info, facts, phases, describe: text => canvas.setAttribute('aria-label', text), setPhase, headline, caption, sheet, openSheet, find, mk,
     el: { phases: olPhases, facts: dlFacts },
     orbit: controls,
     clearLabels: () => { labels.forEach(L => L.el.remove()); labels = []; },
@@ -335,7 +387,7 @@ async function route() {
     await m.init(ctx);
   } catch (err) {
     console.error(err);
-    $('loading').hidden = false; $('loading').textContent = t('app.view_could_not_load_error', { error: err.message });
+    loading({ error: t('app.view_could_not_load_error', { error: err.message }) });
     return;
   }
   if (token !== loadToken) { scene.remove(root); return; }

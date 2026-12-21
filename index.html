@@ -52,7 +52,14 @@
     </div>
     <div class="readout" id="readout" hidden></div>
     <div class="caption" id="caption" hidden aria-live="polite"></div>
-    <div class="loading" id="loading" role="status" data-i18n="page.loading_models">Loading models…</div>
+    <div class="loading" id="loading" role="status" hidden>
+      <canvas class="ld-poster" id="ldPoster" width="360" height="270" aria-hidden="true" hidden></canvas>
+      <div class="ld-card">
+        <span class="ld-name" id="ldName" data-i18n="page.loading_models">Loading models…</span>
+        <span class="ld-bar" id="ldBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Loading models…" data-i18n-attr="aria-label:page.loading_models"><i></i></span>
+        <span class="ld-size" id="ldSize" aria-hidden="true"></span>
+      </div>
+    </div>
   </section>
 
   <aside class="sheet" id="panel" aria-label="Details" data-i18n-attr="aria-label:common.details">

@@ -5,6 +5,11 @@ import { contentKeys } from './i18n/datakeys.js';
 export { STEPS, TOURS };
 let items = {}, order = [], anatomy = null, thumbs = {};
 export const LEVELS = ['body', 'organ', 'tissue', 'cell', 'organelle', 'molecule', 'atom'];
+/** Body systems shown when the whole body opens (the rest download when switched on). */
+export const DEFAULT_SYSTEMS = ['skeleton', 'heart', 'respiratory', 'digestive', 'urinary', 'nervous', 'arteries', 'veins', 'lymphoid', 'reproductive'];
+/** The model files an item's view downloads first: for the whole body, its systems that start switched on. */
+export const modelFiles = it => (it.level === 'body' ? (anatomy?.systems || []).filter(s => DEFAULT_SYSTEMS.includes(s.id)).map(s => s.file)
+  : it.level === 'atom' || !it.file ? [] : [it.file]);
 export const LEVEL_NAME = { body: N_('common.whole_body'), organ: N_('common.organ'), tissue: N_('common.tissue'), cell: N_('common.cell'), organelle: N_('common.organelle'), molecule: N_('common.molecule'), atom: N_('common.atom') };
 const ALIAS = { kidney: 'kidneys', femur: 'leg', muscle: 'leg', skin_organ: 'body', artery: 'heart', blood_vessels: 'heart', bone: 'leg', digestive: 'small_intestine' };
 // organ -> tissues/cells (used in addition to each catalog item's own "parent")
@@ -67,7 +72,9 @@ async function catalogs() {
   }
   for (const it of Object.values(items)) it.children = it.children.filter(k => items[k] && k !== it.id);
   for (const it of Object.values(items)) if (STEPS[it.id]) it.steps = STEPS[it.id];
-  thumbs = await get('thumbs.json') || {};
+  // preview pictures are files (scripts/thumbs.mjs): { id: '/thumbs/id.jpg' }
+  const ids = await fetch(import.meta.env.BASE_URL + 'thumbs/index.json').then(r => (r.ok ? r.json() : [])).catch(() => []);
+  thumbs = Object.fromEntries(ids.map(id => [id, `${import.meta.env.BASE_URL}thumbs/${id}.jpg`]));
   return { items, order, anatomy, thumbs };
 }
 

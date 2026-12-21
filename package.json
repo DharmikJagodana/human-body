@@ -11,9 +11,9 @@
   },
   "scripts": {
     "draco": "node scripts/copy-draco.mjs",
-    "predev": "npm run draco",
+    "predev": "npm run draco && node scripts/thumbs.mjs",
     "dev": "vite",
-    "prebuild": "npm run draco",
+    "prebuild": "npm run draco && node scripts/thumbs.mjs",
     "build": "vite build && node scripts/prerender.mjs && node scripts/verify-site.mjs",
     "preview": "vite preview",
     "check": "node scripts/check-models.mjs && node scripts/contrast.mjs && node scripts/lint-strings.mjs && node scripts/i18n.mjs --strict",

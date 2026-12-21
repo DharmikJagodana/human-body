@@ -84,7 +84,27 @@ body.home-mode .app{display:none}
 .lbl.pick i{background:var(--eosin);box-shadow:0 0 0 5px rgb(var(--eosin-c) / .25)}
 .lbl.pick span{border-color:var(--eosin);font-weight:700}
 .lbl.hide{opacity:0;pointer-events:none}
-.loading{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font:13px var(--f-mono);color:var(--fog);background:rgb(var(--night-c) / .86);padding:10px 16px;border-radius:999px;border:1px solid var(--rule);text-align:center;max-width:calc(100% - 32px)}
+.loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;pointer-events:none;transition:opacity .35s ease}
+.loading[hidden]{display:none}
+.loading.out{opacity:0}
+/* the model's own picture while its file downloads: soft, breathing, fading into the stage */
+/* the model's preview render with its backdrop keyed out (app.js), soft and breathing */
+.ld-poster{width:min(62%,420px);aspect-ratio:4/3;filter:blur(1px);opacity:.7;
+  -webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent);mask-image:radial-gradient(closest-side,#000 55%,transparent);animation:ld-breathe 2.4s ease-in-out infinite}
+.ld-poster[hidden]{display:none}
+@keyframes ld-breathe{50%{opacity:.8;transform:scale(1.025)}}
+.ld-card{display:grid;gap:8px;justify-items:center;min-width:min(260px,calc(100% - 48px));max-width:calc(100% - 32px);padding:12px 18px 11px;border-radius:14px;
+  background:rgb(var(--night-c) / .86);border:1px solid var(--rule);font:13px/1.35 var(--f-mono);color:var(--fog);text-align:center}
+.ld-name{color:var(--text-2)}
+.ld-bar{position:relative;display:block;width:100%;height:4px;border-radius:4px;background:var(--rule);overflow:hidden}
+.ld-bar i{position:absolute;inset:0 auto 0 0;width:var(--p,0%);background:var(--eosin);border-radius:inherit;transition:width .25s ease}
+.ld-bar.wait i{width:34%;animation:ld-sweep 1.2s ease-in-out infinite}
+@keyframes ld-sweep{from{left:-34%}to{left:100%}}
+.ld-size{font-size:11.5px;color:var(--hint);min-height:1.35em}
+.loading.small{justify-content:flex-end;padding-bottom:22px}
+.loading.small .ld-card{min-width:0;width:min(240px,calc(100% - 48px));padding:9px 14px 8px}
+.loading.error .ld-bar,.loading.error .ld-size{display:none}
+@media (prefers-reduced-motion:reduce){.ld-poster{animation:none}.ld-bar.wait i{animation:none;left:0;width:100%;opacity:.5}.loading{transition:none}}
 
 /* the magnification rail: the signature */
 .rail{position:absolute;left:20px;top:50%;transform:translateY(-50%);list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
