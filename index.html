@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#100e22">
+<meta name="color-scheme" content="dark light">
+<script src="/theme.js"></script>
 <title>Human body explorer: from the whole body to a single atom</title>
 <meta name="description" content="An open-source 3D explorer of the human body, from real scanned organs down to cells, molecules and atoms, with step-by-step walkthroughs and guided tours.">
 <!--seo-head-->
@@ -15,6 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Young+Serif&display=swap" rel="stylesheet">
 </head>
 <body>
+<a class="skip" id="skip" href="#title" data-i18n>Skip to the content</a>
 <header class="top">
   <a class="brand" href="/" aria-label="Human body explorer, home" data-i18n-attr="aria-label">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.6"/></svg>
@@ -25,6 +28,14 @@
     <a href="/tours/" data-key="tours" data-i18n>Tours</a>
     <a href="/library/" data-key="library" data-i18n>Library</a>
   </nav>
+  <div class="toprest" id="toprest">
+    <button id="themeBtn" class="tool theme" type="button" aria-label="Switch to light theme" title="Switch to light theme" data-i18n-attr="aria-label,title">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><g class="i-sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></g><path class="i-moon" d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/></svg>
+    </button>
+    <button id="keysBtn" class="tool keys" type="button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" aria-haspopup="dialog" data-i18n-attr="aria-label,title">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h1M9.5 10h1M13 10h1M16.5 10h1M7.5 14h9"/></svg>
+    </button>
+  </div>
 </header>
 
 <main class="app">
@@ -49,7 +60,7 @@
     <div class="sheet-scroll" id="sheetScroll">
       <nav class="crumbs" id="crumbs" aria-label="You are here" data-i18n-attr="aria-label"></nav>
       <p class="tag" id="tag"></p>
-      <h1 id="title" data-i18n>Human body explorer</h1>
+      <h1 id="title" tabindex="-1" data-i18n>Human body explorer</h1>
       <div class="actions" id="actions"></div>
       <p class="lead" id="lead" data-i18n>Loading…</p>
       <div class="tabs" id="tabs" role="tablist" aria-label="Sections" data-i18n-attr="aria-label"></div>

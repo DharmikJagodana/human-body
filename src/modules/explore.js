@@ -85,7 +85,9 @@ function atomModel(e) {
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   const sprite = dotTexture();
-  const cloud = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.032, map: sprite, vertexColors: true, transparent: true, opacity: 0.6, depthWrite: false }));
+  cloudMat = new THREE.PointsMaterial({ size: 0.032, map: sprite, vertexColors: true, transparent: true, opacity: 0.6, depthWrite: false });
+  cloudTheme();
+  const cloud = new THREE.Points(geo, cloudMat);
   cloud.name = 'electron_cloud'; g.add(cloud);
   // shell radius rings (most probable radius n^2/Zeff)
   for (const n of [...new Set(conf.map(o => o.n))]) {
@@ -226,7 +228,8 @@ function setFade(g, k) {
 const RAIL = [['body', N_('Body'), '1 m', '×1'], ['organ', N_('Organ'), '10 cm', '×10'], ['tissue', N_('Tissue'), '1 mm', '×10³'], ['cell', N_('Cell'), '10 µm', '×10⁵'],
   ['organelle', N_('Organelle'), '1 µm', '×10⁶'], ['molecule', N_('Molecule'), '10 nm', '×10⁸'], ['atom', N_('Atom'), '0.1 nm', '×10¹⁰']];
 function rail(ctx, it) {
-  const ol = $('rail'); ol.replaceChildren();
+  const ol = $('rail'), hadFocus = ol.contains(document.activeElement); ol.replaceChildren();
+  if (hadFocus) queueMicrotask(() => { if (!ol.contains(document.activeElement)) $('title')?.focus({ preventScroll: true }); });   // keep keyboard users on the page
   const here = RAIL.findIndex(r => r[0] === it.level);
   RAIL.forEach(([lv, name, len, mag], i) => {
     const li = el('li', i === here ? 'on' : i < here ? 'above' : 'below');
@@ -424,6 +427,14 @@ function undim() {
   });
   dimmed = false;
 }
+// The electron cloud is pale dots made for the dark stage; on the light stage they are darkened to stay visible.
+let cloudMat = null;
+function cloudTheme() {
+  if (!cloudMat) return;
+  const light = document.documentElement.dataset.theme === 'light';
+  cloudMat.color.setScalar(light ? 0.5 : 1); cloudMat.opacity = light ? 0.85 : 0.6;
+}
+addEventListener('hb:theme', cloudTheme);
 /** The item's own labels on the model, in the reader's language. */
 function showLabels(ctx, clear = true) {
   if (clear) ctx.clearLabels();

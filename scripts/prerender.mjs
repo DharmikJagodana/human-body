@@ -15,7 +15,7 @@ const SITE = 'https://human-body.dharmikjagodana.com';
 const READY = 0.9;   // below this share translated, a language's pages are built (its links work) but kept out of search
 
 // The app's own modules, loaded through Vite so import.meta.glob and friends work; catalogs come from disk.
-const vite = await createServer({ root: ROOT, logLevel: 'error', server: { middlewareMode: true }, appType: 'custom' });
+const vite = await createServer({ root: ROOT, logLevel: 'error', server: { middlewareMode: true }, appType: 'custom', optimizeDeps: { noDiscovery: true, include: [] } });
 const realFetch = globalThis.fetch;
 globalThis.fetch = async url => {
   const m = String(url).match(/models\/([\w.-]+)$/);
@@ -31,7 +31,11 @@ const { items, order, thumbs } = await data.loadCatalog();
 const { TOURS, tr, trFacts, shortTitle, LEVEL_NAME, sizeText } = data;
 const { href } = router;
 
-const template = readFileSync(join(DIST, 'index.html'), 'utf8');
+// What the page may load: its own files, Google Fonts, and the Draco decoder (WebAssembly in a blob worker).
+const CSP = ["default-src 'self'", "script-src 'self' 'wasm-unsafe-eval'", "worker-src 'self' blob:", "style-src 'self' https://fonts.googleapis.com",
+  "font-src https://fonts.gstatic.com", "img-src 'self' data: blob:", "connect-src 'self' data: blob:", "object-src 'none'", "base-uri 'self'", "form-action 'self'"].join('; ');
+const template = readFileSync(join(DIST, 'index.html'), 'utf8')
+  .replace('<meta charset="utf-8">', `<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${CSP}">`);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const clip = (s, n = 158) => (s.length <= n ? s : s.slice(0, s.lastIndexOf(' ', n - 1)) + '…');
 const write = (path, html) => { const f = join(DIST, path, path.endsWith('.html') ? '' : 'index.html'); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, html); };

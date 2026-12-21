@@ -2,7 +2,7 @@
 // Each module exports { rate, period, title, setup(kit) → { update(p, T, dt), readout } }.
 //   rate    real seconds that pass per second on screen (1/3 = slowed 3×)
 //   period  length of one cycle in real seconds; p is the fraction of the current cycle
-import { makeKit, drawChart } from './kit.js';
+import { makeKit, drawChart, ink } from './kit.js';
 import { t, num } from '../i18n/index.js';
 // Text: modules mark their words with N_() (titles, labels, notes, status lines); they are translated here,
 // where they are shown. Status lines built from numbers use t('… {n} …', { n }) in the module itself.
@@ -75,6 +75,7 @@ function timeText(rate) {
   if (Math.abs(rate - 1) < 0.05) return t('Real speed');
   return rate < 1 ? t('Slowed {n}×', { n: f(1 / rate) }) : t('Sped up {n}×', { n: f(rate) });
 }
+addEventListener('hb:theme', () => { if (run && box && !box.hidden) buildReadout(); });
 function buildReadout() {
   box = $('readout'); if (!box) return;
   const r = run.inst.readout || {};
@@ -85,7 +86,7 @@ function buildReadout() {
   if (r.series?.length) {
     const cv = mk('canvas', 'ro-chart'); cv.setAttribute('aria-hidden', 'true'); box.append(cv);
     const lg = mk('p', 'ro-legend');
-    for (const s of r.series) if (s.label) { const i = mk('i'); i.style.setProperty('--c', s.color); lg.append(i, document.createTextNode(t(s.label) + ' ')); }
+    for (const s of r.series) if (s.label) { const i = mk('i'); i.style.setProperty('--c', ink(s.color)); lg.append(i, document.createTextNode(t(s.label) + ' ')); }
     if (r.xLabel) lg.append(mk('span', 'ro-x', t(r.xLabel)));
     box.append(lg);
   }

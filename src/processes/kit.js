@@ -300,25 +300,33 @@ export function makeKit(space, item) {
 
 // ------------------------------------------------------------------ readout chart
 /** Draw series over x ∈ [0, 1] with a cursor and an optional shaded window. */
+/** A chart colour readable on the current theme: in light mode, bright colours are darkened to ≥3:1 on white. */
+export function ink(col) {
+  if (document.documentElement.dataset.theme !== 'light' || !/^#[0-9a-f]{6}$/i.test(col)) return col;
+  const c = new THREE.Color(col), hsl = {}; c.getHSL(hsl);
+  return '#' + c.setHSL(hsl.h, Math.min(1, hsl.s * 1.1), Math.min(hsl.l, 0.38)).getHexString();
+}
 export function drawChart(cv, { series = [], cursor = 0, window: win = null, guides = [] }) {
+  const light = document.documentElement.dataset.theme === 'light';
+  const fog = light ? '79,74,107' : '177,172,207', haem = light ? '81,65,196' : '157,143,255', glass = light ? '23,20,44' : '243,241,255';
   const dpr = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
   if (!w || !h) return;
   if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
   const pad = 3, X = x => pad + x * (w - 2 * pad);
-  if (win) { g.fillStyle = 'rgba(157,143,255,.14)'; g.fillRect(X(win[0]), 0, X(win[1]) - X(win[0]), h); }
+  if (win) { g.fillStyle = `rgba(${haem},.14)`; g.fillRect(X(win[0]), 0, X(win[1]) - X(win[0]), h); }
   for (const gd of guides) {
     const s = series[gd.series || 0]; const Y = y => h - pad - (y - s.min) / (s.max - s.min) * (h - 2 * pad);
-    g.strokeStyle = 'rgba(177,172,207,.35)'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(0, Y(gd.y)); g.lineTo(w, Y(gd.y)); g.stroke(); g.setLineDash([]);
-    if (gd.label) { g.fillStyle = 'rgba(177,172,207,.8)'; g.font = '10px "IBM Plex Mono", monospace'; g.fillText(gd.label, 4, Y(gd.y) - 3); }
+    g.strokeStyle = `rgba(${fog},.45)`; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(0, Y(gd.y)); g.lineTo(w, Y(gd.y)); g.stroke(); g.setLineDash([]);
+    if (gd.label) { g.fillStyle = `rgba(${fog},.95)`; g.font = '10px "IBM Plex Mono", monospace'; g.fillText(gd.label, 4, Y(gd.y) - 3); }
   }
   for (const s of series) {
     const Y = y => h - pad - (y - s.min) / (s.max - s.min) * (h - 2 * pad);
-    g.strokeStyle = s.color; g.lineWidth = s.width || 1.6; g.globalAlpha = s.alpha ?? 1; g.beginPath();
+    g.strokeStyle = ink(s.color); g.lineWidth = s.width || 1.6; g.globalAlpha = s.alpha ?? 1; g.beginPath();
     const N = Math.max(60, Math.round(w));
     for (let i = 0; i <= N; i++) { const x = i / N, y = Y(s.fn(x)); i ? g.lineTo(X(x), y) : g.moveTo(X(x), y); }
     g.stroke(); g.globalAlpha = 1;
-    if (s.dot !== false) { const y = Y(s.fn(cursor)); g.fillStyle = s.color; g.beginPath(); g.arc(X(cursor), y, 3.2, 0, 7); g.fill(); }
+    if (s.dot !== false) { const y = Y(s.fn(cursor)); g.fillStyle = ink(s.color); g.beginPath(); g.arc(X(cursor), y, 3.2, 0, 7); g.fill(); }
   }
-  g.strokeStyle = 'rgba(243,241,255,.55)'; g.lineWidth = 1; g.beginPath(); g.moveTo(X(cursor), 0); g.lineTo(X(cursor), h); g.stroke();
+  g.strokeStyle = `rgba(${glass},.55)`; g.lineWidth = 1; g.beginPath(); g.moveTo(X(cursor), 0); g.lineTo(X(cursor), h); g.stroke();
 }

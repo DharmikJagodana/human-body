@@ -48,13 +48,14 @@ const module = {
     if (!ctx.alive()) return;
     document.body.classList.add('home-mode');
     document.title = t('Human body explorer: from the whole body to a single atom');
-    view = el('div', 'home'); view.id = 'homeView';
+    view = el('main', 'home'); view.id = 'homeView';   // the page's main landmark while the explorer is hidden
     document.querySelector('main.app').after(view);
 
     // ---- hero: the descent
-    const hero = el('header', 'hero');
+    const hero = el('section', 'hero'); hero.setAttribute('aria-labelledby', 'heroTitle');
     const text = el('div', 'hero-text');
-    text.append(el('h1', '', t('Zoom from your whole body down to a single atom.')),
+    const h1 = el('h1', '', t('Zoom from your whole body down to a single atom.')); h1.id = 'heroTitle'; h1.tabIndex = -1;
+    text.append(h1,
       el('p', 'hero-lead', t('Real scanned organs, tissues and cells built from measurements, and molecules from their actual atomic coordinates. Every one in 3D, and every one explained step by step.')));
     const cta = el('div', 'cta');
     const go = el('a', 'btn primary', t('Take the oxygen tour')); go.href = href('tour', 'oxygen'); go.prepend(el('span', 'ico', '▶'));

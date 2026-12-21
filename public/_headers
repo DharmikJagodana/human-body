@@ -1,4 +1,11 @@
 # Cloudflare Pages headers
+# Security for every page (the Content Security Policy is a <meta> in each built page: scripts/prerender.mjs)
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()
+  Strict-Transport-Security: max-age=31536000
+  Cross-Origin-Opener-Policy: same-origin
 /models/*.json
   Cache-Control: public, max-age=3600
 /models/*.glb

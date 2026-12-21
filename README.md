@@ -221,6 +221,20 @@ npm run screenshots                                                # README imag
 Corrections to the science, new walkthroughs and new models are all welcome. See [CONTRIBUTING.md](CONTRIBUTING.md)
 for how to add steps, tours and models. For a science correction, please open an issue with a source.
 
+## Accessibility
+
+- **Light and dark themes.** The site follows the system setting; the sun/moon button (or <kbd>T</kbd>) switches and
+  remembers the choice. Every text and control colour meets WCAG 2.2 AA in both themes: `npm run contrast` checks
+  them, and `npm run check` runs it in CI.
+- **Keyboard.** Everything works from the keyboard. A skip link jumps past the header; the 3D view takes focus and
+  turns with the arrow keys (<kbd>+</kbd>/<kbd>−</kbd> zoom). Press <kbd>?</kbd> for all shortcuts: <kbd>K</kbd> pause,
+  <kbd>S</kbd> speed, <kbd>X</kbd> x-ray, <kbd>L</kbd> labels, <kbd>R</kbd> reset, <kbd>[</kbd>/<kbd>]</kbd> steps,
+  <kbd>/</kbd> search, <kbd>Esc</kbd> close.
+- **Screen readers.** Landmarks, a described 3D view, live step captions, labelled controls and tabs, and focus moved
+  to the new heading after each page change. Thumbnails sit next to their names, so they are marked decorative.
+- **Reduced motion** is respected (animations wait for the play button), and pages without JavaScript or WebGL
+  still show their full text.
+
 ## Languages
 
 Every word a reader sees comes from one list of places, so a new language is one file. Anatomical part names

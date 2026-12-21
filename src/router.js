@@ -65,6 +65,7 @@ export function interceptLinks() {
   document.addEventListener('click', e => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = e.target.closest('a[href]');
+    if (a?.getAttribute('href').startsWith('#')) return;   // a link within the page
     if (!a || a.target || a.hasAttribute('download') || a.dataset.reload !== undefined) return;
     const u = new URL(a.href, location.href);
     if (u.origin !== location.origin || /\.\w+$/.test(u.pathname)) return;

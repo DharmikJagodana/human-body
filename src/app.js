@@ -17,6 +17,13 @@ const MODULES = {
 
 // ---------- renderer & scene
 const canvas = $('gl');
+const hasWebGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
+if (!hasWebGL) {   // the page's own text (pre-rendered) stays readable; say why there is no 3D view
+  const p = document.createElement('p'); p.className = 'nowebgl';
+  p.textContent = 'This 3D view needs WebGL, which this browser or device has turned off. The text of this page is below.';
+  $('stage').append(p); $('loading').hidden = true;
+  throw new Error('WebGL is not available');
+}
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
 renderer.setClearColor(0x000000, 0);
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -176,29 +183,34 @@ function setPhase(i) {
 }
 /** The caption card on the 3D view: {kicker, title, text, nav: {i, n, prev, next, close}} or null to hide. */
 function caption(c) {
-  const box = $('caption'); box.replaceChildren();
-  if (!c) { box.hidden = true; return; }
+  const box = $('caption'), had = box.contains(document.activeElement) ? document.activeElement.dataset.k : null;
+  box.replaceChildren();
+  if (!c) { box.hidden = true; if (had) refocus(); return; }
   box.hidden = false;
   if (c.kicker) box.append(mk('p', 'cap-kicker', c.kicker));
   box.append(mk('p', 'cap-title', c.title));
   if (c.text) box.append(mk('p', 'cap-text', c.text));
-  const btn = (label, aria, fn, cls = '') => { const b = mk('button', 'cap-btn ' + cls, label); b.type = 'button'; b.setAttribute('aria-label', aria); b.addEventListener('click', fn); return b; };
+  const btn = (label, aria, fn, cls = '', k = cls) => { const b = mk('button', 'cap-btn ' + cls, label); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-label', aria); b.addEventListener('click', fn); return b; };
   const row = mk('div', 'cap-nav');
   if (c.nav) {
     const { i, n } = c.nav;
-    const prev = btn('‹', t('Previous step'), c.nav.prev); prev.disabled = i <= 0;
+    const prev = btn('‹', t('Previous step'), c.nav.prev, '', 'prev'); prev.disabled = i <= 0;
     const dots = mk('span', 'cap-dots'); dots.setAttribute('aria-hidden', 'true');
     for (let k = 0; k < n; k++) dots.append(mk('i', k === i ? 'on' : k < i ? 'past' : ''));
     const last = c.nav.lastLabel || t('Done');
-    row.append(prev, dots, btn(i >= n - 1 ? last : '›', i >= n - 1 ? last : t('Next step'), c.nav.next, i >= n - 1 ? 'wide' : ''));
+    row.append(prev, dots, btn(i >= n - 1 ? last : '›', i >= n - 1 ? last : t('Next step'), c.nav.next, i >= n - 1 ? 'wide' : '', 'next'));
   }
   if (c.close) row.append(btn('×', c.closeLabel || t('Close'), c.close, 'x'));
   if (row.children.length) box.append(row);
+  if (had) (box.querySelector(`[data-k="${had}"]:not(:disabled)`) || box.querySelector('[data-k=next]') || box.querySelector('[data-k=x]'))?.focus();
 }
 function headline(title, sub = '') { caption(title ? { title, text: sub } : null); }
 
 /** Fill the sheet: crumbs and actions (nodes), and tabs [{id, label, nodes}]; empty tabs are left out. */
+/** After a rebuild removes the focused control, put focus on the page heading instead of losing it. */
+function refocus() { const h = $('title'); if (!document.body.classList.contains('home-mode') && h) h.focus({ preventScroll: true }); }
 function sheet({ crumbs = [], actions = [], tabs = [], active = null, more: moreLabel = t('Details') } = {}) {
+  const had = $('panel').contains(document.activeElement) || $('rail').contains(document.activeElement);
   $('crumbs').replaceChildren(...crumbs); $('crumbs').hidden = !crumbs.length;
   const more = mk('button', 'btn ghost more', moreLabel); more.type = 'button'; more.addEventListener('click', () => openSheet(true));
   $('actions').replaceChildren(...actions, ...(tabs.some(t => t.nodes.some(Boolean)) ? [more] : []));
@@ -217,13 +229,14 @@ function sheet({ crumbs = [], actions = [], tabs = [], active = null, more: more
     sel(t === first);
     b.addEventListener('click', () => { for (const x of btns) x.sel(x.b === b); openSheet(true); });
     b.addEventListener('keydown', e => {
-      const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!k) return;
-      const j = (btns.findIndex(x => x.b === b) + k + btns.length) % btns.length;
+      const i0 = btns.findIndex(x => x.b === b), n = btns.length;
+      const j = { ArrowRight: (i0 + 1) % n, ArrowLeft: (i0 - 1 + n) % n, Home: 0, End: n - 1 }[e.key]; if (j === undefined) return;
       btns[j].b.click(); btns[j].b.focus(); e.preventDefault();
     });
     btns.push({ b, sel }); tl.append(b); panes.append(pane);
   }
   $('sheetScroll').scrollTop = 0;
+  if (had && !document.activeElement?.isConnected || had && document.activeElement === document.body) refocus();
 }
 function openSheet(on) {
   if (!mobile.matches && on) return;
@@ -286,14 +299,17 @@ canvas.addEventListener('pointerup', e => {
 // ---------- routing
 const ROUTES = { home: 'gallery', tours: 'gallery', library: 'gallery', explore: 'explore', tour: 'explore' };
 let loadToken = 0, exploreMod = null;
+let routed = false;
 async function route() {
+  const first = !routed; routed = true;
   const key = parse().kind;
   const mod = ROUTES[key];
   for (const a of document.querySelectorAll('#nav a')) {
     const on = a.dataset.key === (key === 'tour' ? 'explore' : key);
     a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
-  if (mod === 'explore' && current && current === exploreMod && ctx) { exploreMod.route?.(ctx); return; }
+  const focusHeading = () => { if (first) return; const h = mod === 'explore' ? $('title') : document.querySelector('#homeView h1'); h?.focus({ preventScroll: mod === 'explore' }); };
+  if (mod === 'explore' && current && current === exploreMod && ctx) { await exploreMod.route?.(ctx); focusHeading(); return; }
   if (mod === 'gallery' && current?.isGallery && ctx) { current.route?.(ctx); return; }
   const token = ++loadToken;
   if (current) { current.dispose?.(ctx); scene.remove(ctx.root); }
@@ -325,6 +341,7 @@ async function route() {
   if (token !== loadToken) { scene.remove(root); return; }
   current = m;
   if (mod === 'explore') exploreMod = m;
+  focusHeading();
 }
 addEventListener('popstate', route);
 addEventListener('hb:route', route);
@@ -353,10 +370,95 @@ function frameLoop() {
   updateLabels();
   requestAnimationFrame(frameLoop);
 }
-// ---------- keyboard: the 3D view takes focus and turns with the arrow keys
+// ---------- keyboard: everything the mouse does, plus shortcuts (press ? for the list)
 canvas.tabIndex = 0;
 canvas.setAttribute('role', 'img');
-controls.listenToKeyEvents(canvas);
+const sph = new THREE.Spherical(), off = new THREE.Vector3();
+function turn(dTheta, dPhi, zoom = 1) {   // turn the camera around what it looks at, or move it in and out
+  camTween = null;
+  off.copy(camera.position).sub(controls.target); sph.setFromVector3(off);
+  sph.theta += dTheta; sph.phi = Math.min(Math.PI - 0.05, Math.max(0.05, sph.phi + dPhi));
+  sph.radius = Math.min(controls.maxDistance, Math.max(controls.minDistance, sph.radius * zoom));
+  camera.position.copy(controls.target).add(off.setFromSpherical(sph));
+}
+canvas.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const step = e.shiftKey ? 0.35 : 0.12;
+  const a = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+  if (a) { turn(a[0], a[1]); e.preventDefault(); return; }
+  if (e.key === '+' || e.key === '=' || e.key === 'PageUp') { turn(0, 0, 0.85); e.preventDefault(); }
+  else if (e.key === '-' || e.key === '_' || e.key === 'PageDown') { turn(0, 0, 1 / 0.85); e.preventDefault(); }
+  else if (e.key === ' ') { $('play').click(); e.preventDefault(); }
+});
+
+const KEYS = [
+  [['←', '→', '↑', '↓'], 'Turn the model (the 3D view must have focus; Shift turns faster)'],
+  [['+', '−'], 'Zoom in and out'],
+  [['K'], 'Pause or play the motion'], [['S'], 'Change the speed'], [['X'], 'X-ray: see through'], [['L'], 'Show or hide labels'],
+  [['R'], 'Reset the view'], [['[', ']'], 'Previous and next step'], [['/'], 'Search'], [['T'], 'Light or dark theme'],
+  [['Esc'], 'Close the step card or details'], [['?'], 'Show these shortcuts'],
+];
+let keyDialog = null;
+function showKeys() {
+  if (!keyDialog) {
+    keyDialog = mk('dialog', 'keyhelp'); keyDialog.setAttribute('aria-labelledby', 'keyhelp-title');
+    const h = mk('h2', '', t('Keyboard shortcuts')); h.id = 'keyhelp-title';
+    const dl = mk('dl');
+    for (const [ks, what] of KEYS) { const dt = mk('dt'); for (const k of ks) dt.append(mk('kbd', '', k)); dl.append(dt, mk('dd', '', t(what))); }
+    const p = mk('p', 'keyhelp-tip', t('Tab moves between controls; Enter or Space presses them. On the 3D view, every part named on screen can also be reached from the details panel.'));
+    const close = mk('button', 'btn ghost', t('Close')); close.type = 'button'; close.addEventListener('click', () => keyDialog.close());
+    keyDialog.append(h, dl, p, close); document.body.append(keyDialog);
+  }
+  keyDialog.showModal();
+}
+$('keysBtn').addEventListener('click', showKeys);
+$('skip').addEventListener('click', e => {   // past the header, to this page's heading
+  e.preventDefault();
+  const h = document.body.classList.contains('home-mode') ? document.getElementById('heroTitle') : $('title');
+  if (!document.body.classList.contains('home-mode')) openSheet(true);
+  h?.focus();
+});
+
+// theme: follows the system until the reader picks one
+function applyTheme(th, save) {
+  document.documentElement.dataset.theme = th;
+  document.querySelector('meta[name=theme-color]').content = th === 'light' ? '#f2f1f8' : '#100e22';
+  const label = th === 'light' ? t('Switch to dark theme') : t('Switch to light theme');
+  $('themeBtn').setAttribute('aria-label', label); $('themeBtn').title = label;
+  if (save) try { localStorage.setItem('theme', th); } catch {}
+  dispatchEvent(new Event('hb:theme'));
+}
+$('themeBtn').addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light', true));
+matchMedia('(prefers-color-scheme: light)').addEventListener('change', e => { let saved = null; try { saved = localStorage.getItem('theme'); } catch {} if (!saved) applyTheme(e.matches ? 'light' : 'dark'); });
+
+addEventListener('keydown', e => {
+  if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+  const tag = e.target.tagName, typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target.isContentEditable;
+  if (e.key === 'Escape') {
+    if (typing && e.target.value) return;   // the search box clears itself first
+    const x = $('caption').querySelector('[data-k=x]');
+    if (!$('caption').hidden && x) { x.click(); e.preventDefault(); }
+    else if ($('panel').classList.contains('open')) { openSheet(false); $('grab').focus(); e.preventDefault(); }
+    return;
+  }
+  if (typing || keyDialog?.open) return;
+  const explore = !document.body.classList.contains('home-mode');
+  const press = id => { e.preventDefault(); $(id).click(); };
+  switch (e.key) {
+    case '?': e.preventDefault(); showKeys(); break;
+    case 't': case 'T': e.preventDefault(); $('themeBtn').click(); break;
+    case '/': { const s = document.querySelector(explore ? '#panel input[type=search]' : '#library input[type=search]');
+      if (s) { e.preventDefault(); if (explore) openSheet(true); s.focus(); } break; }
+    default:
+      if (!explore) return;
+      if (e.key === 'k' || e.key === 'K') press('play');
+      else if (e.key === 's' || e.key === 'S') press('speed');
+      else if (e.key === 'x' || e.key === 'X') press('xray');
+      else if (e.key === 'l' || e.key === 'L') press('labelsBtn');
+      else if (e.key === 'r' || e.key === 'R') press('resetView');
+      else if (e.key === '[' || e.key === ']') { const b = $('caption').querySelector(e.key === '[' ? '[data-k=prev]' : '[data-k=next]'); if (b && !b.disabled) { e.preventDefault(); b.click(); } }
+  }
+});
 
 // ---------- languages: a plain link to the same page in each language
 function languageMenu() {
@@ -365,7 +467,7 @@ function languageMenu() {
   wrap.append(mk('span', 'sr', t('Language')), sel);
   for (const L of LANGS) { const o = mk('option', '', L.name); o.value = L.code; o.lang = L.code; o.selected = L.code === getLang(); sel.append(o); }
   sel.addEventListener('change', () => { location.href = inLanguage(sel.value); });
-  document.querySelector('header.top').append(wrap);
+  $('toprest').prepend(wrap);
 }
 
 (async () => {
@@ -375,6 +477,7 @@ function languageMenu() {
   document.querySelector('a.brand').href = href('home');   // the header's links stay in this language
   for (const a of document.querySelectorAll('#nav a')) a.href = href(a.dataset.key);
   languageMenu();
+  applyTheme(document.documentElement.dataset.theme);
   interceptLinks();
   resize();
   route();
