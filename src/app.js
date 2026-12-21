@@ -4,20 +4,19 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { fit } from './lib.js';
 import './style.css';
 
 {
 const $ = id => document.getElementById(id);
 const MODULES = {
   explore: () => import('./modules/explore.js'),
-  tour: () => import('./modules/explore.js'),
   gallery: () => import('./modules/gallery.js'),
 };
 
 // ---------- renderer & scene
 const canvas = $('gl');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setClearColor(0x000000, 0);
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
@@ -139,95 +138,102 @@ function view(pos, target, instant = false, fit = null) {
   camTween = { p0: camera.position.clone(), t0: controls.target.clone(), p1: home.pos.clone(), t1: home.target.clone(), k: 0 };
 }
 
-// ---------- panel UI
+// ---------- details sheet
 const state = { playing: true, speed: 1, xray: false, t: 0 };
 let current = null, ctx = null, phaseIdx = -1, phasesList = [];
+const mk = (tag, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+const olPhases = mk('ol', 'phases');
+const dlFacts = mk('dl', 'facts');
+const mobile = matchMedia('(max-width: 820px)');
 
 function info({ tag = '', title = '', lead = '' }) {
-  $('tag').textContent = tag; $('title').textContent = title; $('lead').textContent = lead;
+  $('tag').textContent = tag; $('title').textContent = title; $('lead').textContent = lead; $('lead').hidden = !lead;
 }
 function facts(list) {
-  const dl = $('facts'); dl.replaceChildren();
-  $('factsHead').hidden = !list.length;
-  for (const [k, v] of list) {
-    const d = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
-    dt.textContent = k; dd.textContent = v; d.append(dt, dd); dl.append(d);
-  }
+  dlFacts.replaceChildren();
+  for (const [k, v] of list) { const d = mk('div'); d.append(mk('dt', '', k), mk('dd', '', v)); dlFacts.append(d); }
 }
-function phases(list, { head = 'What happens, step by step', onPick = null } = {}) {
+function phases(list, { onPick = null } = {}) {
   phasesList = list; phaseIdx = -1;
-  $('phasesHead').textContent = head;
-  $('phasesHead').hidden = !list.length;
-  const ol = $('phases'); ol.replaceChildren();
+  olPhases.replaceChildren();
   list.forEach(([name, body], i) => {
-    const li = document.createElement('li'); const b = document.createElement('b'); const s = document.createElement('span');
-    b.textContent = name; s.textContent = body; li.append(b, s);
-    li.tabIndex = 0;
-    const pick = () => { if (onPick) onPick(i); else setPhase(i, true); };
-    li.addEventListener('click', pick);
-    li.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
-    ol.append(li);
+    const li = mk('li'), b = mk('button');
+    b.type = 'button';
+    b.append(mk('span', 'n', String(i + 1)), mk('b', '', name), mk('span', 'body', body));
+    b.addEventListener('click', () => { if (onPick) onPick(i); else setPhase(i, true); });
+    li.append(b); olPhases.append(li);
   });
 }
-function setPhase(i, manual = false) {
-  if (manual) { const lis = $('phases').children; for (let k = 0; k < lis.length; k++) lis[k].classList.toggle('on', k === i); }
-  if (i === phaseIdx) return;
+function setPhase(i) {
   phaseIdx = i;
-  const lis = $('phases').children;
-  for (let k = 0; k < lis.length; k++) lis[k].classList.toggle('on', k === i);
-  const p = phasesList[i];
-  const el = $('phaseNow'); el.replaceChildren();
-  if (p) {
-    el.append(document.createTextNode(p[0]));
-    const sm = document.createElement('small'); sm.textContent = p[1]; el.append(sm);
+  [...olPhases.children].forEach((li, k) => { li.classList.toggle('on', k === i); li.firstChild.setAttribute('aria-current', k === i ? 'step' : 'false'); });
+}
+/** The caption card on the 3D view: {kicker, title, text, nav: {i, n, prev, next, close}} or null to hide. */
+function caption(c) {
+  const box = $('caption'); box.replaceChildren();
+  if (!c) { box.hidden = true; return; }
+  box.hidden = false;
+  if (c.kicker) box.append(mk('p', 'cap-kicker', c.kicker));
+  box.append(mk('p', 'cap-title', c.title));
+  if (c.text) box.append(mk('p', 'cap-text', c.text));
+  const btn = (label, aria, fn, cls = '') => { const b = mk('button', 'cap-btn ' + cls, label); b.type = 'button'; b.setAttribute('aria-label', aria); b.addEventListener('click', fn); return b; };
+  const row = mk('div', 'cap-nav');
+  if (c.nav) {
+    const { i, n } = c.nav;
+    const prev = btn('‹', 'Previous step', c.nav.prev); prev.disabled = i <= 0;
+    const dots = mk('span', 'cap-dots'); dots.setAttribute('aria-hidden', 'true');
+    for (let k = 0; k < n; k++) dots.append(mk('i', k === i ? 'on' : k < i ? 'past' : ''));
+    row.append(prev, dots, btn(i >= n - 1 ? (c.nav.lastLabel || 'Done') : '›', i >= n - 1 ? (c.nav.lastLabel || 'Done') : 'Next step', c.nav.next, i >= n - 1 ? 'wide' : ''));
   }
+  if (c.close) row.append(btn('×', c.closeLabel || 'Close', c.close, 'x'));
+  if (row.children.length) box.append(row);
 }
-function headline(title, sub = '') {
-  const el = $('phaseNow'); el.replaceChildren(document.createTextNode(title));
-  if (sub) { const sm = document.createElement('small'); sm.textContent = sub; el.append(sm); }
-}
+function headline(title, sub = '') { caption(title ? { title, text: sub } : null); }
 
-/** Controls: [{id, type:'range'|'seg', label, min, max, step, value, unit, fmt, options:[[value,label]]}] */
-function controlsUI(defs, onChange) {
-  const box = $('controls'); box.replaceChildren();
-  const values = {};
-  for (const d of defs) {
-    values[d.id] = d.value;
-    const wrap = document.createElement('div'); wrap.className = 'ctl';
-    if (d.type === 'out') {
-      wrap.className = 'out'; wrap.id = 'out-' + d.id; box.append(wrap); continue;
-    }
-    const lab = document.createElement('label');
-    const nm = document.createElement('span'); nm.textContent = d.label;
-    lab.append(nm);
-    if (d.type === 'range') {
-      const b = document.createElement('b');
-      const fmt = v => (d.fmt ? d.fmt(v) : v) + (d.unit ? ' ' + d.unit : '');
-      b.textContent = fmt(d.value); lab.append(b);
-      const inp = document.createElement('input');
-      Object.assign(inp, { type: 'range', min: d.min, max: d.max, step: d.step || 1, value: d.value, id: 'ctl-' + d.id });
-      lab.htmlFor = inp.id;
-      inp.addEventListener('input', () => { values[d.id] = +inp.value; b.textContent = fmt(+inp.value); onChange?.(d.id, +inp.value); });
-      wrap.append(lab, inp);
-    } else if (d.type === 'seg') {
-      const seg = document.createElement('div'); seg.className = 'seg'; seg.setAttribute('role', 'group');
-      for (const [v, l] of d.options) {
-        const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = l; btn.id = `ctl-${d.id}-${v}`;
-        btn.setAttribute('aria-pressed', String(v === d.value));
-        btn.addEventListener('click', () => {
-          values[d.id] = v;
-          for (const x of seg.children) x.setAttribute('aria-pressed', String(x === btn));
-          onChange?.(d.id, v);
-        });
-        seg.append(btn);
-      }
-      wrap.append(lab, seg);
-    }
-    box.append(wrap);
+/** Fill the sheet: crumbs and actions (nodes), and tabs [{id, label, nodes}]; empty tabs are left out. */
+function sheet({ crumbs = [], actions = [], tabs = [], active = null, more: moreLabel = 'Details' } = {}) {
+  $('crumbs').replaceChildren(...crumbs); $('crumbs').hidden = !crumbs.length;
+  const more = mk('button', 'btn ghost more', moreLabel); more.type = 'button'; more.addEventListener('click', () => openSheet(true));
+  $('actions').replaceChildren(...actions, ...(tabs.some(t => t.nodes.some(Boolean)) ? [more] : []));
+  $('actions').hidden = !$('actions').children.length;
+  const tl = $('tabs'), panes = $('panes'); tl.replaceChildren(); panes.replaceChildren();
+  const use = tabs.filter(t => t.nodes.some(Boolean));
+  const first = use.find(t => t.id === active) || use[0];
+  tl.hidden = use.length < 2;
+  const btns = [];
+  for (const t of use) {
+    const b = mk('button', 'tab', t.label); b.type = 'button'; b.role = 'tab'; b.id = 'tab-' + t.id;
+    const pane = mk('section', 'pane'); pane.role = 'tabpanel'; pane.id = 'pane-' + t.id; pane.setAttribute('aria-labelledby', b.id);
+    b.setAttribute('aria-controls', pane.id);
+    pane.append(...t.nodes.filter(Boolean));
+    const sel = on => { b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; pane.hidden = !on; };
+    sel(t === first);
+    b.addEventListener('click', () => { for (const x of btns) x.sel(x.b === b); openSheet(true); });
+    b.addEventListener('keydown', e => {
+      const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!k) return;
+      const j = (btns.findIndex(x => x.b === b) + k + btns.length) % btns.length;
+      btns[j].b.click(); btns[j].b.focus(); e.preventDefault();
+    });
+    btns.push({ b, sel }); tl.append(b); panes.append(pane);
   }
-  return values;
+  $('sheetScroll').scrollTop = 0;
 }
-function out(id, html) { const el = document.getElementById('out-' + id); if (el) el.replaceChildren(...html); }
+function openSheet(on) {
+  if (!mobile.matches && on) return;
+  $('panel').classList.toggle('open', on);
+  $('grab').setAttribute('aria-expanded', String(on));
+  $('grab').setAttribute('aria-label', on ? 'Hide details' : 'Show details');
+}
+$('grab').addEventListener('click', () => openSheet(!$('panel').classList.contains('open')));
+{ // swipe the sheet up or down by its handle or heading
+  let y0 = null;
+  const area = $('panel');
+  area.addEventListener('pointerdown', e => { if (mobile.matches && (e.target.closest('.grab') || !area.classList.contains('open') || $('sheetScroll').scrollTop === 0)) y0 = e.clientY; });
+  area.addEventListener('pointerup', e => {
+    if (y0 === null) return; const dy = e.clientY - y0; y0 = null;
+    if (dy < -40) openSheet(true); else if (dy > 40) openSheet(false);
+  });
+}
 
 function find(root, prefix) {
   const res = [];
@@ -235,13 +241,17 @@ function find(root, prefix) {
   return res;
 }
 
-// ---------- toolbar
-$('play').addEventListener('click', () => {
-  state.playing = !state.playing;
-  $('play').textContent = state.playing ? 'Pause' : 'Play';
-  $('play').setAttribute('aria-label', state.playing ? 'Pause' : 'Play');
-});
-$('speed').addEventListener('change', e => { state.speed = +e.target.value; });
+// ---------- view tools
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function setPlaying(on) {
+  state.playing = on;
+  const b = $('play'); b.classList.toggle('paused', !on);
+  b.setAttribute('aria-label', on ? 'Pause motion' : 'Play motion'); b.title = b.getAttribute('aria-label');
+}
+$('play').addEventListener('click', () => setPlaying(!state.playing));
+const SPEEDS = [0.5, 1, 2];
+function setSpeed(v) { state.speed = v; const b = $('speed'); b.textContent = (v === 0.5 ? '½' : v) + '×'; b.setAttribute('aria-label', `Speed ${b.textContent}`); }
+$('speed').addEventListener('click', () => setSpeed(SPEEDS[(SPEEDS.indexOf(state.speed) + 1) % SPEEDS.length]));
 $('xray').addEventListener('click', () => {
   state.xray = !state.xray; $('xray').setAttribute('aria-pressed', String(state.xray));
   current?.xray?.(state.xray, ctx);
@@ -250,7 +260,7 @@ $('labelsBtn').addEventListener('click', () => {
   showLabels = !showLabels; $('labelsBtn').setAttribute('aria-pressed', String(showLabels));
 });
 $('resetView').addEventListener('click', () => view(home.pos.toArray(), home.target.toArray()));
-if (matchMedia('(prefers-reduced-motion: reduce)').matches) { state.speed = 0.5; $('speed').value = '0.5'; }
+if (reduced) setSpeed(0.5);
 
 // picking
 const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2();
@@ -266,53 +276,53 @@ canvas.addEventListener('pointerup', e => {
 });
 
 // ---------- routing
+const ROUTES = { home: 'gallery', tours: 'gallery', library: 'gallery', gallery: 'gallery', explore: 'explore', tour: 'explore' };
 let loadToken = 0, exploreMod = null;
 async function route() {
-  const id = (location.hash || '#explore').slice(1).split(/[/-]/)[0];
-  const key = MODULES[id] ? id : 'explore';
-  if ((key === 'explore' || key === 'tour') && current && current === exploreMod && ctx) { exploreMod.route?.(ctx); return; }
-  for (const a of document.querySelectorAll('#nav a')) a.classList.toggle('on', a.getAttribute('href') === '#' + key);
+  const id = (location.hash || '#home').slice(1).split(/[/-]/)[0];
+  const key = ROUTES[id] ? id : 'home';
+  const mod = ROUTES[key];
+  for (const a of document.querySelectorAll('#nav a')) {
+    const on = a.dataset.key === (key === 'tour' ? 'explore' : key);
+    a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  }
+  if (mod === 'explore' && current && current === exploreMod && ctx) { exploreMod.route?.(ctx); return; }
+  if (mod === 'gallery' && current?.isGallery && ctx) { current.route?.(ctx); return; }
   const token = ++loadToken;
   if (current) { current.dispose?.(ctx); scene.remove(ctx.root); }
   labels.forEach(L => L.el.remove()); labels = [];
   current = null;
   state.xray = false; $('xray').setAttribute('aria-pressed', 'false');
-  $('phaseNow').replaceChildren(); $('controls').replaceChildren(); facts([]); phases([]);
-  $('microBox').hidden = false; $('graphCap').textContent = ''; $('microCap').textContent = '';
-  const mod = (await MODULES[key]()).default;
+  caption(null); facts([]); phases([]); sheet(); openSheet(false);
+  const m = (await MODULES[mod]()).default;
   if (token !== loadToken) return;
   const root = new THREE.Group(); scene.add(root);
   ctx = {
-    THREE, root, scene, camera, controls, renderer, state,
-    load, label, view, info, facts, phases, setPhase, headline, find, out,
-    controls: (defs, cb) => controlsUI(defs, cb),
+    THREE, root, scene, camera, renderer, state,
+    load, label, view, info, facts, phases, setPhase, headline, caption, sheet, openSheet, find, mk,
+    el: { phases: olPhases, facts: dlFacts },
     orbit: controls,
-    microCaption: (t, sub = '') => { const f = $('microCap'); f.replaceChildren(document.createTextNode(t)); if (sub) { const s = document.createElement('small'); s.textContent = sub; f.append(s); } },
-    hideMicro: () => { $('microBox').hidden = true; },
-    graphCaption: t => { $('graphCap').textContent = t; },
     clearLabels: () => { labels.forEach(L => L.el.remove()); labels = []; },
     alive: () => token === loadToken,
   };
   controls.autoRotate = false;
   state.t = 0;
+  if (import.meta.env.DEV) window.__hb = ctx;
   try {
-    await mod.init(ctx);
+    await m.init(ctx);
   } catch (err) {
     console.error(err);
-    $('loading').hidden = false; $('loading').textContent = 'Could not load this view: ' + err.message;
+    $('loading').hidden = false; $('loading').textContent = 'This view could not load: ' + err.message + '. Reload the page to try again.';
     return;
   }
   if (token !== loadToken) { scene.remove(root); return; }
-  current = mod;
-  if (key === 'explore' || key === 'tour') exploreMod = mod;
-  document.title = 'Human body explorer';
-  $('panel').scrollTop = 0;
+  current = m;
+  if (mod === 'explore') exploreMod = m;
 }
 addEventListener('hashchange', route);
 
 // ---------- loop
 const clock = new THREE.Clock();
-const microCv = $('micro'), graphCv = $('graph');
 function frameLoop() {
   const dt = Math.min(clock.getDelta(), 0.05);
   const sdt = state.playing ? dt * state.speed : 0;
@@ -328,8 +338,6 @@ function frameLoop() {
   if (current && ctx) {
     try {
       current.update?.(state.t, sdt, ctx, dt);
-      if (current.drawMicro && !$('microBox').hidden) { const m = fit(microCv); current.drawMicro(m.g, m.w, m.h, state.t, ctx); }
-      if (current.drawGraph) { const m = fit(graphCv); current.drawGraph(m.g, m.w, m.h, state.t, ctx); }
     } catch (err) { console.error(err); }
   }
   renderer.render(scene, camera);

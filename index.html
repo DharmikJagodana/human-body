@@ -2,58 +2,54 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#100e22">
 <title>Human body explorer</title>
 <meta name="description" content="An open-source 3D explorer of the human body, from real scanned organs down to cells, molecules and atoms, with step-by-step walkthroughs and guided tours.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Schibsted+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Young+Serif&display=swap" rel="stylesheet">
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#explore-body">Human body explorer</a>
-  <nav class="scroll" id="nav">
-    <a href="#explore">Body → atoms</a>
-    <a href="#gallery">Gallery &amp; tours</a>
+  <a class="brand" href="#home" aria-label="Human body explorer, home">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.6"/></svg>
+    <span>Human body explorer</span>
+  </a>
+  <nav class="nav" id="nav" aria-label="Main">
+    <a href="#explore-body" data-key="explore">Explore</a>
+    <a href="#tours" data-key="tours">Tours</a>
+    <a href="#library" data-key="library">Library</a>
   </nav>
 </header>
 
 <main class="app">
-  <section class="stage" id="stage">
+  <section class="stage" id="stage" aria-label="3D view">
     <canvas id="gl"></canvas>
     <div id="labels"></div>
-    <div class="loading" id="loading">Loading models…</div>
-    <div class="phase-now" id="phaseNow"></div>
-    <div class="toolbar">
-      <button id="play" type="button" aria-label="Pause">Pause</button>
-      <label class="speed">Speed <select id="speed">
-        <option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option>
-      </select></label>
-      <button id="xray" type="button" aria-pressed="false">X-ray</button>
-      <button id="labelsBtn" type="button" aria-pressed="true">Labels</button>
-      <button id="resetView" type="button">Reset view</button>
+    <ol class="rail" id="rail" aria-label="Magnification"></ol>
+    <div class="tools" role="toolbar" aria-label="View controls">
+      <button id="play" type="button" class="tool" aria-label="Pause motion" title="Pause motion"><svg viewBox="0 0 24 24"><path class="i-pause" d="M8 5v14M16 5v14"/><path class="i-play" d="M7 5l12 7-12 7z"/></svg></button>
+      <button id="speed" type="button" class="tool txt" aria-label="Speed 1×" title="Speed">1×</button>
+      <button id="xray" type="button" class="tool" aria-pressed="false" aria-label="X-ray" title="X-ray: see through"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16" opacity=".5"/></svg></button>
+      <button id="labelsBtn" type="button" class="tool" aria-pressed="true" aria-label="Labels" title="Labels"><svg viewBox="0 0 24 24"><path d="M4 7h10l5 5-5 5H4z"/><circle cx="8" cy="12" r="1.2"/></svg></button>
+      <button id="resetView" type="button" class="tool" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button>
     </div>
+    <div class="caption" id="caption" hidden aria-live="polite"></div>
+    <div class="loading" id="loading">Loading models…</div>
   </section>
 
-  <section class="graph" id="graphBox">
-    <p class="cap" id="graphCap"></p>
-    <canvas id="graph"></canvas>
-  </section>
-
-  <aside class="panel" id="panel">
-    <p class="tag" id="tag"></p>
-    <h1 id="title">Human body explorer</h1>
-    <p class="lead" id="lead">Loading…</p>
-    <div id="controls" class="controls"></div>
-    <h2 id="phasesHead">What happens, step by step</h2>
-    <ol id="phases" class="phases"></ol>
-    <figure class="micro" id="microBox">
-      <figcaption id="microCap"></figcaption>
-      <canvas id="micro"></canvas>
-    </figure>
-    <h2 id="factsHead">Numbers worth knowing</h2>
-    <dl id="facts" class="facts"></dl>
-    <p class="note">Anatomy: BodyParts3D, © The Database Center for Life Science, licensed under CC Attribution 4.0 International (lungs, liver and thyroid reconstructed). Molecules: atomic coordinates from the RCSB Protein Data Bank (CC0). Cells and tissues are procedural Blender models built from published dimensions. Figures are typical adult values (about).</p>
+  <aside class="sheet" id="panel" aria-label="Details">
+    <button class="grab" id="grab" type="button" aria-expanded="false" aria-label="Show details"><span></span></button>
+    <div class="sheet-scroll" id="sheetScroll">
+      <nav class="crumbs" id="crumbs" aria-label="You are here"></nav>
+      <p class="tag" id="tag"></p>
+      <h1 id="title">Human body explorer</h1>
+      <div class="actions" id="actions"></div>
+      <p class="lead" id="lead">Loading…</p>
+      <div class="tabs" id="tabs" role="tablist" aria-label="Sections"></div>
+      <div class="panes" id="panes"></div>
+    </div>
   </aside>
 </main>
 

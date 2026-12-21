@@ -1,7 +1,7 @@
 // Explore: one continuous zoom from the real whole body (BodyParts3D) down through organs, tissues,
 // cells and molecules (PDB coordinates) to single atoms with their electron clouds.
-import { C, clamp, smooth } from '../lib.js';
-import { loadCatalog, sizeText, LEVEL_NAME, ELEMENTS, TOURS } from '../data.js';
+import { smooth } from '../lib.js';
+import { loadCatalog, LEVEL_NAME, ELEMENTS, TOURS, sizeText } from '../data.js';
 
 let THREE;
 const $ = id => document.getElementById(id);
@@ -165,7 +165,8 @@ async function go(ctx, id, dir = 0, newStack = null, fromTour = false) {
   prepMaterials(obj);
   const { wrap, size } = it.level === 'body' || it.level === 'organ' ? { wrap: bodySpace(obj, it), size: null } : normalise(obj);
   // transition: old model swells (zoom in) or shrinks (zoom out) and fades; new one grows from the opposite size
-  if (model) { outgoing = { g: model, dir }; }
+  if (outgoing) { ctx.root.remove(outgoing.g); outgoing = null; }   // a jump during a transition: drop the older model
+  if (model) { if (dir) outgoing = { g: model, dir }; else ctx.root.remove(model); }
   model = new THREE.Group(); model.add(wrap); ctx.root.add(model);
   model.userData.dir = dir; tween = dir ? 0 : 1;
   setFade(model, dir ? 0 : 1);
@@ -173,6 +174,7 @@ async function go(ctx, id, dir = 0, newStack = null, fromTour = false) {
   picked = null; partLabels = [];
   stack = newStack || (dir > 0 && stack.length ? [...stack, id] : path(id));
   if (location.hash !== hashOf(id)) history.pushState(null, '', hashOf(id));
+  ctx.openSheet(false);
   panel(ctx, it);
   frame(ctx, it, wrap);
 }
@@ -212,79 +214,121 @@ function setFade(g, k) {
   });
 }
 
-function panel(ctx, it) {
-  const crumbs = stack.map(k => items[k]?.title).filter(Boolean);
-  ctx.info({ tag: `${LEVEL_NAME[it.level] || it.level} · ${it.size || ''}`, title: it.title, lead: it.summary || '' });
-  ctx.facts(it.facts || []);
-  ctx.headline(it.title, crumbs.length > 1 ? crumbs.join('  ›  ') : LEVEL_NAME[it.level]);
-  ctx.phases((it.steps || []).map(s => [s[0], s[1]]), { head: 'How it works, step by step', onPick: i => startSteps(ctx, i, true) });
-  ctx.clearLabels();
-  const box = $('controls'); box.replaceChildren();
-  // zoom out / breadcrumb
-  const nav = el('div', 'xnav');
-  stack.forEach((k, i) => {
-    const b = el('button', 'crumb' + (i === stack.length - 1 ? ' on' : ''), items[k].title.replace(/^The /, ''));
-    b.type = 'button'; b.addEventListener('click', () => { if (i < stack.length - 1) go(ctx, k, -1, stack.slice(0, i + 1)); });
-    nav.append(b);
-  });
-  box.append(nav);
-  if (tour) {
-    const bar = el('div', 'tourbar');
-    bar.append(el('span', '', `Guided tour · ${tour.title} · stop ${tour.i + 1} of ${tour.chain.length}`));
-    const stop = el('button', 'chip', 'Stop tour'); stop.type = 'button';
-    stop.addEventListener('click', () => { tour = null; stepPlay = null; undim(); bar.remove(); });
-    const next = el('button', 'chip', tour.i < tour.chain.length - 1 ? 'Next stop ›' : 'Finish'); next.type = 'button'; next.id = 'tourNext';
-    next.addEventListener('click', () => nextTourStop(ctx));
-    const btns = el('div', 'chips'); btns.append(next, stop);
-    bar.append(btns); box.append(bar);
-  }
-  if (it.steps?.length) {
-    const b = el('button', 'playsteps', tour ? 'Playing the steps…' : 'Play the steps'); b.type = 'button'; b.id = 'playSteps';
-    b.addEventListener('click', () => { stepPlay ? stopSteps(ctx) : startSteps(ctx, 0); });
-    box.append(b);
-  }
-  if (it.level === 'body') { bodyControls(ctx, box); tourCards(ctx, box); }
-  else if (it.level === 'organ') organControls(ctx, box, it);
-  // go deeper
-  if (it.children.length) {
-    const h = el('h3', 'xhead', 'Zoom in');
-    const grid = el('div', 'deeper');
-    for (const k of it.children) {
-      const c = items[k];
-      const b = el('button', 'card'); b.type = 'button';
-      b.append(el('b', '', c.title), el('small', '', `${LEVEL_NAME[c.level] || c.level} · ${c.size || ''}`.replace(/ · $/, '')));
-      b.addEventListener('click', () => go(ctx, k, 1));
-      grid.append(b);
+// The magnification rail: each level is about ten (or a hundred) times smaller than the one above it.
+const RAIL = [['body', 'Body', '1 m', '×1'], ['organ', 'Organ', '10 cm', '×10'], ['tissue', 'Tissue', '1 mm', '×10³'], ['cell', 'Cell', '10 µm', '×10⁵'],
+  ['organelle', 'Organelle', '1 µm', '×10⁶'], ['molecule', 'Molecule', '10 nm', '×10⁸'], ['atom', 'Atom', '0.1 nm', '×10¹⁰']];
+const SHORT = t => t === 'The whole human body' ? 'Whole body' : t.replace(/^The /, '').replace(/ \(.*\)$/, '');
+function rail(ctx, it) {
+  const ol = $('rail'); ol.replaceChildren();
+  const here = RAIL.findIndex(r => r[0] === it.level);
+  RAIL.forEach(([lv, name, len, mag], i) => {
+    const li = el('li', i === here ? 'on' : i < here ? 'above' : 'below');
+    const up = i < here ? stack.findLast(k => items[k]?.level === lv) : null;
+    const down = i > here ? it.children.find(k => items[k]?.level === lv) : null;
+    const target = up || down;
+    const inner = el(target ? 'button' : 'span', 'stop');
+    inner.append(el('span', 'mag', mag), el('span', 'nm', name), el('span', 'len', i === here ? (it.scale_m ? sizeText(it.scale_m) : it.size || len).replace(/^~/, '≈ ') : len));
+    if (target) {
+      inner.type = 'button';
+      inner.title = (up ? 'Zoom out to ' : 'Zoom in to ') + items[target].title;
+      inner.setAttribute('aria-label', inner.title);
+      inner.addEventListener('click', () => up ? go(ctx, up, -1, stack.slice(0, stack.indexOf(up) + 1)) : go(ctx, down, 1));
     }
-    box.append(h, grid);
+    if (i === here) inner.setAttribute('aria-current', 'true');
+    li.append(inner); ol.append(li);
+  });
+}
+function thumbOf(k) {
+  const it = items[k];
+  if (thumbs[k]) { const im = el('img'); im.src = thumbs[k]; im.alt = ''; im.loading = 'lazy'; return im; }
+  const d = el('span', 'sym', it.elem || it.title[0]); return d;
+}
+function zoomCards(ctx, ids) {
+  const grid = el('div', 'zoom');
+  for (const k of ids) {
+    const c = items[k]; if (!c) continue;
+    const b = el('button', 'zcard'); b.type = 'button';
+    const t = el('span', 'ztext'); t.append(el('b', '', c.title), el('small', '', [LEVEL_NAME[c.level], c.size].filter(Boolean).join(' · ')));
+    b.append(el('span', 'eye', ''), t);
+    b.firstChild.append(thumbOf(k));
+    b.addEventListener('click', () => go(ctx, k, 1));
+    grid.append(b);
   }
-  if (it.parts?.length) {
-    const h = el('h3', 'xhead', 'Parts (click one, or click the model)');
+  return grid;
+}
+const CREDIT = {
+  anatomy: '3D model: BodyParts3D, © The Database Center for Life Science, CC BY 4.0 (rescaled, regrouped; lungs, liver and thyroid reconstructed).',
+  cell: 'A procedural Blender model built from published measurements. Shapes are simplified for teaching.',
+};
+function sourceNote(it) {
+  const t = it.level === 'body' || it.level === 'organ' ? CREDIT.anatomy : it.level === 'atom' ? 'Electron cloud drawn from hydrogen-like orbitals with Slater screening.'
+    : it.level === 'molecule' ? 'Atomic coordinates from the RCSB Protein Data Bank (CC0). ' + (it.source || '') : CREDIT.cell;
+  return el('p', 'src', t);
+}
+function tourBar(ctx) {
+  const bar = el('div', 'tourbar');
+  const txt = el('p', 'tb-text'); txt.append(el('span', 'tb-k', 'Guided tour'), el('b', '', tour.title), el('span', 'tb-n', `Stop ${tour.i + 1} of ${tour.chain.length}`));
+  const end = el('button', 'btn ghost', 'End tour'); end.type = 'button';
+  end.addEventListener('click', () => { tour = null; stopSteps(ctx); panel(ctx, cur); });
+  bar.append(txt, end);
+  return bar;
+}
+
+function panel(ctx, it) {
+  ctx.info({ tag: [LEVEL_NAME[it.level], it.size].filter(Boolean).join(' · '), title: it.title, lead: it.summary || '' });
+  ctx.facts(it.facts || []);
+  ctx.phases((it.steps || []).map(s => [s[0], s[1]]), { onPick: i => startSteps(ctx, i, true) });
+  ctx.caption(null);
+  ctx.clearLabels();
+  rail(ctx, it);
+  const crumbs = stack.slice(0, -1).map((k, i) => {
+    const b = el('button', 'crumb', SHORT(items[k].title)); b.type = 'button';
+    b.addEventListener('click', () => go(ctx, k, -1, stack.slice(0, i + 1)));
+    return b;
+  });
+  const actions = [];
+  if (tour) actions.push(tourBar(ctx));
+  if (it.steps?.length) {
+    const b = el('button', 'btn primary', stepPlay ? 'Stop the steps' : `Play the ${it.steps.length} steps`); b.type = 'button'; b.id = 'playSteps';
+    b.prepend(el('span', 'ico', stepPlay ? '■' : '▶'));
+    b.addEventListener('click', () => { stepPlay ? stopSteps(ctx) : startSteps(ctx, 0); });
+    actions.push(b);
+  }
+  const closer = [];
+  if (it.children.length) closer.push(el('h3', 'xhead', it.level === 'body' ? 'Pick an organ to look inside' : 'Zoom in'), zoomCards(ctx, it.children));
+  if (it.level === 'organ') closer.push(el('h3', 'xhead', 'Find a part'), searchBox(ctx, it.parts));
+  if (it.parts?.length && it.level !== 'organ') {
     const list = el('div', 'chips');
     for (const p of it.parts) {
       const b = el('button', 'chip', p.text || p.label || p.name); b.type = 'button';
-      b.addEventListener('click', () => highlight(ctx, p.name || p));
+      b.addEventListener('click', () => { highlight(ctx, p.name || p); ctx.openSheet(false); });
       list.append(b);
     }
-    if (it.level !== 'organ') box.append(h, list);
+    closer.push(el('h3', 'xhead', 'Its parts (or tap the model)'), list);
   }
+  const tabs = [
+    { id: 'steps', label: 'How it works', nodes: it.steps?.length ? [ctx.el.phases] : [] },
+    { id: 'closer', label: it.level === 'body' ? 'Organs' : 'Look closer', nodes: closer },
+  ];
+  if (it.level === 'body') tabs.push({ id: 'systems', label: 'Systems', nodes: bodyControls(ctx) }, { id: 'tours', label: 'Tours', nodes: tourCards(ctx) });
+  tabs.push({ id: 'facts', label: 'Numbers', nodes: [(it.facts || []).length ? ctx.el.facts : null, sourceNote(it)] });
+  ctx.sheet({ crumbs, actions, tabs, active: it.steps?.length ? 'steps' : 'closer', more: it.level === 'body' ? 'Pick an organ' : 'Details' });
   for (const L of it.labels || model.children[0]?.children[0]?.userData.labels || []) ctx.label(L.text, L.pos, model.children[0]);
-  const src = el('p', 'src', 'Source: ' + (it.source || (it.level === 'cell' || it.level === 'tissue' ? 'procedural model from published dimensions' : '')));
-  box.append(src);
-  $('panel').scrollTop = 0;
 }
-function tourCards(ctx, box) {
-  const h = el('h3', 'xhead', 'Guided tours: from organ to atom');
-  const grid = el('div', 'deeper');
+function tourCards(ctx) {
+  const list = el('div', 'tourlist');
   for (const T of TOURS) {
     const chain = T.chain.filter(k => items[k]);
     if (chain.length < 3) continue;
-    const b = el('button', 'card'); b.type = 'button';
-    b.append(el('b', '', T.title), el('small', '', T.blurb + ` (${chain.length} stops)`));
-    b.addEventListener('click', () => startTour(ctx, T.id));
-    grid.append(b);
+    const b = el('button', 'tcard'); b.type = 'button';
+    const strip = el('span', 'tstrip');
+    for (const k of chain.slice(1)) { const e = el('span', 'eye sm'); e.append(thumbOf(k)); strip.append(e); }
+    const t = el('span', 'ztext'); t.append(el('b', '', T.title), el('small', '', `${T.blurb} ${chain.length} stops.`));
+    b.append(strip, t);
+    b.addEventListener('click', () => { ctx.openSheet(false); startTour(ctx, T.id); });
+    list.append(b);
   }
-  box.append(h, grid);
+  return [list];
 }
 export function startTour(ctx, id) {
   const T = TOURS.find(t => t.id === id); if (!T) return;
@@ -292,27 +336,43 @@ export function startTour(ctx, id) {
   tour = { ...T, chain, i: 0 };
   go(ctx, chain[0], 0, [chain[0]], true).then(() => startSteps(ctx, 0));
 }
-function nextTourStop(ctx) {
+function nextTourStop(ctx, back = false) {
   if (!tour) return;
-  tour.i++;
-  if (tour.i >= tour.chain.length) { const t = tour; tour = null; stepPlay = null; undim(); panel(ctx, cur); ctx.headline('Tour complete: ' + t.title, 'Pick another tour, or explore on your own'); return; }
-  go(ctx, tour.chain[tour.i], 1, tour.chain.slice(0, tour.i + 1), true).then(() => startSteps(ctx, 0));
+  tour.i += back ? -1 : 1;
+  if (tour.i < 0) { tour.i = 0; return; }
+  if (tour.i >= tour.chain.length) {
+    const t = tour; tour = null; stepPlay = null; undim(); panel(ctx, cur);
+    ctx.caption({ kicker: 'Tour complete', title: t.title, text: 'You went from the whole body down to a single atom. Pick another tour, or keep exploring from here.', close: () => ctx.caption(null) });
+    return;
+  }
+  go(ctx, tour.chain[tour.i], back ? -1 : 1, tour.chain.slice(0, tour.i + 1), true).then(() => startSteps(ctx, 0));
 }
 function startSteps(ctx, i, manual = false) {
-  if (manual) tour = null;
+  if (manual && tour) { tour = null; panel(ctx, cur); }
   const steps = cur?.steps || [];
   stepPlay = { i, t: 0, n: steps.length, manual };
-  const b = $('playSteps'); if (b) b.textContent = 'Pause steps';
-  if (steps.length) showStep(ctx, i); else ctx.headline(cur.title, tour ? `Tour stop ${tour.i + 1} of ${tour.chain.length}` : '');
+  const b = $('playSteps'); if (b) { b.lastChild.textContent = 'Stop the steps'; b.firstChild.textContent = '■'; }
+  ctx.openSheet(false);
+  if (steps.length) showStep(ctx, i);
+  else if (tour) ctx.caption({ kicker: `${tour.title} · stop ${tour.i + 1} of ${tour.chain.length}`, title: cur.title, text: cur.summary,
+    nav: { i: tour.i, n: tour.chain.length, prev: () => nextTourStop(ctx, true), next: () => nextTourStop(ctx), lastLabel: 'Finish' }, close: () => { tour = null; stopSteps(ctx); panel(ctx, cur); }, closeLabel: 'End tour' });
 }
 function stopSteps(ctx) {
-  stepPlay = null; undim(); ctx.setPhase(-1, true); ctx.headline(cur.title, '');
-  const b = $('playSteps'); if (b) b.textContent = 'Play the steps';
+  stepPlay = null; undim(); ctx.setPhase(-1); ctx.caption(null);
+  for (const L of cur?.labels || []) if (model) ctx.label(L.text, L.pos, model.children[0]);
+  const b = $('playSteps'); if (b) { b.lastChild.textContent = `Play the ${cur.steps?.length || ''} steps`; b.firstChild.textContent = '▶'; }
 }
 function showStep(ctx, i) {
   const st = cur.steps[i]; if (!st) return;
-  ctx.setPhase(i, true);
-  ctx.headline(`${i + 1}. ${st[0]}`, st[1]);
+  if (stepPlay) { stepPlay.i = i; stepPlay.t = 0; }
+  ctx.setPhase(i);
+  const n = cur.steps.length;
+  ctx.caption({
+    kicker: tour ? `${tour.title} · stop ${tour.i + 1} of ${tour.chain.length} · step ${i + 1} of ${n}` : `How it works · step ${i + 1} of ${n}`,
+    title: st[0], text: st[1],
+    nav: { i, n, prev: () => showStep(ctx, i - 1), next: () => (i < n - 1 ? showStep(ctx, i + 1) : tour ? nextTourStop(ctx) : stopSteps(ctx)), lastLabel: tour ? (tour.i < tour.chain.length - 1 ? 'Next stop' : 'Finish') : 'Done' },
+    close: () => { if (tour) { tour = null; stopSteps(ctx); panel(ctx, cur); } else stopSteps(ctx); }, closeLabel: tour ? 'End tour' : 'Stop the steps',
+  });
   dimTo(ctx, st[2], st[0]);
 }
 function partText(o) {
@@ -356,25 +416,23 @@ function undim() {
 }
 function el(tag, cls = '', text = '') { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
 
-function bodyControls(ctx, box) {
-  const h = el('h3', 'xhead', 'Body systems');
-  const list = el('div', 'chips');
+function bodyControls(ctx) {
+  const list = el('div', 'syslist');
   for (const s of anatomy?.systems || []) {
     const on = sysVisible[s.id] ?? defaultOn(s.id);
-    const b = el('button', 'chip sys', `${s.title}`); b.type = 'button'; b.setAttribute('aria-pressed', String(on));
-    b.title = s.summary;
+    const b = el('button', 'sys'); b.type = 'button'; b.setAttribute('aria-pressed', String(on)); b.dataset.sys = s.id;
+    b.append(el('span', 'sw'), el('b', '', s.title), el('small', '', s.summary || ''));
     b.addEventListener('click', () => {
       const v = !(sysVisible[s.id] ?? defaultOn(s.id)); sysVisible[s.id] = v; b.setAttribute('aria-pressed', String(v));
       model?.traverse(o => { if (o.userData.system === s.id) o.visible = v; });
     });
     list.append(b);
   }
-  box.append(h, list, searchBox(ctx));
+  return [el('h3', 'xhead', 'Show or hide each system'), list, el('h3', 'xhead', 'Find a part'), searchBox(ctx)];
 }
-function organControls(ctx, box, it) { box.append(searchBox(ctx, it.parts)); }
 function searchBox(ctx, only = null) {
   const wrap = el('div', 'search');
-  const inp = el('input'); inp.type = 'search'; inp.placeholder = 'Find a part, e.g. femur, aorta, mitral';
+  const inp = el('input'); inp.type = 'search'; inp.placeholder = 'Try femur, aorta or mitral valve';
   inp.setAttribute('aria-label', 'Find a body part');
   const res = el('div', 'results');
   inp.addEventListener('input', () => {
@@ -388,9 +446,9 @@ function searchBox(ctx, only = null) {
       b.addEventListener('click', () => {
         if (cur.level === 'body' && sysVisible[p.system] === false || (cur.level === 'body' && sysVisible[p.system] === undefined && !defaultOn(p.system))) {
           sysVisible[p.system] = true; model.traverse(o => { if (o.userData.system === p.system) o.visible = true; });
-          for (const c of document.querySelectorAll('.chip.sys')) if (c.textContent === (anatomy.systems.find(s => s.id === p.system)?.title)) c.setAttribute('aria-pressed', 'true');
+          document.querySelector(`.sys[data-sys="${p.system}"]`)?.setAttribute('aria-pressed', 'true');
         }
-        highlight(ctx, p.name, true);
+        highlight(ctx, p.name, true); ctx.openSheet(false);
       });
       res.append(b);
     }
@@ -430,7 +488,7 @@ function highlight(ctx, name, focus = false) {
   for (const L of cur.labels || []) ctx.label(L.text, L.pos, model.children[0]);
   const t = labelOf(ms[0]) || name;
   ctx.label(t, c, null, { cls: 'pick' });
-  ctx.headline(t, cur.title);
+  ctx.caption({ kicker: cur.title, title: t, close: () => module.pick(null, ctx), closeLabel: 'Clear selection' });
   if (focus) {
     const s = new THREE.Vector3(); b.getSize(s);
     const d = ctx.camera.position.clone().sub(ctx.orbit.target).normalize();
@@ -444,15 +502,13 @@ function clearPick() {
 }
 
 // ------------------------------------------------------------ module API
-export default {
+const module = {
   async init(ctx) {
     THREE = ctx.THREE;
     model = null; outgoing = null; stack = []; cur = null;
     ctx.info({ tag: 'Explore', title: 'From the whole body to its atoms', lead: 'Loading the real anatomy…' });
     ({ items, anatomy, thumbs } = await loadCatalog());
     partsIndex = anatomy?.parts || [];
-    ctx.hideMicro();
-    ctx.graphCaption('Where you are on the scale of life (each step = 10× smaller)');
     const th = location.hash.match(/^#tour-(\w+)/);
     if (th) startTour(ctx, th[1]); else await go(ctx, idFromHash() || 'body', 0);
   },
@@ -461,7 +517,7 @@ export default {
     // zoom transition
     if (tween < 1) {
       tween = Math.min(1, tween + rdt * 1.4);
-      const e = smooth(0, 1, tween), dir = model.userData.dir || 1;
+      const e = smooth(tween), dir = model.userData.dir || 1;
       model.scale.setScalar(dir > 0 ? 0.15 + 0.85 * e : 4 - 3 * e);
       setFade(model, e);
       if (outgoing) {
@@ -469,7 +525,11 @@ export default {
         setFade(outgoing.g, 1 - e);
         if (tween >= 1) { ctx.root.remove(outgoing.g); outgoing = null; }
       }
-      if (tween >= 1) setFade(model, 1);
+      if (tween >= 1) {
+        setFade(model, 1);
+        const st = stepPlay && cur.steps?.[stepPlay.i];   // the fade-in resets opacity: re-apply the step's highlight
+        if (st) dimTo(ctx, st[2], st[0]);
+      }
     }
     if (stepPlay && tween >= 1) {
       stepPlay.t += dt;
@@ -506,7 +566,7 @@ export default {
     if (i >= 0) go(ctx, id, -1, stack.slice(0, i + 1)); else go(ctx, id, stack.length && items[stack.at(-1)]?.children.includes(id) ? 1 : 0);
   },
   pick(obj, ctx) {
-    if (!obj || !cur) { clearPick(); ctx.clearLabels(); for (const L of cur?.labels || []) ctx.label(L.text, L.pos, model.children[0]); ctx.headline(cur?.title || ''); return; }
+    if (!obj || !cur) { clearPick(); ctx.clearLabels(); for (const L of cur?.labels || []) ctx.label(L.text, L.pos, model.children[0]); if (!stepPlay) ctx.caption(null); return; }
     let x = obj, name = null;
     while (x && x !== model) {
       if (x.userData?.label || cur.parts?.some(p => (p.name || p) === x.name)) { name = x.name; break; }
@@ -523,25 +583,6 @@ export default {
       m.opacity = on ? Math.min(m.userData.op0, 0.35) : m.userData.op0; m.transparent = on || m.userData.tr0; m.depthWrite = !on && !m.userData.tr0;
     });
   },
-  drawGraph(g, w, h) {
-    const lv = [['1 m', 'Body', 0], ['10 cm', 'Organ', -1], ['1 mm', 'Tissue', -3], ['10 µm', 'Cell', -5], ['1 µm', 'Organelle', -6], ['10 nm', 'Molecule', -8], ['0.1 nm', 'Atom', -10]];
-    g.clearRect(0, 0, w, h);
-    const x0 = 24, x1 = w - 24, y = h * 0.55;
-    const X = e => x0 + (x1 - x0) * (0.5 - e) / 10.5;
-    g.strokeStyle = 'rgba(255,255,255,0.25)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke();
-    g.font = '11px Inter, sans-serif'; g.textAlign = 'center';
-    for (const [s, n, e] of lv) {
-      const x = X(e);
-      g.fillStyle = 'rgba(255,255,255,0.55)'; g.fillRect(x - 0.5, y - 5, 1, 10);
-      g.fillText(n, x, y - 12); g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillText(s, x, y + 20);
-    }
-    if (cur?.scale_m) {
-      const e = Math.log10(cur.scale_m), x = X(e);
-      g.fillStyle = C.accent || '#ff6b5a'; g.beginPath(); g.arc(x, y, 6, 0, Math.PI * 2); g.fill();
-      g.fillStyle = '#fff'; g.font = '600 12px Inter, sans-serif';
-      g.textAlign = x > w - 120 ? 'right' : x < 120 ? 'left' : 'center';
-      g.fillText(`${cur.title} · ${sizeText(cur.scale_m)}`, x, y + 38 > h - 4 ? h - 6 : y + 38);
-    }
-  },
   dispose(ctx) { tour = null; stepPlay = null; model = null; outgoing = null; atomPts = null; picked = null; },
 };
+export default module;
