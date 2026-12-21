@@ -129,7 +129,7 @@ export const STEPS = {
     ['Blood comes in at the corners', 'At each corner a portal triad brings a portal venule (gut blood), a hepatic arteriole (oxygen) and carries a bile ductule out.', /portal|arteriole|ductule/i],
     ['Flowing past the plates', 'Blood mixes in sinusoids and trickles toward the centre, past plates of hepatocytes one cell thick.', /sinusoid|red_blood/i],
     ['Working cells', 'Hepatocytes take up glucose, fats and toxins and send proteins back out. Kupffer cells (macrophages) catch bacteria and old red cells.', /hepatocyte|kupffer/i],
-    ['Bile flows the other way', 'Bile runs in tiny canaliculi between hepatocytes outward to the bile ductules: the opposite direction to blood.', /bile/i],
+    ['Bile flows the other way', 'Hepatocytes secrete bile into canaliculi sealed by tight junctions, so it never mixes with the blood. It collects in the bile ductule of the portal triad and leaves for the gallbladder and gut.', /bile/i],
   ],
   hepatocyte: [
     ['Facing the blood', 'One face carries microvilli in the space of Disse, behind a leaky (fenestrated) endothelium, so plasma touches the cell directly.', /sinusoidal_microvilli|fenestrated|red_blood/i],
@@ -203,7 +203,7 @@ export const STEPS = {
     ['The signal arrives', 'An action potential reaches the bouton and opens voltage-gated calcium channels.', /calcium|presynaptic/i],
     ['Release', 'Calcium triggers vesicles to fuse at the active zone and dump neurotransmitter into the 20 nm cleft.', /vesicle|active_zone|neurotransmitter/i],
     ['Receiving', 'Transmitter binds receptors in the postsynaptic density, opening ion channels in the next cell.', /receptor|postsynaptic/i],
-    ['Powering it', 'A mitochondrion in the bouton supplies the ATP to refill and recycle vesicles.', /mitochondri/i],
+    ['Powering it', 'Refilling vesicles with neurotransmitter and pumping ions back costs a lot of energy, which is why boutons are packed with mitochondria.', /mitochondri/i],
   ],
   villus: [
     ['Finger-like villi', 'Each villus is about 0.5–1 mm tall, covered by a single layer of enterocytes.', /enterocyte|mucosa/i],
@@ -233,7 +233,7 @@ export const STEPS = {
     ['Base pairs', 'A pairs with T (2 hydrogen bonds), G with C (3). The order of bases carries the genetic information.', /base/i],
   ],
   k_channel: [
-    ['In the membrane', 'Four identical subunits make a pore through the cell membrane.', /subunit|membrane/i],
+    ['In the membrane', 'Each subunit crosses the membrane with two helices. The four outer helices face the lipid; the four inner ones line the pore and cross near the inside, forming the gate.', /subunit|membrane/i],
     ['The selectivity filter', 'Backbone oxygens mimic the water shell around a K⁺ ion, so K⁺ slips through over 1,000× more easily than smaller Na⁺ (some estimates ~10,000×).', /k_ions|subunit/i],
   ],
 };

@@ -167,7 +167,7 @@ function tourPage(T, lang) {
   const name = tx(T.title), blurb = tx(T.blurb);
   const trail = [[t('seo.home'), href('home')], [t('common.guided_tours'), href('tours')], [name, href('tour', T.id)]];
   const b = crumbsHtml(trail) + `<h1>${esc(name)}</h1><p>${esc(blurb)}</p><h2>${esc(t('seo.stops_on_tour'))}</h2><ol>`
-    + T.chain.filter(k => items[k]).map(k => `<li><a href="${href('explore', k)}">${esc(tr(items[k], 'title'))}</a> (${esc(sizeOf(items[k]))}): ${esc(clip(tr(items[k], 'summary'), 200))}</li>`).join('')
+    + T.chain.filter(k => items[k]).map((k, i) => `<li><a href="${href('explore', k)}">${esc(tr(items[k], 'title'))}</a> (${esc(sizeOf(items[k]))})${i === 0 ? '' : ': ' + esc(clip(tr(items[k], 'summary'), 200))}</li>`).join('')
     + '</ol>' + disclaimer();
   const description = blurb + ' ' + t('seo.guided_tour_in_n_stops', { n: T.chain.length });
   const url = SITE + href('tour', T.id), img = image(T.chain[1]), title = t('common.name_human_body_explorer', { name }), stops = T.chain.filter(k => items[k]);
@@ -190,7 +190,9 @@ function homePage(kind, lang) {
   const h1 = kind === 'tours' ? t('common.guided_tours') : kind === 'library' ? t('common.library') : t('common.zoom_your_whole_body_down');
   const b = `<h1>${esc(h1)}</h1><p>${esc(intro)}</p>` + (kind === 'library' ? lib + toursHtml : toursHtml + lib) + disclaimer();
   const title = kind === 'home' ? t('common.human_body_explorer_whole_body') : t('common.name_human_body_explorer', { name: h1 });
-  return page({ kind, lang, title, description: clip(intro), body: b, ld: { '@context': 'https://schema.org', '@graph': [site(lang),
+  const description = kind === 'library' ? t('seo.library_description', { n: Object.keys(items).length })
+    : kind === 'tours' ? t('seo.tours_description', { n: TOURS.length }) : clip(intro);
+  return page({ kind, lang, title, description, body: b, ld: { '@context': 'https://schema.org', '@graph': [site(lang),
     { '@type': ['WebApplication', 'LearningResource'], name: t('common.human_body_explorer'), url: SITE + href('home', null, lang.code), applicationCategory: 'EducationalApplication',
       operatingSystem: 'Any (web browser with WebGL)', inLanguage: lang.code, description: intro, isAccessibleForFree: true, offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
       image: SITE + '/og.jpg', license: 'https://opensource.org/licenses/MIT', codeRepository: 'https://github.com/DharmikJagodana/human-body' }] } });

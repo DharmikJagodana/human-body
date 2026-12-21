@@ -5,7 +5,7 @@
 //     page that lists the same set back (reciprocal), with x-default = the English page
 //   - links inside a page lead to pages that exist, and stay in the page's own language
 //   - sitemap.xml lists exactly the indexable pages, with the same alternates; robots.txt points at it
-//   - titles are unique within a language; pages of languages below the ready mark are noindex and not in the sitemap
+//   - titles and descriptions are unique within a language; no heading, sentence or link is repeated on a page; pages of languages below the ready mark are noindex and not in the sitemap
 //   - with --fixture <code>: every text node of that language's pages is translated (no English slipped through)
 //
 //   npm run verify          (runs after every build, so Cloudflare will not deploy a site that fails)
@@ -65,7 +65,7 @@ const indexedLangs = [...new Set(indexable.map(p => p.lang))];
 if (!pages.has('/')) err('/', 'the home page is missing');
 
 // ---------- per page
-const titleSeen = new Map();
+const titleSeen = new Map(), descSeen = new Map();
 for (const p of pages.values()) {
   const u = p.url;
   if (p.htmlLang !== p.lang) err(u, `<html lang="${p.htmlLang}"> but the URL is in "${p.lang}"`);
@@ -138,6 +138,24 @@ for (const p of pages.values()) {
     }
     const t = `${p.lang}|${p.titles[0]}`;
     if (titleSeen.has(t)) err(u, `same <title> as ${titleSeen.get(t)}: "${p.titles[0]}"`); else titleSeen.set(t, u);
+    const d = `${p.lang}|${p.description}`;
+    if (descSeen.has(d)) err(u, `same meta description as ${descSeen.get(d)}`); else descSeen.set(d, u);
+  }
+  // duplication inside the page: a heading, a sentence or a link list said twice
+  const text = p.article.replace(/<nav[\s\S]*?<\/nav>/g, '');
+  const dup = list => [...new Set(list.filter((x, i) => list.indexOf(x) !== i))];
+  for (const h of dup([...text.matchAll(/<h[23]>([\s\S]*?)<\/h[23]>/g)].map(m => m[1]))) err(u, `heading "${h}" appears twice`);
+  const sentences = text.replace(/<\/?(p|li|h\d|dt|dd|ol|ul|dl|small|strong)\b[^>]*>/g, '\n').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/g, ' ').split(/(?<=[.!?।])\s+|\n+/).map(x => x.trim()).filter(x => x.length > 40);
+  for (const x of dup(sentences)) err(u, `sentence repeated on the page: "${x.slice(0, 80)}…"`);
+  const words = x => new Set(x.toLowerCase().match(/[\p{L}\p{N}]+/gu));
+  for (let i = 0; i < sentences.length; i++) for (let j = i + 1; j < sentences.length; j++) {
+    const a = words(sentences[i]), b = words(sentences[j]);
+    if (a.size < 6 || b.size < 6 || sentences[i] === sentences[j]) continue;
+    const same = [...a].filter(w => b.has(w)).length / new Set([...a, ...b]).size;
+    if (same >= 0.7) warn(u, `two sentences say nearly the same thing (${Math.round(same * 100)}% the same words): "${sentences[i].slice(0, 60)}…"`);
+  }
+  for (const sec of text.split('<h2>').slice(1)) {
+    for (const l of dup([...sec.matchAll(/href="([^"]+)"/g)].map(m => m[1]))) err(u, `${l} is linked twice in the same section`);
   }
   if (p.noindex && indexedLangs.includes(p.lang) && u !== '/404/') err(u, `noindex, but "${p.lang}" is an indexed language`);
 
