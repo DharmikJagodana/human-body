@@ -1420,7 +1420,7 @@ T['nmj'] = dict(id='nmj', level='tissue', title='Neuromuscular junction', size='
 # =====================================================================================================
 # RETINA  (µm) — a block cut across the retina, light arriving from the top (the vitreous side)
 # =====================================================================================================
-def slab(mb, x0, x1, y0, y1, z0, z1):
+def box(mb, x0, x1, y0, y1, z0, z1):
     res = bmesh.ops.create_cube(mb.bm, size=1.0)
     bmesh.ops.transform(mb.bm, matrix=Matrix.Translation(((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)) @ Matrix.Diagonal((x1 - x0, y1 - y0, z1 - z0, 1)), verts=res['verts'])
     mb._faces_of(res['verts'])
@@ -1442,7 +1442,7 @@ def build_retina():
              nfl=mat('nerve_fibres', '#f3d36b', 0.45), mul=mat('muller_cells', '#cfe8f0', 0.5, alpha=0.55),
              ilm=mat('inner_limiting_membrane', '#dfe9f2', 0.5, alpha=0.35))
     mb = MB(); [mb.sweep([V((-2, y, -8)), V((X + 2, y, -8))], 3.6, seg=14) for y in (6, 18, 30)]; mb.obj('choriocapillaris', M['cap'])
-    mb = MB(); slab(mb, 0, X, 0, Y, -3.4, -2.6); mb.obj('bruchs_membrane', M['bruch'], smooth=False)
+    mb = MB(); box(mb, 0, X, 0, Y, -3.4, -2.6); mb.obj('bruchs_membrane', M['bruch'], smooth=False)
     mb = MB()
     for j in range(4):
         for i in range(9):
@@ -1522,7 +1522,7 @@ def build_retina():
     for x, y in ((30, 18), (70, 6), (52, 32)):
         mu.sweep([V((x, y, 60)), V((x, y, 130)), V((x, y, 200))], lambda t: 0.9 + 2.0 * t ** 6, seg=6)
     mu.obj('muller_cells', M['mul'])
-    ib = MB(); slab(ib, 0, X, 0, Y, 203, 204); ib.obj('inner_limiting_membrane', M['ilm'], smooth=False)
+    ib = MB(); box(ib, 0, X, 0, Y, 203, 204); ib.obj('inner_limiting_membrane', M['ilm'], smooth=False)
     return [Lab('Light arrives from the vitreous, on this side', 'inner_limiting_membrane', dir=(0, -0.3, 1)),
             Lab('Nerve fibre layer (to the optic nerve)', 'nerve_fibres', near=(X, -2, 197)),
             Lab('Ganglion cells (send the spikes)', 'ganglion_cells', near=(30, -4, 180)),
@@ -1551,10 +1551,206 @@ T['retina'] = dict(id='retina', level='tissue', title='Retina', size='~0.2 mm th
            ('choriocapillaris', 'Choriocapillaris')],
     parent='eye', children=['rhodopsin', 'neuron'], anim='spin')
 
+
+# ---------------------------------------------------------------------- ear (organ)
+def build_ear():
+    """Right ear in mm. x: outside (-) to inside (+); y: back (-) to front (+); z: up. The canal runs in along x to
+    the eardrum at the origin; the ossicles bridge the middle ear to the oval window; the cochlea and the
+    semicircular canals sit in the inner ear, and the vestibulocochlear nerve leaves medially for the brainstem."""
+    M = dict(skin=mat('auricle', '#e8b39a', 0.6), canal=mat('ear_canal', '#e39f8c', 0.6, alpha=0.4),
+             drum=mat('eardrum', '#d9d2c4', 0.4, alpha=0.85), bone=mat('ossicles', '#f1e7cf', 0.45),
+             cav=mat('middle_ear', '#f0b9b0', 0.6, alpha=0.14), tube=mat('eustachian_tube', '#e7a49a', 0.6, alpha=0.45),
+             lab=mat('labyrinth', '#e9e1f3', 0.45), coch=mat('cochlea', '#c9b8f0', 0.4, vc=True),
+             rw=mat('round_window', '#f08aa0', 0.4), nerve=mat('nerve', '#f3d36b', 0.45))
+    # auricle: a funnel from the canal opening out to the ear's outline, flaring outwards, with a rolled rim
+    C0 = V((0.0, 3.0))                  # canal opening in (y, z)
+    def outline(t):
+        a = 2 * math.pi * t
+        b = 23 if math.sin(a) > 0 else 19   # taller above the canal than below (lobule)
+        return V((-5 + 13 * math.cos(a), 8 + b * math.sin(a)))
+    def shell(u, v):
+        a = 2 * math.pi * u
+        h = C0 + V((3.6 * math.cos(a), 3.6 * math.sin(a)))
+        o = outline(u)
+        q = h.lerp(o, v)
+        x = -25.5 - 9 * v ** 1.6 - 1.5 * math.sin(math.pi * v)
+        return (x, q.x, q.y)
+    mb = MB(); mb.grid_surface(shell, 56, 12, closed_u=True); mb.solidify(1.4)
+    rim = [V(shell(i / 64, 1.0)) + V((-0.8, 0, 0)) for i in range(64)]
+    mb.sweep(rim, 2.0, seg=10, closed=True)
+    mb.sphere((-26.5, 6.2, 2.0), (2.2, 2.6, 3.0), seg=12, ring=8)      # tragus
+    mb.obj('auricle', M['skin'])
+    canal = [V((-26, 0, 3)), V((-18, 0.8, 3.8)), V((-10, -0.4, 1.6)), V((-1.4, 0, 0.2))]
+    mb = MB(); mb.sweep(catmull(canal, 8), lambda t: 3.7 - 0.6 * t, seg=20, caps=False); mb.obj('ear_canal', M['canal'])
+    # eardrum: a shallow cone, tilted (it faces out, down and forward); the umbo points inwards
+    n = V((1, 0.15, -0.6)).normalized()
+    e1 = n.cross(V((0, 0, 1))).normalized(); e2 = n.cross(e1).normalized()
+    if e2.z < 0:
+        e2 = -e2
+    R = 4.4
+    def drum(u, v):
+        a = 2 * math.pi * u
+        return tuple(V((0, 0, 0)) + (e1 * math.cos(a) + e2 * math.sin(a)) * (R * v) + n * (1.6 * (1 - v)))
+    mb = MB(); mb.grid_surface(drum, 40, 8, closed_u=True); mb.solidify(0.25); mb.obj('eardrum', M['drum'])
+    umbo = n * 1.5
+    # ossicles
+    head = V((2.2, 0.6, 6.6))
+    mb = MB()
+    mb.sweep(catmull([umbo, e2 * 2.2 + n * 0.9, e2 * 3.9 + n * 0.5, V((1.7, 0.4, 5.0)), head], 6), lambda t: 0.4 + 0.35 * t, seg=10)
+    mb.sphere(head, (1.5, 1.3, 1.7), seg=14, ring=10)
+    mb.cyl(V((1.7, 0.4, 5.0)), V((1.2, 2.6, 5.3)), 0.25, 0.15, seg=6)   # anterior process
+    mb.obj('malleus', M['bone'])
+    inc = V((3.7, -0.7, 6.7))
+    mb = MB()
+    mb.sphere(inc, (1.6, 1.4, 1.8), seg=14, ring=10)
+    mb.sweep([inc, V((3.6, -2.4, 7.0)), V((3.5, -3.6, 7.1))], lambda t: 0.8 - 0.5 * t, seg=8)   # short process
+    lent = V((4.4, 0.0, 1.8))
+    mb.sweep(catmull([inc, V((3.9, -0.8, 5.2)), V((4.2, -0.5, 3.2)), lent], 6), lambda t: 0.65 - 0.25 * t, seg=8)
+    mb.sphere(lent, 0.45, seg=8, ring=6)
+    mb.obj('incus', M['bone'])
+    foot = V((7.5, 0.0, 1.3))
+    mb = MB()
+    mb.sphere(V((4.9, 0, 1.6)), 0.45, seg=8, ring=6)
+    for s in (1, -1):
+        mb.sweep(catmull([V((4.9, 0, 1.6)), V((6.0, 0.9 * s, 1.5)), V((7.3, 1.25 * s, 1.3))], 6), 0.22, seg=6)
+    mb.cyl(foot - V((0.15, 0, 0)), foot + V((0.15, 0, 0)), 1.0, seg=16)
+    vs = [v for v in mb.bm.verts if v.co.x > foot.x - 0.3]
+    for v in vs:   # oval footplate
+        d = v.co - foot; v.co = foot + V((d.x, d.y * 1.5, d.z * 0.7))
+    mb.obj('stapes', M['bone'])
+    mb = MB(); mb.sphere(V((3.4, 0.6, 3.2)), (3.6, 5.0, 7.2), seg=24, ring=16); mb.obj('middle_ear', M['cav'])
+    mb = MB(); mb.sweep(catmull([V((3.6, 3.5, -2.8)), V((9, 13, -8)), V((13, 22, -13)), V((15, 30, -17))], 8), lambda t: 1.1 + 1.3 * t, seg=14); mb.obj('eustachian_tube', M['tube'])
+    # inner ear: vestibule, three semicircular canals, cochlea
+    Vc = V((9.4, 0.0, 1.8))
+    mb = MB()
+    mb.sphere(Vc, (2.1, 2.6, 2.2), seg=18, ring=12)
+    for c, nn in ((Vc + V((0.6, -3.9, 1.3)), (0, 0, 1)), (Vc + V((1.2, -0.6, 4.4)), (0.6, 0.8, 0)), (Vc + V((1.3, -3.6, 3.4)), (0.8, -0.6, 0))):
+        mb.torus(c, nn, 3.0, 0.45, seg=40, rseg=8)
+        mb.sphere(c + (Vc - c).normalized() * 3.0 * 0.0 + (Vc - c) * 0.55, 0.85, seg=10, ring=6)   # ampulla, toward the vestibule
+    mb.obj('semicircular_canals', M['lab'])
+    A = V((-0.25, 0.92, -0.3)).normalized()
+    f1 = A.cross(V((0, 0, 1))).normalized(); f2 = A.cross(f1)
+    start = V((9.7, 2.3, -0.9)); C = start - f1 * 4.2
+    sp = []
+    for i in range(161):
+        t = i / 160; th = 2 * math.pi * 2.6 * t; r = 4.2 - 3.0 * t
+        sp.append(C + (f1 * math.cos(th) + f2 * math.sin(th)) * r + A * (4.0 * t))
+    # colour runs base -> apex (high -> low pitch); its red channel also tells the animation how far along the
+    # spiral each vertex is: sRGB red = 0.55 + 0.38 t
+    mb = MB(colors=True); mb.sweep([Vc + V((0.2, 1.2, -1.0))] + sp, lambda t: 1.35 - 0.8 * t, seg=14)
+    rows = mb.last_rows
+    for i, row in enumerate(rows):
+        t = max(0, i - 1) / (len(rows) - 2)
+        mb.color(row, (0.55 + 0.38 * t, 0.45 + 0.25 * t, 0.93 - 0.15 * t))
+    for v in mb.bm.verts:   # the two cap centres
+        if not any(v in r for r in rows):
+            mb.color([v], (0.55, 0.45, 0.93) if (v.co - sp[0]).length < (v.co - sp[-1]).length else (0.93, 0.7, 0.78))
+    mb.obj('cochlea', M['coch'])
+    mb = MB(); mb.sphere(V((8.0, 1.6, -1.7)), (0.25, 0.9, 0.8), seg=12, ring=8); mb.obj('round_window', M['rw'])
+    mod = C + A * 1.2
+    mb = MB()
+    mb.sweep(catmull([mod, mod + V((4, -1.5, 1.0)), V((22, -1.6, 2.6)), V((33, -2.2, 3.8))], 8), lambda t: 0.9 + 0.6 * t, seg=12)
+    mb.sweep(catmull([Vc + V((1.5, -0.6, 0.4)), V((15, -1.6, 2.4)), V((22, -1.8, 2.8))], 6), 0.6, seg=8)
+    mb.obj('vestibulocochlear_nerve', M['nerve'])
+    return [Lab('Outer ear (auricle): gathers sound', 'auricle', near=(-34, -12, 26)),
+            Lab('Ear canal', 'ear_canal', near=(-16, 0, 8)),
+            Lab('Eardrum', 'eardrum', near=(0, 0, -5)),
+            Lab('Malleus (hammer)', 'malleus', near=(2, 2, 9)),
+            Lab('Incus (anvil)', 'incus', near=(4, -3, 9)),
+            Lab('Stapes (stirrup) in the oval window', 'stapes', near=(6, 0, 0)),
+            Lab('Cochlea: turns vibration into nerve signals', 'cochlea', near=(12, 10, -2)),
+            Lab('Semicircular canals: balance', 'semicircular_canals', near=(11, -6, 9)),
+            Lab('Round window', 'round_window', near=(7, 2, -3)),
+            Lab('Eustachian tube (to the throat)', 'eustachian_tube', near=(15, 30, -17)),
+            Lab('Vestibulocochlear nerve (to the brainstem)', 'vestibulocochlear_nerve', near=(33, -2, 4))]
+
+
+T['ear'] = dict(id='ear', level='organ', title='Ear', size='~7 cm (outer ear to brainstem nerve)', scale_m=0.07,
+    summary='The ear turns tiny pressure waves in the air into nerve signals. The outer ear funnels sound down the ear canal to the eardrum, which vibrates. '
+            'Three of the smallest bones in the body, the malleus, incus and stapes, carry the vibration across the air-filled middle ear and press it into the fluid of the inner ear through the oval window, '
+            'boosting the pressure about 20 times. In the snail-shaped cochlea a wave runs along the basilar membrane and peaks at a place set by the pitch, where hair cells turn it into signals for the auditory nerve. '
+            'The semicircular canals next to it sense head turns for balance.',
+    facts=[['20 Hz–20 kHz', 'range of pitches a young adult hears'], ['~3 mm', 'length of the stapes, the smallest bone in the body'],
+           ['~20×', 'pressure gain from the eardrum and ossicles'], ['~3,500', 'inner hair cells in each cochlea (plus ~12,000 outer hair cells)']],
+    parts=[('auricle', 'Outer ear (auricle)'), ('ear_canal', 'Ear canal'), ('eardrum', 'Eardrum (tympanic membrane)'), ('malleus', 'Malleus (hammer)'),
+           ('incus', 'Incus (anvil)'), ('stapes', 'Stapes (stirrup)'), ('middle_ear', 'Middle ear (tympanic cavity)'), ('eustachian_tube', 'Eustachian tube'),
+           ('cochlea', 'Cochlea'), ('round_window', 'Round window'), ('semicircular_canals', 'Vestibule and semicircular canals'),
+           ('vestibulocochlear_nerve', 'Vestibulocochlear nerve')],
+    parent='body', children=['organ_of_corti', 'neuron'], anim='spin')
+
+
+# ---------------------------------------------------------------------- organ of Corti (tissue)
+def build_corti():
+    """Cross-section of one cochlear turn in µm, extruded 60 µm along the duct (y). x: towards the modiolus (-) and
+    outwards (+); z: up into the scala media. Hair cells sit on the basilar membrane under the tectorial membrane."""
+    Y = 60.0
+    M = dict(bm=mat('basilar_membrane', '#a9c4dd', 0.45), lam=mat('spiral_lamina', '#efe3c8', 0.55), limb=mat('spiral_limbus', '#efc2c7', 0.55),
+             tm=mat('tectorial_membrane', '#c9b6f2', 0.4, alpha=0.5), ihc=mat('inner_hair_cells', '#f08a5c', 0.45), ohc=mat('outer_hair_cells', '#e8708a', 0.45),
+             cil=mat('stereocilia', '#fff1b8', 0.35), pil=mat('pillar_cells', '#9fd9c4', 0.5), dei=mat('deiters_cells', '#bfe3d6', 0.55),
+             hen=mat('hensens_cells', '#d7ecf2', 0.55, alpha=0.8), rl=mat('reticular_lamina', '#e8f0f8', 0.5, alpha=0.5),
+             fib=mat('auditory_nerve_fibres', '#f3d36b', 0.45), gang=mat('spiral_ganglion', '#e0a640', 0.45))
+    mb = MB(); box(mb, 0, 190, 0, Y, -4, 0); mb.obj('basilar_membrane', M['bm'], smooth=False)
+    mb = MB(); box(mb, -150, 2, 0, Y, -12, -4); mb.obj('spiral_lamina', M['lam'], smooth=False)
+    mb = MB()
+    prof = [(-70, -4), (5, -4), (12, 10), (8, 30), (-10, 40), (-70, 40)]
+    mb.poly([(x, Y / 2, z) for x, z in prof], thickness=Y, normal=(0, 1, 0)); mb.obj('spiral_limbus', M['limb'], smooth=False)
+    mb = MB()
+    tm = [(-40, 40), (0, 45), (40, 60), (150, 61), (158, 67), (100, 74), (40, 74), (0, 56), (-40, 48)]
+    mb.poly([(x, Y / 2, z) for x, z in tm], thickness=Y, normal=(0, 1, 0)); mb.obj('tectorial_membrane', M['tm'], smooth=False)
+    ihc, ohc, cil, pil, dei, fib = MB(), MB(), MB(), MB(), MB(), MB()
+    for y in [5 + 10 * i for i in range(6)]:
+        ihc.sphere((48, y, 37), (7.5, 4.5, 14), seg=14, ring=10)
+        for r_, (dx, h) in enumerate(((-3, 3.5), (0, 5.5), (3, 8))):   # staircase, tallest toward the outside
+            for dy in (-2, 0, 2):
+                cil.cyl((48 + dx, y + dy, 51), (48 + dx, y + dy, 51 + h), 0.6, seg=5)
+        pil.cyl((62, y, 0), (82, y, 48), 2.6, 2.0, seg=8); pil.cyl((104, y, 0), (85, y, 48), 2.6, 2.0, seg=8); pil.sphere((83.5, y, 49), (4, 3, 2.2), seg=10, ring=6)
+        fib.sweep(catmull([V((48, y, 24)), V((28, y, 6)), V((0, y, -8)), V((-100, y, -8)), V((-135, y, -22))], 6), 0.9, seg=6)
+        for k, x in enumerate((112, 126, 140)):
+            yy = y + (3.3 * k) % 10 - 3
+            ohc.cyl((x + 3, yy, 16), (x, yy, 52), 3.4, 3.4, seg=12)
+            for dx, h in ((-2, 3), (0, 5), (2, 8)):
+                for dy in (-1.8, 0, 1.8):
+                    cil.cyl((x + dx, yy + dy, 52.5), (x + dx, yy + dy, 52.5 + h), 0.5, seg=5)
+            dei.cyl((x + 3, yy, 0), (x + 3, yy, 16), 3.2, 3.6, seg=10); dei.cyl((x + 3, yy, 15), (x - 6, yy, 52), 0.7, seg=5)
+            fib.sweep(catmull([V((x + 3, yy, 15)), V((x - 10, yy, 7)), V((70, yy, 7)), V((30, yy, 2)), V((0, yy, -7))], 6), 0.45, seg=5)
+    ihc.obj('inner_hair_cells', M['ihc']); ohc.obj('outer_hair_cells', M['ohc']); cil.obj('stereocilia', M['cil'])
+    pil.obj('pillar_cells', M['pil']); dei.obj('deiters_cells', M['dei']); fib.obj('auditory_nerve_fibres', M['fib'])
+    mb = MB(); mb.sphere((172, Y / 2, 18), (22, 31, 27), seg=20, ring=12); mb.obj('hensens_cells', M['hen'])
+    mb = MB(); box(mb, 40, 152, 0, Y, 52, 53.2); mb.obj('reticular_lamina', M['rl'], smooth=False)
+    mb = MB()
+    for y in (8, 22, 38, 52):
+        mb.sphere((-140, y, -24), (7, 6, 6), seg=12, ring=8)
+        mb.cyl((-146, y, -26), (-175, y, -32), 0.9, seg=6)
+    mb.obj('spiral_ganglion', M['gang'])
+    return [Lab('Tectorial membrane', 'tectorial_membrane', near=(100, -4, 76)),
+            Lab('Inner hair cell: sends the signal', 'inner_hair_cells', near=(40, -4, 30)),
+            Lab('Outer hair cells: amplify', 'outer_hair_cells', near=(126, -4, 34)),
+            Lab('Stereocilia (hair bundles)', 'stereocilia', near=(48, -4, 60)),
+            Lab('Basilar membrane: vibrates with sound', 'basilar_membrane', near=(150, -4, -4)),
+            Lab('Tunnel of Corti (pillar cells)', 'pillar_cells', near=(83, -4, 30)),
+            Lab('Auditory nerve fibres', 'auditory_nerve_fibres', near=(-60, -4, -8)),
+            Lab('Spiral ganglion (nerve cell bodies)', 'spiral_ganglion', near=(-140, -4, -24)),
+            Lab('Endolymph (scala media), rich in K⁺', 'tectorial_membrane', pos=(60, 0, 95)),
+            Lab('Perilymph (scala tympani)', 'basilar_membrane', pos=(90, 0, -30))]
+
+
+T['organ_of_corti'] = dict(id='organ_of_corti', level='tissue', title='Organ of Corti', size='~0.35 mm across (60 µm slice of the cochlear duct)', scale_m=350e-6,
+    summary='The organ of Corti is the sensory strip that runs the length of the cochlea, sitting on the basilar membrane. One row of inner hair cells and three rows of outer hair cells carry bundles of stereocilia, '
+            'whose tips touch the jelly-like tectorial membrane above. When sound makes the basilar membrane move up and down, the bundles are bent; tip links pull open channels and potassium flows in from the endolymph. '
+            'The inner hair cells then release glutamate onto the auditory nerve fibres, while the outer hair cells change length to amplify the vibration, which is what makes hearing so sensitive and sharp.',
+    facts=[['~3,500', 'inner hair cells per cochlea, carrying ~95% of what the nerve hears'], ['~12,000', 'outer hair cells: the amplifier'],
+           ['~0.3 nm', 'bundle movement at the quietest sounds, about the width of an atom'], ['~30,000', 'auditory nerve fibres per ear']],
+    parts=[('inner_hair_cells', 'Inner hair cells'), ('outer_hair_cells', 'Outer hair cells'), ('stereocilia', 'Stereocilia'), ('tectorial_membrane', 'Tectorial membrane'),
+           ('basilar_membrane', 'Basilar membrane'), ('pillar_cells', 'Pillar cells (tunnel of Corti)'), ('deiters_cells', "Deiters' cells"), ('hensens_cells', "Hensen's cells"),
+           ('reticular_lamina', 'Reticular lamina'), ('spiral_limbus', 'Spiral limbus'), ('spiral_lamina', 'Osseous spiral lamina'),
+           ('auditory_nerve_fibres', 'Auditory nerve fibres'), ('spiral_ganglion', 'Spiral ganglion')],
+    parent='ear', children=['neuron'], anim='spin')
+
 REGISTRY = [
     (T['alveolus'], build_alveolus), (T['villus'], build_villus), (T['enterocyte'], build_enterocyte), (T['artery_wall'], build_artery_wall),
     (T['capillary'], build_capillary), (T['glomerulus'], build_glomerulus), (T['podocyte'], build_podocyte), (T['bone'], build_bone),
     (T['skin'], build_skin), (T['nmj'], build_nmj), (T['retina'], build_retina),
+    (T['ear'], build_ear), (T['organ_of_corti'], build_corti),
 ]
 
 if __name__ == '__main__':

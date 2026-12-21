@@ -46,6 +46,10 @@ const REG = {
   retina: pick(() => import('./vision.js'), 'retina'),
   brain: pick(() => import('./vision.js'), 'visualPath'),
   rhodopsin: pick(() => import('./vision.js'), 'rhodopsin'),
+  ear: pick(() => import('./hearing.js'), 'ear'),
+  organ_of_corti: pick(() => import('./hearing.js'), 'corti'),
+  // a tour can ask for another process on a model (TOURS[].proc): the brain on the hearing tour
+  'brain:hearing': pick(() => import('./hearing.js'), 'auditoryPath'),
   arm: () => import('./arm.js'),
 };
 export const hasProcess = id => id in REG;
@@ -54,9 +58,9 @@ let run = null, box = null;
 const $ = id => document.getElementById(id);
 const mk = (t, c = '', x = '') => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
 
-export async function startProcess(it, space, alive) {
+export async function startProcess(it, space, alive, variant = null) {
   stopProcess();
-  const imp = REG[it.id]; if (!imp) return;
+  const imp = (variant && REG[it.id + ':' + variant]) || REG[it.id]; if (!imp) return;
   let mod;
   try { mod = (await imp()).default; } catch (e) { console.error(e); return; }
   if (!alive()) return;

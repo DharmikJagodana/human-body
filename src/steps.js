@@ -151,6 +151,20 @@ export const STEPS = {
     ['The switch', 'A photon straightens the retinal to all-trans. The pocket no longer fits, so the opsin changes shape and becomes active.', /retinal/i],
     ['Amplifying the signal', 'On the cytoplasm side, active rhodopsin switches on hundreds of transducins, which lead to the closing of sodium channels in the rod.', /opsin/i],
   ],
+  ear: [
+    ['Collecting sound', 'The outer ear funnels sound into the 2.5 cm ear canal, which boosts the pitches of speech.', /auricle|ear canal/i],
+    ['The eardrum', 'Sound pushes the eardrum in and out. It is about 9 mm across and a tenth of a millimetre thick.', /eardrum/i],
+    ['Three tiny bones', 'The malleus, incus and stapes carry the motion across the air-filled middle ear, about 20 times stronger in pressure. The Eustachian tube keeps the air pressure equal on both sides of the eardrum.', /malleus|incus|stapes|eustachian/i],
+    ['The cochlea', 'The stapes pumps the fluid in the snail-shaped cochlea. A wave runs along it and peaks near the base for high pitches and near the tip for low ones; the round window gives way as the fluid moves.', /cochlea|round window/i],
+    ['Balance and the nerve', 'The semicircular canals sense head turns. Signals from them and from the cochlea leave together in the vestibulocochlear nerve.', /semicircular|vestibulocochlear/i],
+  ],
+  organ_of_corti: [
+    ['On the basilar membrane', 'The organ of Corti sits on the basilar membrane, which is narrow and stiff at the base and wide and floppy at the tip, so each place answers best to one pitch.', /basilar|pillar/i],
+    ['Hair bundles', 'Each hair cell carries a staircase of stereocilia; the tallest touch the tectorial membrane above.', /stereocilia|tectorial/i],
+    ['Opening channels', 'When the membrane moves, the bundles bend. Tip links pull channels open and potassium flows in from the endolymph.', /stereocilia|inner hair|outer hair/i],
+    ['Signalling', 'Inner hair cells release glutamate onto the auditory nerve fibres, which carry spikes past the spiral ganglion to the brainstem.', /inner hair|nerve|ganglion/i],
+    ['The amplifier', 'Outer hair cells shorten and lengthen with every cycle, boosting faint vibrations. They are the cells that loud noise damages first.', /outer hair|deiters/i],
+  ],
   retina: [
     ['Built back to front', 'Light crosses the clear inner layers first; the light-catching rods and cones sit at the very back, against the pigment epithelium.', /inner_limiting|nerve_fibres|ganglion/i],
     ['Rods and cones', 'Rhodopsin in the rod outer segments catches single photons in dim light; cones need more light but give colour and sharp detail.', /outer_segments/i],
@@ -252,6 +266,16 @@ export const STEPS = {
 };
 
 export const TOURS = [
+  { id: 'hearing', title: 'How we hear', blurb: 'Outer ear, eardrum, ossicles, cochlea, hair cells and the auditory cortex: one sound, step by step.',
+    intro: 'Hearing picks up changes in air pressure of less than a billionth of an atmosphere. The outer ear collects the sound, three tiny bones pass it into the fluid-filled cochlea, hair cells turn the vibration into nerve signals, and the brainstem and cortex work out what the sound is and where it came from.',
+    chain: ['body', 'ear', 'organ_of_corti', 'brain'],
+    proc: { brain: 'hearing' },   // the brain stop plays the auditory pathway, not the visual one
+    story: {
+      body: 'Your ears sit on either side of the head, about 15 to 20 cm apart. A sound from one side reaches the nearer ear up to about 0.6 ms sooner, and that tiny difference helps the brain tell where it came from.',
+      ear: 'Sound waves funnel down the ear canal and shake the eardrum. The three ossicles carry the motion to the oval window and push it into the fluid of the cochlea about 20 times harder. The wave then runs along the cochlea and peaks near the base for high notes and near the tip for low ones.',
+      organ_of_corti: 'At the peak, the basilar membrane rocks under the tectorial membrane and the hair bundles bend. Tip links pull channels open, potassium rushes in, and inner hair cells release glutamate onto the nerve. Outer hair cells stretch and shrink to amplify faint sounds.',
+      brain: 'The auditory nerve enters the brainstem. The superior olives compare the two ears to place the sound, the inferior colliculi and the thalamus relay it, and the auditory cortex in the temporal lobe receives it about 20 to 30 milliseconds after the sound reached the ear.',
+    } },
   { id: 'seeing', title: 'How we see', blurb: 'Light, lens, retina, optic nerve and the visual cortex: one look, step by step.',
     intro: 'Seeing takes about a tenth of a second. The cornea and lens focus light from an object into a small, upside-down image on the retina; rods and cones turn it into electrical signals; the retina\'s own nerve cells sharpen it; and the optic nerves carry it to the back of the brain, where the visual cortex starts to make sense of it.',
     chain: ['body', 'eye', 'retina', 'rhodopsin', 'brain'],

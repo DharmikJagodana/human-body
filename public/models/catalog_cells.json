@@ -3312,6 +3312,347 @@
    "anim": "spin"
   },
   {
+   "id": "ear",
+   "file": "tissue_ear.glb",
+   "level": "organ",
+   "title": "Ear",
+   "size": "~7 cm (outer ear to brainstem nerve)",
+   "scale_m": 0.07,
+   "summary": "The ear turns tiny pressure waves in the air into nerve signals. The outer ear funnels sound down the ear canal to the eardrum, which vibrates. Three of the smallest bones in the body, the malleus, incus and stapes, carry the vibration across the air-filled middle ear and press it into the fluid of the inner ear through the oval window, boosting the pressure about 20 times. In the snail-shaped cochlea a wave runs along the basilar membrane and peaks at a place set by the pitch, where hair cells turn it into signals for the auditory nerve. The semicircular canals next to it sense head turns for balance.",
+   "facts": [
+    [
+     "20 Hz–20 kHz",
+     "range of pitches a young adult hears"
+    ],
+    [
+     "~3 mm",
+     "length of the stapes, the smallest bone in the body"
+    ],
+    [
+     "~20×",
+     "pressure gain from the eardrum and ossicles"
+    ],
+    [
+     "~3,500",
+     "inner hair cells in each cochlea (plus ~12,000 outer hair cells)"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Outer ear (auricle): gathers sound",
+     "pos": [
+      -0.9099,
+      0.5413,
+      0.4984
+     ]
+    },
+    {
+     "text": "Ear canal",
+     "pos": [
+      -0.4022,
+      0.0023,
+      0.1543
+     ]
+    },
+    {
+     "text": "Eardrum",
+     "pos": [
+      0.0164,
+      -0.2863,
+      0.1649
+     ]
+    },
+    {
+     "text": "Malleus (hammer)",
+     "pos": [
+      0.1191,
+      0.0307,
+      0.1209
+     ]
+    },
+    {
+     "text": "Incus (anvil)",
+     "pos": [
+      0.1596,
+      0.0165,
+      0.2378
+     ]
+    },
+    {
+     "text": "Stapes (stirrup) in the oval window",
+     "pos": [
+      0.2672,
+      -0.1792,
+      0.1586
+     ]
+    },
+    {
+     "text": "Cochlea: turns vibration into nerve signals",
+     "pos": [
+      0.3095,
+      -0.2264,
+      0.0366
+     ]
+    },
+    {
+     "text": "Semicircular canals: balance",
+     "pos": [
+      0.3463,
+      0.0369,
+      0.2974
+     ]
+    },
+    {
+     "text": "Round window",
+     "pos": [
+      0.2833,
+      -0.2655,
+      0.1083
+     ]
+    },
+    {
+     "text": "Eustachian tube (to the throat)",
+     "pos": [
+      0.4845,
+      -0.679,
+      -0.6933
+     ]
+    },
+    {
+     "text": "Vestibulocochlear nerve (to the brainstem)",
+     "pos": [
+      0.9953,
+      -0.0827,
+      0.2154
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "auricle",
+     "text": "Outer ear (auricle)"
+    },
+    {
+     "name": "ear_canal",
+     "text": "Ear canal"
+    },
+    {
+     "name": "eardrum",
+     "text": "Eardrum (tympanic membrane)"
+    },
+    {
+     "name": "malleus",
+     "text": "Malleus (hammer)"
+    },
+    {
+     "name": "incus",
+     "text": "Incus (anvil)"
+    },
+    {
+     "name": "stapes",
+     "text": "Stapes (stirrup)"
+    },
+    {
+     "name": "middle_ear",
+     "text": "Middle ear (tympanic cavity)"
+    },
+    {
+     "name": "eustachian_tube",
+     "text": "Eustachian tube"
+    },
+    {
+     "name": "cochlea",
+     "text": "Cochlea"
+    },
+    {
+     "name": "round_window",
+     "text": "Round window"
+    },
+    {
+     "name": "semicircular_canals",
+     "text": "Vestibule and semicircular canals"
+    },
+    {
+     "name": "vestibulocochlear_nerve",
+     "text": "Vestibulocochlear nerve"
+    }
+   ],
+   "parent": "body",
+   "children": [
+    "organ_of_corti",
+    "neuron"
+   ],
+   "anim": "spin"
+  },
+  {
+   "id": "organ_of_corti",
+   "file": "tissue_organ_of_corti.glb",
+   "level": "tissue",
+   "title": "Organ of Corti",
+   "size": "~0.35 mm across (60 µm slice of the cochlear duct)",
+   "scale_m": 0.00035,
+   "summary": "The organ of Corti is the sensory strip that runs the length of the cochlea, sitting on the basilar membrane. One row of inner hair cells and three rows of outer hair cells carry bundles of stereocilia, whose tips touch the jelly-like tectorial membrane above. When sound makes the basilar membrane move up and down, the bundles are bent; tip links pull open channels and potassium flows in from the endolymph. The inner hair cells then release glutamate onto the auditory nerve fibres, while the outer hair cells change length to amplify the vibration, which is what makes hearing so sensitive and sharp.",
+   "facts": [
+    [
+     "~3,500",
+     "inner hair cells per cochlea, carrying ~95% of what the nerve hears"
+    ],
+    [
+     "~12,000",
+     "outer hair cells: the amplifier"
+    ],
+    [
+     "~0.3 nm",
+     "bundle movement at the quietest sounds, about the width of an atom"
+    ],
+    [
+     "~30,000",
+     "auditory nerve fibres per ear"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Tectorial membrane",
+     "pos": [
+      0.4907,
+      0.2892,
+      0.1642
+     ]
+    },
+    {
+     "text": "Inner hair cell: sends the signal",
+     "pos": [
+      0.1821,
+      0.0578,
+      0.1516
+     ]
+    },
+    {
+     "text": "Outer hair cells: amplify",
+     "pos": [
+      0.6397,
+      0.0732,
+      0.1539
+     ]
+    },
+    {
+     "text": "Stereocilia (hair bundles)",
+     "pos": [
+      0.2234,
+      0.2079,
+      0.1505
+     ]
+    },
+    {
+     "text": "Basilar membrane: vibrates with sound",
+     "pos": [
+      0.7616,
+      -0.1334,
+      0.1642
+     ]
+    },
+    {
+     "text": "Tunnel of Corti (pillar cells)",
+     "pos": [
+      0.3669,
+      0.0634,
+      0.1455
+     ]
+    },
+    {
+     "text": "Auditory nerve fibres",
+     "pos": [
+      -0.3761,
+      -0.153,
+      0.1419
+     ]
+    },
+    {
+     "text": "Spiral ganglion (nerve cell bodies)",
+     "pos": [
+      -0.8095,
+      -0.2417,
+      0.1533
+     ]
+    },
+    {
+     "text": "Endolymph (scala media), rich in K⁺",
+     "pos": [
+      0.274,
+      0.403,
+      0.1642
+     ]
+    },
+    {
+     "text": "Perilymph (scala tympani)",
+     "pos": [
+      0.4366,
+      -0.2742,
+      0.1642
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "inner_hair_cells",
+     "text": "Inner hair cells"
+    },
+    {
+     "name": "outer_hair_cells",
+     "text": "Outer hair cells"
+    },
+    {
+     "name": "stereocilia",
+     "text": "Stereocilia"
+    },
+    {
+     "name": "tectorial_membrane",
+     "text": "Tectorial membrane"
+    },
+    {
+     "name": "basilar_membrane",
+     "text": "Basilar membrane"
+    },
+    {
+     "name": "pillar_cells",
+     "text": "Pillar cells (tunnel of Corti)"
+    },
+    {
+     "name": "deiters_cells",
+     "text": "Deiters' cells"
+    },
+    {
+     "name": "hensens_cells",
+     "text": "Hensen's cells"
+    },
+    {
+     "name": "reticular_lamina",
+     "text": "Reticular lamina"
+    },
+    {
+     "name": "spiral_limbus",
+     "text": "Spiral limbus"
+    },
+    {
+     "name": "spiral_lamina",
+     "text": "Osseous spiral lamina"
+    },
+    {
+     "name": "auditory_nerve_fibres",
+     "text": "Auditory nerve fibres"
+    },
+    {
+     "name": "spiral_ganglion",
+     "text": "Spiral ganglion"
+    }
+   ],
+   "parent": "ear",
+   "children": [
+    "neuron"
+   ],
+   "anim": "spin"
+  },
+  {
    "id": "liver_lobule",
    "file": "tissue_liver_lobule.glb",
    "level": "tissue",

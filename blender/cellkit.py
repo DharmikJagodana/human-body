@@ -715,7 +715,7 @@ def write_catalog(items, order=None):
 
 ORDER = ['blood', 'rbc', 'neutrophil', 'eosinophil', 'basophil', 'lymphocyte', 'monocyte', 'platelet',
          'cell', 'mitochondrion', 'neuron', 'synapse', 'skeletal_fiber', 'sarcomere', 'cardiomyocyte',
-         'alveolus', 'villus', 'enterocyte', 'artery_wall', 'capillary', 'glomerulus', 'podocyte', 'bone', 'skin', 'nmj', 'retina',
+         'alveolus', 'villus', 'enterocyte', 'artery_wall', 'capillary', 'glomerulus', 'podocyte', 'bone', 'skin', 'nmj', 'retina', 'ear', 'organ_of_corti',
          'liver_lobule', 'hepatocyte', 'gastric_pit', 'parietal_cell', 'pancreatic_islet', 'colon_crypt', 'spleen_pulp']
 
 

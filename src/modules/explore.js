@@ -184,7 +184,7 @@ async function go(ctx, id, dir = 0, newStack = null, fromTour = false) {
   if (token !== goToken || !ctx.alive()) return;
   ctx.loading(null);
   prepMaterials(obj);
-  const { wrap, size } = it.level === 'body' || it.level === 'organ' ? { wrap: bodySpace(obj, it), size: null } : normalise(obj);
+  const { wrap, size } = scanned(it) ? { wrap: bodySpace(obj, it), size: null } : normalise(obj);
   // transition: old model swells (zoom in) or shrinks (zoom out) and fades; new one grows from the opposite size
   stopProcess();
   if (outgoing) { ctx.root.remove(outgoing.g); outgoing = null; }   // a jump during a transition: drop the older model
@@ -192,7 +192,7 @@ async function go(ctx, id, dir = 0, newStack = null, fromTour = false) {
   model = new THREE.Group(); model.add(wrap); ctx.root.add(model);
   model.userData.dir = dir; tween = dir ? 0 : 1;
   setFade(model, dir ? 0 : 1);
-  cur = it; anim = hasProcess(it.id) ? 'none' : it.anim || (it.level === 'atom' ? 'spin' : it.level === 'body' || it.level === 'organ' ? 'none' : 'spin');
+  cur = it; anim = hasProcess(it.id) ? 'none' : it.anim || (it.level === 'atom' ? 'spin' : scanned(it) ? 'none' : 'spin');
   picked = null; partLabels = [];
   stack = newStack || (dir > 0 && stack.length ? [...stack, id] : path(id));
   if (!(tour && parse().kind === 'tour')) record(hashOf(id));
@@ -202,7 +202,7 @@ async function go(ctx, id, dir = 0, newStack = null, fromTour = false) {
   panel(ctx, it);
   frame(ctx, it, wrap);
   // the real process (a heartbeat, a breath…) runs on the model's own parts
-  if (hasProcess(it.id)) startProcess(it, obj, () => token === goToken && ctx.alive() && cur === it);
+  if (hasProcess(it.id)) startProcess(it, obj, () => token === goToken && ctx.alive() && cur === it, tour?.proc?.[it.id]);
 }
 let goToken = 0, partLabels = [], tour = null, stepPlay = null, dimmed = false;
 const STEP_SEC = 7;
@@ -224,8 +224,12 @@ function bodySpace(obj, it) {
 function frame(ctx, it, wrap) {
   if (it.level === 'atom') { ctx.view([0.5, 0.35, 1], [0, 0, 0], false, [1.5, 1.5]); return; }
   const b = new THREE.Box3().setFromObject(wrap), s = new THREE.Vector3(); b.getSize(s);
-  const vw = VIEWS[it.id];   // a model whose animation needs another angle, or room in front (the eye's light path)
+  const vr = tour?.proc?.[it.id], vw = (vr && VIEWS[it.id + ':' + vr]) || VIEWS[it.id];   // a model whose animation needs another angle, or room in front (the eye's light path)
   if (vw?.grow) { b.max.x += s.x * vw.grow[0]; b.max.y += s.y * vw.grow[1]; b.max.z += s.z * vw.grow[2]; b.getSize(s); }
+  if (vw?.part) {   // frame only part of the model: [[x0, x1], [y0, y1], [z0, z1]] as fractions of its box
+    const m = b.min.clone(); b.min.set(m.x + s.x * vw.part[0][0], m.y + s.y * vw.part[1][0], m.z + s.z * vw.part[2][0]);
+    b.max.set(m.x + s.x * vw.part[0][1], m.y + s.y * vw.part[1][1], m.z + s.z * vw.part[2][1]); b.getSize(s);
+  }
   const c = new THREE.Vector3(); b.getCenter(c);
   const dirv = vw?.dir || (it.level === 'body' ? [0, 0.05, 1] : it.level === 'organ' ? [0.45, 0.25, 1] : [0.3, 0.3, 1]);
   const len = Math.hypot(...dirv);
@@ -290,8 +294,10 @@ const CREDIT = {
   atom: N_('explore.electron_cloud_drawn_hydrogen_like'),
   molecule: N_('explore.atomic_coordinates_rcsb_protein_data'),
 };
+/** The whole body and the BodyParts3D organs (they carry their scan bounds); organs built in Blender behave like tissues. */
+const scanned = it => it.level === 'body' || (it.level === 'organ' && !!it.min);
 function sourceNote(it) {
-  const k = it.level === 'body' || it.level === 'organ' ? 'anatomy' : it.level === 'atom' || it.level === 'molecule' ? it.level : 'cell';
+  const k = scanned(it) ? 'anatomy' : it.level === 'atom' || it.level === 'molecule' ? it.level : 'cell';
   const p = el('p', 'src', t(CREDIT[k]) + (k === 'molecule' && it.source ? ' ' + it.source : ''));
   const d = el('p', 'src', t('explore.typical_adult_values_learning_normal'));
   return [p, d];
@@ -327,8 +333,8 @@ function panel(ctx, it) {
   }
   const closer = [];
   if (it.children.length) closer.push(el('h3', 'xhead', t(it.level === 'body' ? 'explore.pick_organ_look_inside' : 'explore.zoom_in')), zoomCards(ctx, it.children));
-  if (it.level === 'organ') closer.push(el('h3', 'xhead', t('explore.find_part')), searchBox(ctx, it.parts));
-  if (it.parts?.length && it.level !== 'organ') {
+  if (scanned(it) && it.level === 'organ') closer.push(el('h3', 'xhead', t('explore.find_part')), searchBox(ctx, it.parts));
+  if (it.parts?.length && !(scanned(it) && it.level === 'organ')) {
     const list = el('div', 'chips');
     for (const p of it.parts) {
       const b = el('button', 'chip', p.text ? tx(p.text) : p.label || p.name); b.type = 'button';
@@ -578,7 +584,7 @@ const module = {
       }
       if (tween >= 1) {
         setFade(model, 1);
-        const st = stepPlay && cur.steps?.[stepPlay.i];   // the fade-in resets opacity: re-apply the step's highlight
+        const st = stepPlay?.n && cur.steps?.[stepPlay.i];   // the fade-in resets opacity: re-apply the step's highlight (not on a story stop)
         if (st) dimTo(ctx, st[2], st[0]);
       }
     }

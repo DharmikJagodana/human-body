@@ -7,8 +7,11 @@ let items = {}, order = [], anatomy = null, thumbs = {};
 export const LEVELS = ['body', 'organ', 'tissue', 'cell', 'organelle', 'molecule', 'atom'];
 /** Body systems shown when the whole body opens (the rest download when switched on). */
 /** Camera direction (and extra room, as fractions of the model's size) for models whose animation needs it:
- *  the eye is seen from its right side, with space in front for the object it looks at. */
-export const VIEWS = { eye: { dir: [-1, 0.18, 0.12], grow: [0, 0, 0.75] }, brain: { dir: [0.55, -0.55, -0.65] }, rhodopsin: { grow: [0, 0.4, 0] } };
+ *  the eye is seen from its right side, with space in front for the object it looks at; the organ of Corti in cross-section;
+ *  part frames only a piece of the model (the ear's middle and inner ear). */
+export const VIEWS = { eye: { dir: [-1, 0.18, 0.12], grow: [0, 0, 0.75] }, brain: { dir: [0.55, -0.55, -0.65] }, rhodopsin: { grow: [0, 0.4, 0] },
+  'brain:hearing': { dir: [0.2, -0.12, 1] },
+  ear: { dir: [-0.45, 0.4, -1], part: [[0.44, 0.74], [0.44, 0.66], [0.25, 0.75]] }, organ_of_corti: { dir: [0.08, 0.16, 1], part: [[0.22, 1], [0, 1], [0, 1]] } };
 export const DEFAULT_SYSTEMS = ['skeleton', 'heart', 'respiratory', 'digestive', 'urinary', 'nervous', 'arteries', 'veins', 'lymphoid', 'reproductive'];
 /** The model files an item's view downloads first: for the whole body, its systems that start switched on. */
 export const modelFiles = it => (it.level === 'body' ? (anatomy?.systems || []).filter(s => DEFAULT_SYSTEMS.includes(s.id)).map(s => s.file)
@@ -94,7 +97,7 @@ export function sizeText(m) {
 export function tr(it, field) {
   if (!it) return '';
   if (field === 'summary' && it.cloud) return tx(it.summary) + ' ' + t(it.cloud, { z: ELEMENTS[it.elem]?.z });
-  if (field === 'size' && it.scale_m && it.level === 'organ') return sizeText(it.scale_m);
+  if (field === 'size' && it.scale_m && it.level === 'organ' && it.min) return sizeText(it.scale_m);
   return tx(it[field] || '');
 }
 export const trFacts = it => (it?.facts || []).map(([a, b]) => [tx(a), tx(b)]);

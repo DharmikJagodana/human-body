@@ -149,7 +149,7 @@ let labels = [];
 let showLabels = true;
 function label(textStr, pos, obj = null, { link = null, onClick = null, cls = '' } = {}) {
   const el = document.createElement('div');
-  el.className = 'lbl ' + cls + (link || onClick ? ' link' : '');
+  el.className = 'lbl hide ' + cls + (link || onClick ? ' link' : '');   // hidden until first placed, so it never flashes at the corner
   const dotEl = document.createElement('i');
   const span = document.createElement('span'); span.textContent = textStr;
   el.append(dotEl, span);
