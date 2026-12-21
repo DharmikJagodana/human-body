@@ -31,9 +31,10 @@ const { items, order, thumbs } = await data.loadCatalog();
 const { TOURS, tr, trFacts, shortTitle, LEVEL_NAME, sizeText } = data;
 const { href } = router;
 
-// What the page may load: its own files, Google Fonts, and the Draco decoder (WebAssembly in a blob worker).
-const CSP = ["default-src 'self'", "script-src 'self' 'wasm-unsafe-eval'", "worker-src 'self' blob:", "style-src 'self' https://fonts.googleapis.com",
-  "font-src https://fonts.gstatic.com", "img-src 'self' data: blob:", "connect-src 'self' data: blob:", "object-src 'none'", "base-uri 'self'", "form-action 'self'"].join('; ');
+// What the page may load: its own files, Google Fonts, the Draco decoder (WebAssembly in a blob worker), and
+// Cloudflare Web Analytics, which Cloudflare injects into every page.
+const CSP = ["default-src 'self'", "script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com", "worker-src 'self' blob:", "style-src 'self' https://fonts.googleapis.com",
+  "font-src https://fonts.gstatic.com", "img-src 'self' data: blob:", "connect-src 'self' data: blob: https://cloudflareinsights.com", "object-src 'none'", "base-uri 'self'", "form-action 'self'"].join('; ');
 const template = readFileSync(join(DIST, 'index.html'), 'utf8')
   .replace('<meta charset="utf-8">', `<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${CSP}">`);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
