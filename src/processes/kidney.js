@@ -78,7 +78,7 @@ const kidneys = {
   title: N_('Urine down the ureters'), rate: 4, period: 20,
   setup(k) {
     const { V, THREE } = k;
-    const urs = ['Left ureter', 'Right ureter'].map(k.byLabel).filter(Boolean), bl = k.byLabel('Urinary bladder');
+    const urs = ['Left ureter', 'Right ureter'].map(k.byLabel).filter(Boolean), bl = k.byLabel('Urinary bladder');   // i18n-ignore: part names, matched not shown
     if (!urs.length) return { update() {} };
     const tubes = urs.map((m, i) => {
       const pts = k.pts(m, 2500), top = pts.reduce((a, q) => (q.y > a.y ? q : a));

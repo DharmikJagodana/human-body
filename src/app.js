@@ -5,7 +5,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import './style.css';
-import { t, initI18n, LANGS, getLang } from './i18n/index.js';
+import { t, N_, initI18n, LANGS, getLang } from './i18n/index.js';
 import { parse, langFromPath, upgradeHash, interceptLinks, navigate, inLanguage, href } from './router.js';
 
 {
@@ -20,8 +20,8 @@ const canvas = $('gl');
 const hasWebGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
 if (!hasWebGL) {   // the page's own text (pre-rendered) stays readable; say why there is no 3D view
   const p = document.createElement('p'); p.className = 'nowebgl';
-  p.textContent = 'This 3D view needs WebGL, which this browser or device has turned off. The text of this page is below.';
   $('stage').append(p); $('loading').hidden = true;
+  initI18n(langFromPath()).then(() => { p.textContent = t('This 3D view needs WebGL, which this browser or device has turned off. The text of this page is below.'); });
   throw new Error('WebGL is not available');
 }
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -392,11 +392,11 @@ canvas.addEventListener('keydown', e => {
 });
 
 const KEYS = [
-  [['←', '→', '↑', '↓'], 'Turn the model (the 3D view must have focus; Shift turns faster)'],
-  [['+', '−'], 'Zoom in and out'],
-  [['K'], 'Pause or play the motion'], [['S'], 'Change the speed'], [['X'], 'X-ray: see through'], [['L'], 'Show or hide labels'],
-  [['R'], 'Reset the view'], [['[', ']'], 'Previous and next step'], [['/'], 'Search'], [['T'], 'Light or dark theme'],
-  [['Esc'], 'Close the step card or details'], [['?'], 'Show these shortcuts'],
+  [['←', '→', '↑', '↓'], N_('Turn the model (the 3D view must have focus; Shift turns faster)')],
+  [['+', '−'], N_('Zoom in and out')],
+  [['K'], N_('Pause or play the motion')], [['S'], N_('Change the speed')], [['X'], N_('X-ray: see through')], [['L'], N_('Show or hide labels')],
+  [['R'], N_('Reset the view')], [['[', ']'], N_('Previous and next step')], [['/'], N_('Search')], [['T'], N_('Light or dark theme')],
+  [[N_('Esc')], N_('Close the step card or details')], [['?'], N_('Show these shortcuts')],
 ];
 let keyDialog = null;
 function showKeys() {
@@ -404,7 +404,7 @@ function showKeys() {
     keyDialog = mk('dialog', 'keyhelp'); keyDialog.setAttribute('aria-labelledby', 'keyhelp-title');
     const h = mk('h2', '', t('Keyboard shortcuts')); h.id = 'keyhelp-title';
     const dl = mk('dl');
-    for (const [ks, what] of KEYS) { const dt = mk('dt'); for (const k of ks) dt.append(mk('kbd', '', k)); dl.append(dt, mk('dd', '', t(what))); }
+    for (const [ks, what] of KEYS) { const dt = mk('dt'); for (const k of ks) dt.append(mk('kbd', '', t(k))); dl.append(dt, mk('dd', '', t(what))); }
     const p = mk('p', 'keyhelp-tip', t('Tab moves between controls; Enter or Space presses them. On the 3D view, every part named on screen can also be reached from the details panel.'));
     const close = mk('button', 'btn ghost', t('Close')); close.type = 'button'; close.addEventListener('click', () => keyDialog.close());
     keyDialog.append(h, dl, p, close); document.body.append(keyDialog);

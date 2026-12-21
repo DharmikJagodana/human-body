@@ -14,3 +14,6 @@ tools/__pycache__/
 artifact/
 
 .claude/settings.local.json
+
+# CI test language (scripts/i18n.mjs --fixture); never committed
+src/i18n/locales/en-xa.json

@@ -159,6 +159,20 @@ directory `dist`, and Node 22 (from `.node-version`). Every push to `main` deplo
 links. Cache headers are in `public/_headers`. `wrangler.jsonc` also lets you deploy the same build as a Worker with
 static assets: `npm run build && npx wrangler deploy`.
 
+### Checks (CI and every deploy)
+
+`npm run build` ends with `npm run verify`, so Cloudflare refuses to deploy a site that breaks these rules, and
+GitHub Actions (`.github/workflows/ci.yml`) runs them on every push and pull request:
+
+| Check | Command | Fails when |
+| --- | --- | --- |
+| Untranslated text | `npm run lint:strings` | visible text in `src/` or `index.html` skips `t()`, `N_()` or `data-i18n` |
+| Translation files | `npm run i18n -- --strict` | a translation drops a `{placeholder}` or keeps a string that no longer exists |
+| Contrast | `npm run contrast` | a text or control colour is below WCAG 2.2 AA in either theme |
+| The built site | `npm run verify` | a page's `lang`, canonical, hreflang (reciprocal, with `x-default`), Open Graph, JSON-LD, links, sitemap entry or title is wrong, or a language lacks a page |
+| More than one language | CI `languages` job | the same, with a pseudo-translated test language (`en-xa`), plus any English left on its pages |
+| The checks themselves | `npm test` | the linter or verifier stops catching the mistakes they are meant to catch |
+
 ## Rebuilding the 3D models
 
 You need Blender 4.2 or newer. `blender` below is its command-line binary; on macOS it is

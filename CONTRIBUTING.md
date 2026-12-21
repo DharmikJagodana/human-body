@@ -53,6 +53,8 @@ elsewhere, mark it with `N_('…')` and call `t()` where it is shown. Build sent
 joining pieces, since word order differs between languages. Catalog text, steps and tours are picked up
 automatically. Run `npm run i18n` to check; open any page with `?pseudo` in development to see untranslated text
 (everything translated shows in ⟦brackets⟧). To add or correct a language, see "Languages" in `README.md`.
+`npm run check` fails on any visible text that skips translation and names the file and line. If a string really is
+never shown (a part name used to find a mesh, say), end its line with `// i18n-ignore: <why>`.
 
 ## Science
 

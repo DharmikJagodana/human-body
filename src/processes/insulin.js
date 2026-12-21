@@ -11,7 +11,7 @@ import { N_, t } from '../i18n/index.js';
 // ---------------------------------------------------------------- hexamer → monomers
 const stage = p => (p < 0.14 ? 0 : p < 0.3 ? 1 : p < 0.52 ? 2 : p < 0.88 ? 3 : 4);
 const STATUS = [
-  'In the beta cell’s granule: six insulins packed around two zinc ions (a hexamer), a stable way to store it.',
+  N_('In the beta cell’s granule: six insulins packed around two zinc ions (a hexamer), a stable way to store it.'),
   N_('Released into the blood, the hexamer is diluted and the zinc ions drift away.'),
   N_('Without zinc it comes apart into three dimers.'),
   N_('The dimers split into single insulins, the active form that binds the insulin receptor on muscle, fat and liver cells.'),

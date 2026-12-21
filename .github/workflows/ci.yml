@@ -1,3 +1,5 @@
+# Runs on every push to main and every pull request. Cloudflare Pages deploys main on its own, and its build runs
+# `npm run build`, which ends with scripts/verify-site.mjs: a site that fails these checks is never deployed.
 name: CI
 
 on:
@@ -8,8 +10,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  build:
+  # Source checks: models, WCAG AA contrast in both themes, no untranslated text, translation files in sync
+  checks:
+    name: Text, contrast and models
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,5 +26,46 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run check
-      - run: npm run build
+      - name: Models, contrast, untranslated text, translation files
+        run: npm run check
+      - name: Unit tests (string linter)
+        run: npm test
+
+  # The site as it ships: every page's URL, canonical, hreflang, sitemap entry and links
+  site:
+    name: Build and verify the site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build, pre-render and verify
+        run: npm run build
+      - name: Report
+        run: |
+          echo "### Site" >> "$GITHUB_STEP_SUMMARY"
+          echo "- $(find dist -name index.html | wc -l) pages, $(grep -c '<loc>' dist/sitemap.xml) sitemap URLs" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Languages: $(node -p "['en', ...require('./src/i18n/languages.json').map(l => l.code)].join(', ')")" >> "$GITHUB_STEP_SUMMARY"
+
+  # The same site with a second language (a pseudo-translation of every string), so the per-language rules are
+  # tested even before a real language exists: /en-xa/… pages for every route, reciprocal hreflang, x-default,
+  # sitemap alternates, and no English left in a translated page. Then the verifier is tested against broken copies.
+  languages:
+    name: Multi-language URLs and canonicals
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Add the test language
+        run: node scripts/i18n.mjs --fixture en-xa
+      - name: Build and verify with two languages
+        run: npm run build && node scripts/verify-site.mjs --fixture en-xa
+      - name: Verifier catches broken pages
+        run: npm test

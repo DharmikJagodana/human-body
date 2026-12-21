@@ -122,7 +122,8 @@ function tourPage(T, lang) {
   const b = crumbsHtml(trail) + `<h1>${esc(name)}</h1><p>${esc(blurb)}</p><h2>${esc(t('The stops on this tour'))}</h2><ol>`
     + T.chain.filter(k => items[k]).map(k => `<li><a href="${href('explore', k)}">${esc(tr(items[k], 'title'))}</a> (${esc(sizeOf(items[k]))}): ${esc(clip(tr(items[k], 'summary'), 200))}</li>`).join('')
     + '</ol>' + disclaimer();
-  return page({ kind: 'tour', id: T.id, lang, title: t('{name} · Human body explorer', { name }), description: blurb, img: image(T.chain[1]), body: b,
+  const description = blurb + ' ' + t('A guided tour in {n} stops, from the whole body down to a single atom.', { n: T.chain.length });
+  return page({ kind: 'tour', id: T.id, lang, title: t('{name} · Human body explorer', { name }), description, img: image(T.chain[1]), body: b,
     ld: { '@context': 'https://schema.org', '@graph': [site(lang), { '@type': 'LearningResource', name, description: blurb, inLanguage: lang.code, url: SITE + href('tour', T.id),
       hasPart: T.chain.filter(k => items[k]).map(k => ({ '@type': 'LearningResource', name: tr(items[k], 'title'), url: SITE + href('explore', k) })) }, crumbsLd(trail)] } });
 }

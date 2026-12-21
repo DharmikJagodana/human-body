@@ -2,6 +2,8 @@
 //
 //   npm run i18n                      report: strings found, and per language how many are missing or stale
 //   npm run i18n -- --sync            add missing keys (empty = not yet translated) and drop stale ones
+//   npm run i18n -- --strict          also fail on stale keys (CI)
+//   npm run i18n -- --fixture en-xa   CI only: a pseudo language with every string bracketed, to test the site
 //   npm run i18n -- --new hi हिन्दी Hindi "Noto Sans Devanagari" [rtl]
 //                                     start a language: adds it to src/i18n/languages.json and writes
 //                                     src/i18n/locales/hi.json with every key
@@ -80,6 +82,15 @@ if (args[0] === '--count') { console.log(keys.length); process.exit(0); }
 const words = keys.reduce((n, s) => n + s.split(/\s+/).length, 0);
 console.log(`${keys.length} strings (${words.toLocaleString('en')} words) to translate.`);
 
+if (args[0] === '--fixture') {   // CI only: a test language with every string "translated" to ⟦…⟧, never committed
+  const code = args[1] || 'en-xa';
+  const reg = JSON.parse(readFileSync(REGISTRY, 'utf8')).filter(l => l.code !== code);
+  reg.push({ code, name: 'Pseudo', english: 'Test language (CI fixture)', dir: 'ltr', machine: true });
+  writeFileSync(REGISTRY, JSON.stringify(reg, null, 2) + '\n');
+  writeFileSync(join(LOCALES, code + '.json'), JSON.stringify(Object.fromEntries(keys.map(k => [k, '⟦' + k + '⟧'])), null, 1) + '\n');
+  console.log(`Wrote the fixture language ${code} (${keys.length} strings). Do not commit it.`);
+  process.exit(0);
+}
 if (args[0] === '--new') {
   const [, code, name, english, font, dir] = args;
   if (!code || !name || !english) { console.error('usage: --new <code> <native name> <English name> [font] [rtl]'); process.exit(1); }
@@ -94,6 +105,9 @@ if (args[0] === '--new') {
 }
 
 let bad = false;
+if (args.includes('--strict') && JSON.parse(readFileSync(REGISTRY, 'utf8')).some(l => /CI fixture/.test(l.english))) {
+  console.log('languages.json still lists the CI test language: run git checkout src/i18n/languages.json'); bad = true;
+}
 for (const file of existsSync(LOCALES) ? readdirSync(LOCALES).filter(f => f.endsWith('.json')) : []) {
   const p = join(LOCALES, file), str = JSON.parse(readFileSync(p, 'utf8'));
   const missing = keys.filter(k => !str[k]), stale = Object.keys(str).filter(k => !found.has(k));
@@ -101,6 +115,7 @@ for (const file of existsSync(LOCALES) ? readdirSync(LOCALES).filter(f => f.ends
   console.log(`${file}: ${keys.length - missing.length}/${keys.length} translated, ${missing.length} missing, ${stale.length} stale${brokenVars.length ? `, ${brokenVars.length} with a missing {placeholder}` : ''}`);
   for (const k of brokenVars.slice(0, 5)) console.log('  placeholder:', JSON.stringify(k).slice(0, 100));
   if (brokenVars.length) bad = true;
+  if (stale.length && args.includes('--strict')) { bad = true; for (const k of stale.slice(0, 5)) console.log('  stale:', JSON.stringify(k).slice(0, 100)); }
   if (args.includes('--sync')) {
     writeFileSync(p, JSON.stringify(Object.fromEntries(keys.map(k => [k, str[k] || ''])), null, 1) + '\n');
     console.log(`  synced ${file}`);

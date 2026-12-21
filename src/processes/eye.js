@@ -15,13 +15,14 @@ export default {
   title: N_('Light, looking and focusing'), rate: 1, period: 10,
   setup(k) {
     const { V, THREE } = k;
+    // i18n-ignore: BodyParts3D part names used to find meshes (part names stay in English)
     const L = l => k.byLabel(l);
-    const iris = L('Right iris'), lens = L('Right lens'), cornea = L('Right cornea'), vit = L('Right vitreous body'), sclera = L('Right sclera');
+    const iris = L('Right iris'), lens = L('Right lens'), cornea = L('Right cornea'), vit = L('Right vitreous body'), sclera = L('Right sclera');   // i18n-ignore: part names, matched not shown
     if (!iris || !lens || !cornea) return { update() {} };
-    const globe = ['Right cornea', 'Right sclera', 'Right choroid', 'Right iris', 'Right lens', 'Right vitreous body', 'Anterior chamber of right eyeball', 'Right corona ciliaris']
+    const globe = ['Right cornea', 'Right sclera', 'Right choroid', 'Right iris', 'Right lens', 'Right vitreous body', 'Anterior chamber of right eyeball', 'Right corona ciliaris']   // i18n-ignore: part names, matched not shown
       .flatMap(l => k.all.filter(m => m.userData.label === l));
     const gc = k.center(vit || sclera || cornea), n = k.center(cornea).sub(gc).normalize();   // optical axis, pointing forward
-    const lr = L('Right lateral rectus'), mr = L('Right medial rectus');
+    const lr = L('Right lateral rectus'), mr = L('Right medial rectus');   // i18n-ignore: part names, matched not shown
     const up = V(0, 1, 0).addScaledVector(n, -n.y).normalize();
     const side = lr ? Math.sign(k.center(lr).sub(gc).dot(up.clone().cross(n))) : 1;   // which turn is outward
     // the iris, reshaped about the pupil: its outer edge stays put while the pupil's edge moves
