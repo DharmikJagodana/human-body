@@ -79,7 +79,7 @@ try {
     // wait for the model: the loading notice goes away, then give the camera time to settle
     for (let i = 0; i < 60; i++) {
       await sleep(500);
-      if (await evaluate(page, `!!document.querySelector('.rail li.on') && getComputedStyle(document.getElementById('loading')).display === 'none' || document.getElementById('loading').hidden`)) break;
+      if (await evaluate(page, `!!document.querySelector('.rail li.on .mag')?.textContent.trim() && document.getElementById('loading').hidden && /^3D model/.test(document.querySelector('canvas')?.getAttribute('aria-label') || '')`)) break;
     }
     await evaluate(page, CARD);
     await sleep(2500);

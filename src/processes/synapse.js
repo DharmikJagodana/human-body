@@ -11,12 +11,17 @@ const CFG = {
   nmj: { title: N_('process.synapse.nerve_muscle'), ves: /ach vesicles/, zone: /axon terminal/, rec: /ach receptors/, post: /junctional folds/,
     bouton: /axon terminal/, axon: /motor axon/, fibre: /muscle fibre/, fibrils: /myofibrils/, label: [N_('process.synapse.end_plate_potential'), N_('process.synapse.muscle_fibre_voltage')] },
 };
-const PRE = keys([[0, -70], [0.04, -70], [0.07, 30], [0.11, -75], [0.25, -70], [1, -70]]);
-const POST = keys([[0, -70], [0.45, -70], [0.53, -52], [0.8, -66], [1, -70]]);
-const MUSCLE = keys([[0, -90], [0.5, -90], [0.54, 30], [0.6, -88], [1, -90]]);
+// One 6 ms cycle (p = 0.1 is 0.6 ms). Spike peak 0.5 ms; receptors open ~0.5 ms later (the synaptic delay).
+const PRE = keys([[0, -70], [0.05, -70], [0.083, 30], [0.13, -75], [0.3, -70], [1, -70]]);
+// one synapse moves the next neuron only ~1-2 mV (a unitary EPSP): many must add up to reach threshold (~-55 mV)
+const POST = keys([[0, -70], [0.18, -70], [0.3, -68.2], [0.7, -69.6], [1, -70]]);
+// at the muscle end plate one spike is always enough: the end-plate potential rises ~40 mV from rest (-90 mV)
+const EPP = keys([[0, -90], [0.18, -90], [0.29, -50], [0.6, -82], [1, -90]]);
+// the fibre fires once the end plate passes threshold; a muscle action potential lasts ~2-3 ms
+const MUSCLE = keys([[0, -90], [0.21, -90], [0.25, -60], [0.29, 30], [0.42, -80], [0.7, -90], [1, -90]]);
 
 export default {
-  title: N_('process.synapse.synaptic_transmission'), rate: 1 / 600, period: 0.01,
+  title: N_('process.synapse.synaptic_transmission'), rate: 1 / 2500, period: 0.006,
   forItem: it => ({ title: CFG[it.id]?.title }),
   setup(k, it) {
     const { V, THREE } = k, C = CFG[it.id] || CFG.synapse;
@@ -29,7 +34,7 @@ export default {
     const zoneNear = zp.slice(0, Math.max(10, Math.floor(zp.length * (C.axon ? 0.2 : 0.6))));
     const nearest = (p, pool) => pool.reduce((a, q) => (q.distanceToSquared(p) < a.distanceToSquared(p) ? q : a));
     const fuse = [...ves].sort((a, b) => a.position.distanceToSquared(postC) - b.position.distanceToSquared(postC)).slice(0, Math.min(6, ves.length))
-      .map((m, i) => ({ m, home: m.position.clone(), at: nearest(m.position, zoneNear).clone(), t0: 0.22 + i * 0.025, s0: m.scale.x }));
+      .map((m, i) => ({ m, home: m.position.clone(), at: nearest(m.position, zoneNear).clone(), t0: 0.115 + i * 0.006, s0: m.scale.x }));
     const size = k.size([zone, post || rec].filter(Boolean));
     // transmitter: from each fusion point to receptors on the other side
     const rp = k.pts(rec, 3000), cz = centroid(zoneNear);
@@ -49,8 +54,8 @@ export default {
     const cas = k.swarm(NC, new THREE.SphereGeometry(size * 0.01, 6, 5), 0x9d8fff, { emissive: 1.2 });
     const G = { rec: rec && k.glow(rec), post: post && k.glow(post), bouton: bouton && k.glow(bouton), chan: chan && k.glow(chan) };
     // neuromuscular junction: the spike comes down the motor axon, and the fibre fires afterwards
-    let axonU = null, fibreU = null, fibrilRig = null, fibreAx = null, jc = null;
-    const axon = one(C.axon), fibre = one(C.fibre), fibrils = one(C.fibrils);
+    let axonU = null, fibreU = null, fibreAx = null, jc = null;
+    const axon = one(C.axon), fibre = one(C.fibre);
     if (axon) { const line = k.centreline(k.pts(axon, 2000), 8, cz).reversed(); k.bindPath(axon, line); axonU = k.glow(axon, { wave: true }); axonU.uGlowCol.value.set('#ff6b9d'); }
     if (fibre) {
       const fp = k.pts(fibre, 3000), pc = k.pca(fp); fibreAx = pc.axes[0].dir; jc = cz;
@@ -59,50 +64,52 @@ export default {
       for (let i = 0; i < pos.count; i++) s[i] = Math.abs(q.fromBufferAttribute(pos, i).applyMatrix4(M).sub(jc).dot(fibreAx)) / span;
       g.setAttribute('aS', new THREE.BufferAttribute(s, 1));
       fibreU = k.glow(fibre, { wave: true }); fibreU.uGlowCol.value.set('#ff6b9d'); fibreU.uWidth.value = 0.08;
-      if (fibrils) fibrilRig = k.rig(fibrils);
     }
-    const P = V(), M4 = new THREE.Matrix4(), pink = new THREE.Color('#ff6b9d');
+    const P = V(), pink = new THREE.Color('#ff6b9d');
     return {
       update(p) {
-        if (axonU) { axonU.uFront.value = smooth(p / 0.1) * 1.05 - 0.05; axonU.uGlow.value = p < 0.12 ? 2.4 : 0; }
-        G.bouton?.uFlat.value.copy(pink).multiplyScalar(gauss(p, 0.09, 0.04) * 0.35);
-        G.chan?.uFlat.value.setRGB(0.5, 0.45, 1).multiplyScalar(gauss(p, 0.15, 0.05) * 1.2);
-        ca.forEach((c, i) => { const t = (p - 0.1 - c.d) / 0.12; if (t < 0 || t > 1.4) return cas.hide(i); cas.set(i, P.copy(c.a).lerp(c.b, smooth(Math.min(1, t))), t > 1 ? 1.4 - t : 1); });
+        if (axonU) { axonU.uFront.value = smooth(p / 0.085) * 1.05 - 0.05; axonU.uGlow.value = p < 0.1 ? 2.4 : 0; }
+        G.bouton?.uFlat.value.copy(pink).multiplyScalar(gauss(p, 0.083, 0.03) * 0.35);
+        G.chan?.uFlat.value.setRGB(0.5, 0.45, 1).multiplyScalar(gauss(p, 0.11, 0.03) * 1.2);
+        ca.forEach((c, i) => { const t = (p - 0.08 - c.d * 0.3) / 0.05; if (t < 0 || t > 1.4) return cas.hide(i); cas.set(i, P.copy(c.a).lerp(c.b, smooth(Math.min(1, t))), t > 1 ? 1.4 - t : 1); });
         cas.commit();
         for (const f of fuse) {
-          const t = smooth((p - f.t0) / 0.08), gone = smooth((p - f.t0 - 0.08) / 0.06), back = smooth((p - 0.86) / 0.1);
+          const t = smooth((p - f.t0) / 0.03), gone = smooth((p - f.t0 - 0.03) / 0.04), back = smooth((p - 0.86) / 0.1);
           f.m.position.copy(f.home).lerp(f.at, back > 0 ? 0 : t);
           f.m.scale.setScalar(f.s0 * (back > 0 ? back : 1 - 0.85 * gone));
         }
         tx.forEach((m, i) => {
-          const t0 = (m.f ? m.f.t0 + 0.07 : 0.3) + m.d, t = (p - t0) / 0.16;
-          if (t < 0 || p > 0.86) return txs.hide(i);
+          // crossing the 20-50 nm cleft takes microseconds; here a few hundredths of the cycle so it can be seen
+          const t0 = (m.f ? m.f.t0 + 0.025 : 0.14) + m.d * 0.3, t = (p - t0) / 0.03;
+          if (t < 0 || p > 0.62) return txs.hide(i);
           const u = smooth(Math.min(1, t));
           P.copy(m.from).lerp(m.mid, u).lerp(m.mid.clone().lerp(m.to, u), u);
-          txs.set(i, P, p > 0.75 ? Math.max(0, 1 - (p - 0.75) / 0.1) : 1);
+          txs.set(i, P, p > 0.45 ? Math.max(0, 1 - (p - 0.45) / 0.15) : 1);
         });
         txs.commit();
-        const open = smooth((p - 0.44) / 0.05) * (1 - smooth((p - 0.72) / 0.08));
+        const open = smooth((p - 0.17) / 0.03) * (1 - smooth((p - 0.4) / 0.15));
         G.rec?.uFlat.value.copy(pink).multiplyScalar(open * 0.7);
         G.post?.uFlat.value.setRGB(0.35, 0.2, 0.6).multiplyScalar(open * 0.6);
         if (fibreU) {
-          fibreU.uFront.value = (p - 0.52) * 4.5; fibreU.uGlow.value = p > 0.5 && p < 0.8 ? 1.6 : 0;
-          if (fibrilRig) fibrilRig.set(k.stretchAbout(jc, fibreAx, 1 - 0.04 * smooth((p - 0.56) / 0.12) * (1 - smooth((p - 0.8) / 0.15)), 1, M4));
+          // the spike spreads both ways from the end plate; the twitch itself comes later (tens of ms), after this cycle
+          fibreU.uFront.value = (p - 0.24) * 3; fibreU.uGlow.value = p > 0.23 && p < 0.6 ? 1.6 : 0;
         }
       },
       readout: {
         note: N_('process.synapse.whole_sequence_takes_few_ms'),
         series: [
-          { label: C.label[0], color: '#9d8fff', fn: C.axon ? POST : PRE, min: -95, max: 40 },
-          { label: C.label[1], color: '#ff6b9d', fn: C.axon ? MUSCLE : POST, min: -95, max: 40 },
+          { label: C.label[0], color: '#9d8fff', fn: C.axon ? EPP : PRE, min: -95, max: 40 },
+          // a single EPSP is ~2 mV: this trace is zoomed in (-71 to -66 mV) so it can be seen at all
+          C.axon ? { label: C.label[1], color: '#ff6b9d', fn: MUSCLE, min: -95, max: 40 }
+            : { label: C.label[1], color: '#ff6b9d', fn: POST, min: -70.6, max: -67.6 },
         ],
-        status: p => p < 0.1 ? N_('process.synapse.spike_arrives_nerve_ending')
-          : p < 0.22 ? N_('process.synapse.calcium_channels_open_ca2_violet')
-          : p < 0.36 ? N_('process.synapse.calcium_makes_docked_vesicles_fuse')
-          : p < 0.47 ? N_('process.synapse.transmitter_yellow_crosses_gap_in')
-          : p < 0.75 ? (C.axon ? N_('process.synapse.acetylcholine_opens_receptor_channels_end') : N_('process.synapse.transmitter_opens_receptor_channels_next'))
+        status: p => p < 0.08 ? N_('process.synapse.spike_arrives_nerve_ending')
+          : p < 0.115 ? N_('process.synapse.calcium_channels_open_ca2_violet')
+          : p < 0.145 ? N_('process.synapse.calcium_makes_docked_vesicles_fuse')
+          : p < 0.18 ? N_('process.synapse.transmitter_yellow_crosses_gap_in')
+          : p < 0.62 ? (C.axon ? N_('process.synapse.acetylcholine_opens_receptor_channels_end') : N_('process.synapse.transmitter_opens_receptor_channels_next'))
           : N_('process.synapse.transmitter_cleared_away_vesicles_refilled'),
-        windows: it.id === 'synapse' ? { 0: [0, 0.22], 1: [0.22, 0.47], 2: [0.44, 0.75], 3: [0.84, 1] } : {},
+        windows: it.id === 'synapse' ? { 0: [0, 0.115], 1: [0.115, 0.18], 2: [0.17, 0.62], 3: [0.84, 1] } : {},
       },
     };
   },

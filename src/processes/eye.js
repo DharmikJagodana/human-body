@@ -1,15 +1,16 @@
 // The eye adjusting. Bright light: after about 0.25 s the pupil narrows from about 6 to 2.5 mm within a second,
-// then widens again more slowly when the light goes. A quick look to the side (a saccade, about 40 ms) is made
+// then widens again more slowly when the light goes. A quick look to the side (a saccade of ~18°, about 60 ms) is made
 // by the lateral rectus. Looking at something near: the ciliary muscle contracts, slackening the zonular fibres, so the elastic lens rounds up,
 // the eye turns inward (medial rectus) and the pupil narrows a little: the near triad.
 import { keys } from './kit.js';
 import { N_, t } from '../i18n/index.js';
 
 const LIGHT = p => (p > 0.3 && p < 0.6 ? 1 : 0);
-const NEAR = keys([[0, 0], [0.66, 0], [0.72, 1], [0.84, 1], [0.9, 0], [1, 0]]);
-const PUPIL0 = keys([[0, 6], [0.325, 6], [0.42, 2.6], [0.6, 2.6], [0.63, 2.7], [0.92, 5.8], [1, 6]]);
+// near focus comes after the pupil has widened again, so its own small narrowing (the near triad) can be seen
+const NEAR = keys([[0, 0], [0.82, 0], [0.86, 1], [0.94, 1], [0.98, 0], [1, 0]]);
+const PUPIL0 = keys([[0, 6], [0.325, 6], [0.42, 2.6], [0.6, 2.6], [0.63, 2.7], [0.8, 5.8], [1, 6]]);
 const PUPIL = p => PUPIL0(p) - 1.2 * NEAR(p);
-const LOOK = keys([[0, 0], [0.11, 0], [0.115, 1], [0.21, 1], [0.215, 0], [1, 0]]);   // a saccade out and back
+const LOOK = keys([[0, 0], [0.11, 0], [0.116, 1], [0.21, 1], [0.216, 0], [1, 0]]);   // a saccade out and back, 60 ms each way
 
 export default {
   title: N_('process.eye.light_looking_focusing'), rate: 1, period: 10,

@@ -180,7 +180,7 @@ export const STEPS = {
   ],
   glomerulus: [
     ['Blood in', 'The afferent arteriole brings blood into a knot of capillaries.', /afferent/i],
-    ['High-pressure filter', 'The capillary wall has pores (fenestrae); the pressure inside is about 55 mmHg, but after the pressures pushing back, the net push outward is only about 10–15 mmHg.', /glomerular_capillar/i],
+    ['High-pressure filter', 'The capillary wall has pores (fenestrae); the pressure inside is about 55 mmHg, but after the pressures pushing back, the net push outward is only about 15 mmHg, falling towards 5 mmHg along the capillary.', /glomerular_capillar/i],
     ['The final sieve', 'Podocyte foot processes interlock with slits ~40 nm wide, holding back albumin and cells.', /podocyte/i],
     ['Filtrate collects', 'Bowman\'s capsule catches the filtrate and sends it into the proximal tubule.', /bowman|proximal/i],
     ['Blood out, and sensing', 'The narrower efferent arteriole keeps the pressure up; juxtaglomerular cells release renin when pressure drops.', /efferent|juxtaglomerular|macula/i],

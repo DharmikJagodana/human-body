@@ -42,8 +42,8 @@ const small = {
         note: N_('process.gut.12_minute_in_duodenum_8'),
         xLabel: N_('process.gut.30_seconds'),
         series: [
-          { label: N_('process.gut.duodenum'), color: '#ff6b9d', fn: p => Math.abs(Math.sin(2 * Math.PI * p * 6)), min: -0.1, max: 1.1 },
-          { label: N_('process.gut.ileum'), color: '#9d8fff', fn: p => Math.abs(Math.sin(2 * Math.PI * p * 4)), min: -0.1, max: 1.1 },
+          { label: N_('process.gut.duodenum'), color: '#ff6b9d', fn: p => Math.max(0, Math.sin(2 * Math.PI * p * 6)), min: -0.1, max: 1.1 },
+          { label: N_('process.gut.ileum'), color: '#9d8fff', fn: p => Math.max(0, Math.sin(2 * Math.PI * p * 4)), min: -0.1, max: 1.1 },
         ],
         status: () => N_('process.gut.rings_muscle_squeeze_in_place'),
       },

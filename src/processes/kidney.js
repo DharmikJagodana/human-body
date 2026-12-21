@@ -100,8 +100,9 @@ const kidneys = {
           const w = (p + t.ph) % 1, front = w / 0.55;   // the wave takes about 11 s to run down
           t.u.uFront.value = front <= 1 ? front : -9;
           for (let j = 0; j < 3; j++) {
-            const i = ti * 3 + j, u = front - 0.04 - j * 0.025;
-            if (front > 1.06 || u < 0) sw.hide(i); else sw.set(i, t.path.at(Math.min(1, u), P), front > 1 ? (1.06 - front) / 0.06 : 1);
+            // the bolus of urine is pushed along just ahead of the contracting ring
+            const i = ti * 3 + j, u = front + 0.04 + j * 0.025;
+            if (front > 1 || u > 1.06) sw.hide(i); else sw.set(i, t.path.at(Math.min(1, u), P), u > 1 ? (1.06 - u) / 0.06 : 1);
           }
         });
         sw.commit();

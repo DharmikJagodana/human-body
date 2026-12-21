@@ -64,14 +64,15 @@ PALETTE = [
     (r'pulmonary vein', 'pulmonary_vein', '#d23a3a', 0.4, 1),
     (r'portal vein|portal', 'portal_vein', '#5a4fb0', 0.4, 1),
     (r'tooth', 'tooth', '#f3eee0', 0.25, 1),
+    (r'\bbone\b', 'bone', '#e8dfc8', 0.6, 1),   # bones filed outside the skeleton system (palatine, hyoid)
     (r'tongue', 'tongue', '#c8606a', 0.5, 1),
     (r'gingiva|lip', 'gum', '#d97f85', 0.5, 1),
     (r'liver|caudate lobe', 'liver', '#6e2420', 0.35, 1),
-    (r'biliary|bile|cystic duct|gallbladder', 'bile', '#4f8f3f', 0.4, 1),
+    (r'biliary|bile|cystic duct|hepatic duct|gallbladder', 'bile', '#4f8f3f', 0.4, 1),
     (r'pancrea', 'pancreas', '#e3c07a', 0.6, 1),
     (r'stomach', 'stomach', '#d9887a', 0.5, 1),
     (r'esophag|oesophag|pharyn', 'esophagus', '#d48a86', 0.5, 1),
-    (r'colon|cecum|caecum|rectum|appendix|anal|taenia|mesocolon|mesoappendix', 'colon', '#c48868', 0.55, 1),
+    (r'colon|cecum|caecum|rectum|appendix|\banal\b|taenia|mesocolon|mesoappendix', 'colon', '#c48868', 0.55, 1),   # \b: not "canaliculus"
     (r'duodenum|jejunum|ileum|ileocecal|mesentery|intestin', 'small_intestine', '#e3a28a', 0.5, 1),
     (r'salivary|parotid|submandibular gland|sublingual gland', 'gland', '#e2b28a', 0.6, 1),
     (r'kidney', 'kidney', '#8c2f2a', 0.4, 1),
@@ -82,17 +83,18 @@ PALETTE = [
     (r'thymus|thyroid gland|lymph', 'gland_pink', '#e7b9a6', 0.6, 1),
     (r'testis|epididym|penis|prostate|deferent|seminal|scrot|spermatic', 'reproductive', '#d58d8d', 0.55, 1),
     (r'white matter|corpus callosum|internal capsule|fornix|commissure|cerebral peduncle|peduncle', 'white_matter', '#efe4d6', 0.6, 1),
-    (r'retina', 'retina', '#c84a4a', 0.5, 1),
+    (r'\bretina\b', 'retina', '#c84a4a', 0.5, 1),   # not "retinaculum"
     (r'vitreous|anterior chamber|lens|cornea', 'eye_clear', '#cfe8f0', 0.05, 0.35),
     (r'iris', 'iris', '#5a3e24', 0.5, 1),
-    (r'sclera|eyeball|choroid|ciliar', 'sclera', '#f2eee6', 0.4, 1),
+    (r'choroid plexus', 'choroid_plexus', '#c9737a', 0.5, 1),
+    (r'sclera|eyeball|choroid(?! plexus)|ciliary (body|process|muscle)|ciliaris', 'sclera', '#f2eee6', 0.4, 1),
     (r'lacrimal', 'lacrimal', '#e8c0b0', 0.5, 1),
+    (r'ventricle of brain|lateral ventricle|third ventricle|fourth ventricle|aqueduct|central canal', 'csf', '#9fd0e6', 0.2, 0.5),
     (r'spinal cord|medulla oblongata|pons|midbrain|thalam|hypothal|mammillary|tuber cinereum|habenula|pineal|pituitary|geniculate|colliculus', 'deep_brain', '#e2c2b8', 0.55, 1),
     (r'nerve|ganglion|plexus|olfactory|optic chiasm|optic tract', 'nerve', '#f0cf48', 0.45, 1),
     (r'gyrus|lobe|cortex|cerebell|hippocamp|amygdal|insula|cuneus|precuneus|caudate|putamen|globus|claustrum|cerebr|brain|septum of telencephalon|stria|lamina terminalis', 'gray_matter', '#d6a4a0', 0.55, 1),
-    (r'choroid plexus|ventricle of brain|lateral ventricle|third ventricle|fourth ventricle|aqueduct', 'csf', '#9fd0e6', 0.2, 0.5),
     (r'bronch|trachea', 'airway', '#efd6c6', 0.5, 1),
-    (r'cartilage|meniscus|disc|epiglott|tarsal plate|articular', 'cartilage', '#bdd6dc', 0.35, 1),
+    (r'cartilage|meniscus|disc|epiglott|tarsal plate|articular|trochlea', 'cartilage', '#bdd6dc', 0.35, 1),
     (r'diaphragm', 'diaphragm', '#b0443c', 0.5, 1),
     (r'tendon|aponeurosis|ligament|fascia|retinaculum|tract|membrane|raphe|linea alba|tendinous|ring', 'tendon', '#e9dfc6', 0.4, 1),
 ]
@@ -330,11 +332,11 @@ def organ_groups():
     def inside(o, mn, mx, pad=0.06):
         b0, b1 = bounds([o]); return all(mn[k] - pad <= b0[k] and b1[k] <= mx[k] + pad for k in range(3))
     great = [o for o in objs if S(o) in ('arteries', 'veins') and inside(o, hmn, hmx) and re.search(r'aorta|pulmonary trunk|vena cava|pulmonary vein|pulmonary artery|brachiocephalic|subclavian|common carotid', L(o))]
-    head = [o for o in objs if S(o) == 'nervous' and centroid(o).z > 1.45 and not re.search(r'nerve|eye|retina|iris|vitreous|chamber|lacrimal|choroid$|ciliaris|trochlea|tendinous ring|sclera|lens', L(o))]
-    cer_art = [o for o in objs if S(o) == 'arteries' and re.search(r'cerebr|basilar|vertebral|communicating|cerebellar|callosomarginal|pericallosal|insular|choroidal|carotid', L(o)) and centroid(o).z > 1.42]
+    head = [o for o in objs if S(o) == 'nervous' and centroid(o).z > 1.45 and not re.search(r'nerve|eye|retina|iris|vitreous|chamber|lacrimal|choroid$|ciliaris|ciliary ganglion|cornea|trochlea|tendinous ring|sclera|lens', L(o))]
+    cer_art = [o for o in objs if S(o) == 'arteries' and re.search(r'cerebr|basilar|vertebral|communicating|cerebellar|callosomarginal|pericallosal|insular|choroidal|internal carotid', L(o)) and centroid(o).z > 1.42]
     R = lambda rx, systems=None: [o for o in objs if re.search(rx, L(o)) and (systems is None or S(o) in systems)]
     lungs = [o for o in objs if S(o) == 'respiratory' and not re.search(r'arytenoid|crico|thyro|epiglott|hyo|diaphragm', L(o))] + \
-            R(r'pulmonary') + R(r'^trachea$') + R(r'^diaphragm$')
+            [o for o in R(r'pulmonary') if not re.search(r'cusp|valve', L(o))] + R(r'^trachea$') + R(r'^diaphragm$')   # the pulmonary valve is the heart's
     larynx = R(r'arytenoid|crico|thyro|epiglott|vocal|aryepiglott|hyoid bone|thyrohyoid|conus elasticus') + R(r'thyroid gland') + \
              [o for o in R(r'^trachea$')]
     liver = R(r'^liver|hepatic|caudate lobe|biliary|gallbladder|cystic duct|bile duct|portal vein') 
@@ -347,7 +349,7 @@ def organ_groups():
     small = [o for o in small if not re.search(r'ileocolic|artery|vein', L(o)) or re.search(r'superior mesenteric', L(o))]
     large = R(r'colon|cecum|caecum|^appendix$|mesoappendix|rectum|anal sphincter|taenia|mesocolon|ileocecal|sigmoid', ('digestive',))
     kid = [o for o in objs if S(o) == 'urinary'] + [o for o in objs if S(o) in ('arteries', 'veins') and re.search(r'renal|suprarenal|abdominal aorta|inferior vena cava|common iliac', L(o))]
-    eye = [o for o in objs if re.search(r'^right .*(eye|retina|iris|vitreous|choroid|ciliaris|lacrimal|sclera|lens|cornea)|anterior chamber of right eyeball|right optic|right (superior|inferior|medial|lateral) rectus|right (superior|inferior) oblique$|trochlea of right', L(o)) and centroid(o).z > 1.45]
+    eye = [o for o in objs if re.search(r'^right .*(eye|retina|iris|vitreous|choroid|ciliaris|lacrimal|sclera|lens|cornea)|anterior chamber of right eyeball|right optic nerve|right (superior|inferior|medial|lateral) rectus|right (superior|inferior) oblique$|trochlea of right', L(o)) and centroid(o).z > 1.45 and not re.search(r'choroidal artery', L(o))]   # those supply the brain
     # Limbs are chosen by name as well as position: the hand hangs at hip height, and muscle names often read
     # "Long head of right biceps brachii" rather than starting with "Right".
     HAND = r'finger|thumb|pollicis|of right hand|carp|metacarp|palmar|hamate|capitate|lunate|pisiform|scaphoid|trapezi|triquetral|forearm|brachi|ulna|radius|humer|cubital|elbow|wrist'
@@ -360,7 +362,7 @@ def organ_groups():
     leg = [o for o in objs if centroid(o).z < 1.0 and centroid(o).x < -0.02 and S(o) in limb_sys
            and side_r(o) and id(o) not in in_arm and not re.search(HAND + '|' + PELVIC, L(o))]
     mouth = R(r'tooth|tongue|gingiva|mandible|maxilla|palatine bone|hyoid bone')
-    skull = R(r'^(frontal|occipital|sphenoid|ethmoid)( bone)?$|^(left|right) (parietal|temporal|zygomatic|nasal|maxilla|lacrimal|palatine|inferior nasal concha)( bone)?|^mandible$|^vomer$|tooth')
+    skull = R(r'^(frontal|occipital|sphenoid|ethmoid)( bone)?$|^(left|right) (parietal|temporal|zygomatic|nasal|maxilla|lacrimal|palatine|inferior nasal concha)( bone)?$|^mandible$|^vomer$|tooth')
     u = lambda x: list(dict.fromkeys(x))
     return {'heart': u(heart + great), 'brain': u(head + cer_art), 'lungs': u(lungs), 'larynx': u(larynx), 'liver': u(liver),
             'stomach': u(stomach), 'pancreas': u(pancreas), 'spleen': u(spleen), 'small_intestine': u(small),

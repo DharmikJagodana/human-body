@@ -1035,7 +1035,7 @@ def build_bone():
     for q in scatter_in(26, (Wx / 2 - 60, (Dy - CY1) / 2 - 60, Hz / 2 - 60), V((Wx / 2, (Dy + CY1) / 2 + 20, Hz / 2)), rng=rng):
         mr.sphere(q, rng.uniform(25, 40), seg=12, ring=8, rough=0.3, freq=2, seed=rng.randint(0, 50))
     mr.obj('red_marrow', m_mar)
-    rotate_all(rz=0)
+    rotate_all(rz=-60)   # three-quarter view: periosteum on the left, the cut face shows compact then spongy bone
     o = osteons[0]
     return [Lab('Osteon (Haversian system)', 'osteons', near=(osteons[4].x + 60, osteons[4].y - 120, Hz + 160)),
             Lab('Concentric lamellae', 'osteons', near=(osteons[1].x - 70, osteons[1].y - 90, Hz + 130)),

@@ -1,6 +1,8 @@
 // ATP synthase, the rotary motor. Protons flowing back across the membrane through subunit a turn the c-ring,
-// and the central stalk (γ, ε) turns with it inside the α₃β₃ head. The rotor moves in 120° steps, each split
-// into 80° and 40° substeps (Yasuda et al.); at each step one β subunit releases a new ATP. Mammalian c-rings
+// and the central stalk (γ, ε) turns with it inside the α₃β₃ head. The rotor moves in 120° steps; at each step
+// one β subunit releases a new ATP. The 80°/40° substeps drawn here were measured with the head running in
+// reverse (splitting ATP, Yasuda et al.); in synthesis the c₈ ring advances 45° per proton and an elastic
+// central stalk smooths those into the head's 120° steps, so treat the substeps as illustrative. Mammalian c-rings
 // have 8 subunits: about 8 protons per turn, 3 ATP per turn. Real speed is about 130 turns a second.
 import { centroid, smooth } from './kit.js';
 import { N_, t } from '../i18n/index.js';

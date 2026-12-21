@@ -8,7 +8,10 @@ const AV = p => (p < 0.35 ? 1 - smooth((p - 0.15) / 0.025) : smooth((p - 0.55) /
 const SL = p => smooth((p - 0.2) / 0.025) * (1 - smooth((p - 0.47) / 0.025));             // pulmonary, aortic
 const VENT = keys([[0, 0.85], [0.15, 1], [0.2, 1], [0.47, 0], [0.55, 0], [0.72, 0.8], [1, 0.85]]);   // 0 = end-systolic, 1 = end-diastolic
 const ATR = keys([[0, 0.75], [0.15, 0.3], [0.2, 0.32], [0.55, 1], [0.72, 0.62], [1, 0.75]]);
-const ECG = p => 0.15 * gauss(p, 0.045, 0.02) - 0.1 * gauss(p, 0.128, 0.006) + 1.05 * gauss(p, 0.142, 0.008) - 0.25 * gauss(p, 0.157, 0.007) + 0.3 * gauss(p, 0.38, 0.035);
+// ECG: the P wave comes at the end of the previous beat, ~80 ms before the atria squeeze; QRS (peak 75 ms)
+// precedes mitral closure; PR ~175 ms, QT ~330 ms (QTc ~360 at 72 bpm), T ending as the aortic valve closes.
+const ECG = p => 0.15 * (gauss(p, 0.9, 0.02) + gauss(p, -0.1, 0.02)) - 0.1 * gauss(p, 0.078, 0.006) + 1.05 * gauss(p, 0.09, 0.008)
+  - 0.25 * gauss(p, 0.105, 0.007) + 0.3 * gauss(p, 0.4, 0.03);
 const STATE = p => p < 0.15 ? N_('process.heart.atria_squeeze_last_blood_into')
   : p < 0.2 ? N_('process.heart.ventricles_start_squeeze_all_four')
   : p < 0.47 ? N_('process.heart.ventricles_push_blood_out_pulmonary')

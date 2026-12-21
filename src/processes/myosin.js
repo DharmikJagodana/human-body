@@ -6,7 +6,7 @@ import { centroid, pca, keys, smooth } from './kit.js';
 import { N_, t } from '../i18n/index.js';
 
 const LEVER = keys([[0, 0], [0.3, 0], [0.48, 1], [0.7, 1], [0.8, 0], [1, 0]]);         // 0 = post-stroke, 1 = cocked
-const NUC = p => (p < 0.15 ? 0 : p < 0.5 ? 1 : p < 0.85 ? 2 : 0);                          // none, ATP, ADP·Pi / ADP
+const NUC = p => (p < 0.15 ? 0 : p < 0.3 ? 1 : p < 0.82 ? 2 : 0);                          // none, ATP, ADP·Pi / ADP (as the captions say)
 const STATE = p => p < 0.15 ? N_('process.myosin.rigor_head_bound_actin_no')
   : p < 0.3 ? N_('process.myosin.atp_binds_head_which_lets')
   : p < 0.5 ? N_('process.myosin.recovery_stroke_atp_split_adp')
@@ -47,9 +47,12 @@ export default {
         const ang = -1.2 * LEVER(p);
         k.rotAbout(pivot, axis, ang, R);
         for (const r of rigs) r.set(R);
-        // the filament slides during the power stroke and stays put while the head is detached
-        const slide = p < 0.7 ? 0 : p < 0.8 ? smooth((p - 0.7) / 0.1) : 1;
-        actin.position.copy(tipPath).multiplyScalar(slide * size * 0.085);   // one monomer step; the pattern repeats, so the reset is invisible
+        // Seen from the head: while bound, actin cannot slip under it, so in the power stroke the lever drags the
+        // tail (the thick filament) instead. Between ATP binding and re-binding the head lets go (lifts off) and
+        // steps one actin subunit along. The pattern repeats each subunit, so the loop's reset is invisible.
+        const lift = smooth((p - 0.15) / 0.06) * (1 - smooth((p - 0.48) / 0.05));
+        const slide = smooth((p - 0.3) / 0.18);
+        actin.position.copy(tipPath).multiplyScalar(slide * size * 0.085).addScaledVector(down, lift * size * 0.07);
         const n = NUC(p);
         if (n === 0) nuc.hide(0); else nuc.set(0, sc, 1);
         nuc.mesh.material.color.set(n === 1 ? 0xffc94d : 0xff9f43);

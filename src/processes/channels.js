@@ -124,9 +124,10 @@ const STAGE = p => p < 0.17 ? N_('process.channels.3_na_bind_inside_cell')
   : p < 0.36 ? N_('process.channels.pump_flips_face_outside')
   : p < 0.5 ? N_('process.channels.3_na_released_outside_cell')
   : p < 0.62 ? N_('process.channels.2_k_bind_outside')
-  : p < 0.72 ? N_('process.channels.phosphate_released_locking_k_in')
+  : p < 0.67 ? N_('process.channels.phosphate_released_locking_k_in')
+  : p < 0.72 ? N_('process.channels.new_atp_binds')   // ATP binding drives the flip back and K⁺ release (Post-Albers cycle)
   : p < 0.8 ? N_('process.channels.pump_flips_back_face_inside')
-  : p < 0.94 ? N_('process.channels.2_k_released_inside_cell') : N_('process.channels.new_atp_binds');
+  : N_('process.channels.2_k_released_inside_cell');
 
 const pump = {
   title: N_('process.channels.sodium_potassium_pump'), rate: 1 / 800, period: 0.01,
@@ -178,7 +179,7 @@ const pump = {
         const o = OPEN(p);
         ua.uFront.value = o < 0 ? 0.3 : 0.7; ua.uGlow.value = 0.35 + 0.25 * Math.abs(o);
         rig.set(k.rotAbout(site, tiltAx, 0.025 * o, M));
-        const atp = p > 0.94 || p < 0.2 ? 0.6 : 0;
+        const atp = p > 0.67 || p < 0.2 ? 0.6 : 0;   // bound from just before the flip back until it hands over its phosphate
         for (const u of ud) u.uFlat.value.setRGB(atp * 0.6, atp * 0.45, atp * 0.1);
       },
       readout: {

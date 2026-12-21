@@ -64,8 +64,11 @@ const hexamer = {
 
 // ---------------------------------------------------------------- the islet over a meal
 const GLU = keys([[0, 5], [0.06, 5], [0.2, 7.8], [0.3, 8.2], [0.45, 6.6], [0.6, 5.1], [0.72, 4.5], [0.85, 4.8], [1, 5]]);
-const INS = keys([[0, 0.08], [0.06, 0.08], [0.1, 0.75], [0.13, 0.35], [0.28, 0.95], [0.4, 0.7], [0.55, 0.25], [0.65, 0.08], [1, 0.08]]);
-const GCG = keys([[0, 0.25], [0.1, 0.12], [0.55, 0.12], [0.7, 0.7], [0.8, 0.55], [0.95, 0.3], [1, 0.25]]);
+// After a meal insulin rises within minutes (gut hormones help) and peaks at 30-60 min; the sharp separate first
+// phase is seen when glucose rises suddenly (an IV glucose test), so here it is only a shoulder.
+const INS = keys([[0, 0.08], [0.06, 0.08], [0.1, 0.5], [0.13, 0.45], [0.28, 0.95], [0.4, 0.7], [0.55, 0.25], [0.65, 0.08], [1, 0.08]]);
+// glucagon is held down while glucose is high and creeps back as it returns to fasting; a large rise needs real hypoglycaemia
+const GCG = keys([[0, 0.25], [0.1, 0.12], [0.55, 0.12], [0.7, 0.36], [0.8, 0.33], [0.95, 0.27], [1, 0.25]]);
 
 const islet = {
   title: N_('process.insulin.blood_sugar_after_meal'), rate: 540, period: 10800,
@@ -115,8 +118,9 @@ const islet = {
         }
         gl.commit();
         const ins = INS(p), gcg = GCG(p);
-        for (const u of ub) u.uFlat.value.setRGB(0.5 * ins, 0.35 * ins, 0.05 * ins);
-        for (const u of ua) u.uFlat.value.setRGB(0.1 * gcg, 0.25 * gcg, 0.55 * gcg);
+        // each cell type glows in its own colour: beta green, alpha red
+        for (const u of ub) u.uFlat.value.setRGB(0.12 * ins, 0.5 * ins, 0.12 * ins);
+        for (const u of ua) u.uFlat.value.setRGB(0.6 * gcg, 0.1 * gcg, 0.1 * gcg);
       },
       readout: {
         note: N_('process.insulin.3_hours_after_meal'),
@@ -124,7 +128,7 @@ const islet = {
         series: [
           { label: N_('process.insulin.glucose_mmol_l'), color: '#ffffff', fn: GLU, min: 3.5, max: 9 },
           { label: N_('process.insulin.insulin'), color: '#ffc94d', fn: INS, min: 0, max: 1.1 },
-          { label: N_('process.insulin.glucagon'), color: '#7cc6ff', fn: GCG, min: 0, max: 1.1 },
+          { label: N_('process.insulin.glucagon'), color: '#ff7a7a', fn: GCG, min: 0, max: 1.1 },
         ],
         status: p => p < 0.06 ? N_('process.insulin.fasting_glucose_about_5_mmol')
           : p < 0.15 ? N_('process.insulin.glucose_meal_arrives_beta_cells')
