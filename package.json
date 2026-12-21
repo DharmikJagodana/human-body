@@ -23,7 +23,8 @@
     "contrast": "node scripts/contrast.mjs",
     "lint:strings": "node scripts/lint-strings.mjs",
     "verify": "node scripts/verify-site.mjs",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "og-cards": "node scripts/og-cards.mjs"
   },
   "engines": {
     "node": ">=20"

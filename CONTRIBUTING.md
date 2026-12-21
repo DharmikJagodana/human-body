@@ -24,7 +24,7 @@ Node 20 or newer. No backend: the site is static files.
 | `src/processes/` | Processes (a heartbeat, a breath…) that move a model's real parts |
 | `src/modules/explore.js` | The zoom explorer, steps and tours |
 | `src/modules/gallery.js` | The home page, tours and library |
-| `src/i18n/` | `t()`, the language list and one strings file per language |
+| `src/i18n/` | `t()` / `tx()`, the language list, content keys (`datakeys.js`) and one strings file per language, English included |
 | `src/router.js` | Page addresses, with a language prefix for languages other than English |
 | `scripts/prerender.mjs` | Static pages, sitemap, `robots.txt`, `llms.txt` (runs after `vite build`) |
 | `public/models/` | Finished `.glb` models, catalogs and `thumbs.json` previews |
@@ -47,12 +47,22 @@ Node 20 or newer. No backend: the site is static files.
 
 ## Text and translation
 
-All text a reader sees is written in English and passes through `t()` from `src/i18n/index.js`, so it can be
-translated. Write `t('Loading {name}…', { name })` where text is shown; where text is defined in a table and shown
-elsewhere, mark it with `N_('…')` and call `t()` where it is shown. Build sentences with `{placeholders}`, never by
-joining pieces, since word order differs between languages. Catalog text, steps and tours are picked up
-automatically. Run `npm run i18n` to check; open any page with `?pseudo` in development to see untranslated text
-(everything translated shows in ⟦brackets⟧). To add or correct a language, see "Languages" in `README.md`.
+Every piece of text a reader sees has a translation key; English is one language among the others.
+
+- **Interface text** (buttons, headings, messages, chart labels) is a named key whose English lives in
+  `src/i18n/locales/en.json`: `"explore.play_steps": "Play the {n} steps"`. Show it with `t('explore.play_steps', { n })`;
+  where it sits in a table and is shown elsewhere, write `N_('explore.play_steps')` there and `t()` where it is shown.
+  In `index.html`, `data-i18n="key"` on the element and `data-i18n-attr="aria-label:key,title:key"` for labels.
+  Name keys `<area>.<what_it_says>` (`app`, `explore`, `gallery`, `seo`, `process.heart`, `common` for shared ones).
+- **Content** (catalog items, body systems, walkthrough steps, tours) keeps its English where it is written and is
+  shown with `tr(item, 'summary')` / `tx(text)`. Its keys say where it comes from (`item.heart.summary`,
+  `step.heart.2.text`, `tour.oxygen.blurb`; see `src/i18n/datakeys.js`).
+
+Build sentences with `{placeholders}`, never by joining pieces, so word order can change. After changing text, run
+`npm run i18n -- --sync`: it adds new keys for translators, drops removed ones, and empties a translation whose English
+changed (recorded in `src/i18n/source.json`), so nothing goes quietly out of date. In development, open any page with
+`?pseudo` to see untranslated text (everything translated shows in ⟦brackets⟧). To add or correct a language, see
+"Languages" in `README.md`.
 `npm run check` fails on any visible text that skips translation and names the file and line. If a string really is
 never shown (a part name used to find a mesh, say), end its line with `// i18n-ignore: <why>`.
 

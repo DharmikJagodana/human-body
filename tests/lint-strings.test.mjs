@@ -13,15 +13,18 @@ test('catches untranslated text', () => {
     `const STATUS = ['The heart fills with blood.'];`,
     `caption({ title: 'Tour complete' });`,
     `x.setAttribute('aria-label', 'Close the panel');`,
-    `t(cond ? 'a' : 'b', 'Second argument text here');`,
+    `t(cond ? 'app.close' : 'common.details', 'Second argument text here');`,
+    `el('p', 'lead', t('Hello there, reader'));`,           // English instead of a key
+    `const S = [N_('The heart fills with blood.')];`,
+    `b.textContent = t('explore.no_such_key_anywhere');`.replace('explore.no_such_key_anywhere', 'Play the steps'),
   ]) assert.equal(lint(code).length, 1, code);
 });
 
 test('accepts translated text and code', () => {
   for (const code of [
-    `el('p', 'lead', t('Hello there, reader'));`,
-    `const S = [N_('The heart fills with blood.')];`,
-    `b.textContent = t(on ? 'Pause motion' : 'Play motion');`,
+    `el('p', 'lead', t('common.details'));`,
+    `const S = [N_('app.close')];`,
+    `b.textContent = t(on ? 'app.close' : 'common.details');`,
     `document.querySelector('#panel input[type=search]');`,
     `el('button', 'btn ghost more');`,
     `import x from './Some Module.js';`,
@@ -45,5 +48,5 @@ test('prose detection', () => {
 test('index.html: text and labels need data-i18n', () => {
   assert.equal(lintHtml('/x/index.html', '<body><p>Loading models</p></body>').length, 1);
   assert.equal(lintHtml('/x/index.html', '<body><button aria-label="Close panel"></button></body>').length, 1);
-  assert.deepEqual(lintHtml('/x/index.html', '<body><p data-i18n>Loading models</p><button aria-label="Close" data-i18n-attr="aria-label"></button></body>'), []);
+  assert.deepEqual(lintHtml('/x/index.html', '<body><p data-i18n="page.loading_models">Loading models</p><button aria-label="Close" data-i18n-attr="aria-label:app.close"></button></body>'), []);
 });

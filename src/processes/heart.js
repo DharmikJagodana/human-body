@@ -9,16 +9,16 @@ const SL = p => smooth((p - 0.2) / 0.025) * (1 - smooth((p - 0.47) / 0.025));   
 const VENT = keys([[0, 0.85], [0.15, 1], [0.2, 1], [0.47, 0], [0.55, 0], [0.72, 0.8], [1, 0.85]]);   // 0 = end-systolic, 1 = end-diastolic
 const ATR = keys([[0, 0.75], [0.15, 0.3], [0.2, 0.32], [0.55, 1], [0.72, 0.62], [1, 0.75]]);
 const ECG = p => 0.15 * gauss(p, 0.045, 0.02) - 0.1 * gauss(p, 0.128, 0.006) + 1.05 * gauss(p, 0.142, 0.008) - 0.25 * gauss(p, 0.157, 0.007) + 0.3 * gauss(p, 0.38, 0.035);
-const STATE = p => p < 0.15 ? N_('The atria squeeze the last blood into the ventricles. Tricuspid and mitral valves open.')
-  : p < 0.2 ? N_('The ventricles start to squeeze. All four valves are shut: the “lub”.')
-  : p < 0.47 ? N_('The ventricles push blood out. Pulmonary and aortic valves open.')
-  : p < 0.55 ? N_('The ventricles relax. All four valves are shut: the “dub”.')
-  : N_('The ventricles fill from the atria. Tricuspid and mitral valves open.');
+const STATE = p => p < 0.15 ? N_('process.heart.atria_squeeze_last_blood_into')
+  : p < 0.2 ? N_('process.heart.ventricles_start_squeeze_all_four')
+  : p < 0.47 ? N_('process.heart.ventricles_push_blood_out_pulmonary')
+  : p < 0.55 ? N_('process.heart.ventricles_relax_all_four_valves')
+  : N_('process.heart.ventricles_fill_atria_tricuspid_mitral');
 
 const quant = (a, q) => [...a].sort((x, y) => x - y)[Math.floor(q * (a.length - 1))];
 
 export default {
-  title: N_('Cardiac cycle'), rate: 1 / 3, period: 0.83,
+  title: N_('process.heart.cardiac_cycle'), rate: 1 / 3, period: 0.83,
   setup(k) {
     const { V } = k;
     const one = rx => k.one(rx), C = m => k.center(m);
@@ -121,10 +121,10 @@ export default {
         sw.blue.commit(); sw.red.commit();
       },
       readout: {
-        note: N_('72 beats a minute'),
+        note: N_('process.heart.72_beats_minute'),
         series: [
-          { label: N_('ECG'), color: '#ff6b9d', fn: ECG, min: -0.35, max: 1.12 },
-          { label: N_('Left ventricle volume'), color: '#9d8fff', fn: p => 50 + 70 * VENT(p), min: 40, max: 130 },
+          { label: N_('process.heart.ecg'), color: '#ff6b9d', fn: ECG, min: -0.35, max: 1.12 },
+          { label: N_('process.heart.left_ventricle_volume'), color: '#9d8fff', fn: p => 50 + 70 * VENT(p), min: 40, max: 130 },
         ],
         status: STATE,
         windows: { 0: [0.55, 1], 1: [0.2, 0.47], 2: [0.55, 1], 3: [0.2, 0.47], 4: [0.47, 1], 5: [0, 1] },

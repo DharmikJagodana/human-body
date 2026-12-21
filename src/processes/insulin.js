@@ -11,15 +11,15 @@ import { N_, t } from '../i18n/index.js';
 // ---------------------------------------------------------------- hexamer → monomers
 const stage = p => (p < 0.14 ? 0 : p < 0.3 ? 1 : p < 0.52 ? 2 : p < 0.88 ? 3 : 4);
 const STATUS = [
-  N_('In the beta cell’s granule: six insulins packed around two zinc ions (a hexamer), a stable way to store it.'),
-  N_('Released into the blood, the hexamer is diluted and the zinc ions drift away.'),
-  N_('Without zinc it comes apart into three dimers.'),
-  N_('The dimers split into single insulins, the active form that binds the insulin receptor on muscle, fat and liver cells.'),
-  N_('Starting again.'),
+  N_('process.insulin.in_beta_cell_s_granule'),
+  N_('process.insulin.released_into_blood_hexamer_diluted'),
+  N_('process.insulin.without_zinc_comes_apart_into'),
+  N_('process.insulin.dimers_split_into_single_insulins'),
+  N_('process.insulin.starting_again'),
 ];
 
 const hexamer = {
-  title: N_('Hexamer to monomers'), rate: 1, period: 12, timeText: N_('Not to time'),
+  title: N_('process.insulin.hexamer_monomers'), rate: 1, period: 12, timeText: N_('common.not_time'),
   setup(k) {
     const { V, THREE } = k;
     const zinc = k.one(/zinc/), chains = k.find(/insulin/);
@@ -54,8 +54,8 @@ const hexamer = {
         }
       },
       readout: {
-        series: [{ label: N_('Separate pieces'), color: '#ff6b9d', fn: p => [1, 1, 3, 6, 1][stage(p)], min: 0, max: 7 }],
-        xLabel: N_('hexamer → dimers → single insulins'),
+        series: [{ label: N_('process.insulin.separate_pieces'), color: '#ff6b9d', fn: p => [1, 1, 3, 6, 1][stage(p)], min: 0, max: 7 }],
+        xLabel: N_('process.insulin.hexamer_dimers_single_insulins'),
         status: p => STATUS[stage(p)],
       },
     };
@@ -68,7 +68,7 @@ const INS = keys([[0, 0.08], [0.06, 0.08], [0.1, 0.75], [0.13, 0.35], [0.28, 0.9
 const GCG = keys([[0, 0.25], [0.1, 0.12], [0.55, 0.12], [0.7, 0.7], [0.8, 0.55], [0.95, 0.3], [1, 0.25]]);
 
 const islet = {
-  title: N_('Blood sugar after a meal'), rate: 540, period: 10800,
+  title: N_('process.insulin.blood_sugar_after_meal'), rate: 540, period: 10800,
   setup(k) {
     const { V, THREE } = k;
     const comps = m => (m ? k.components(m).map(q => ({ c: q.center.clone().applyMatrix4(k.rel(m)), r: (q.geometry.computeBoundingSphere(), q.geometry.boundingSphere.radius) })) : []);
@@ -119,18 +119,18 @@ const islet = {
         for (const u of ua) u.uFlat.value.setRGB(0.1 * gcg, 0.25 * gcg, 0.55 * gcg);
       },
       readout: {
-        note: N_('3 hours after a meal'),
-        xLabel: N_('meal → 3 hours'),
+        note: N_('process.insulin.3_hours_after_meal'),
+        xLabel: N_('process.insulin.meal_3_hours'),
         series: [
-          { label: N_('Glucose (mmol/L)'), color: '#ffffff', fn: GLU, min: 3.5, max: 9 },
-          { label: N_('Insulin'), color: '#ffc94d', fn: INS, min: 0, max: 1.1 },
-          { label: N_('Glucagon'), color: '#7cc6ff', fn: GCG, min: 0, max: 1.1 },
+          { label: N_('process.insulin.glucose_mmol_l'), color: '#ffffff', fn: GLU, min: 3.5, max: 9 },
+          { label: N_('process.insulin.insulin'), color: '#ffc94d', fn: INS, min: 0, max: 1.1 },
+          { label: N_('process.insulin.glucagon'), color: '#7cc6ff', fn: GCG, min: 0, max: 1.1 },
         ],
-        status: p => p < 0.06 ? N_('Fasting: glucose about 5 mmol/L. Beta cells (gold) release a trickle of insulin.')
-          : p < 0.15 ? N_('Glucose from the meal arrives. Beta cells fire off their ready granules: the first-phase burst of insulin.')
-          : p < 0.5 ? N_('Second phase: insulin keeps flowing while glucose is high, so muscle, fat and liver take glucose up.')
-          : p < 0.65 ? N_('Glucose is back near 5 mmol/L and insulin falls.')
-          : N_('Glucose dips a little: alpha cells (blue) release glucagon, telling the liver to release glucose.'),
+        status: p => p < 0.06 ? N_('process.insulin.fasting_glucose_about_5_mmol')
+          : p < 0.15 ? N_('process.insulin.glucose_meal_arrives_beta_cells')
+          : p < 0.5 ? N_('process.insulin.second_phase_insulin_keeps_flowing')
+          : p < 0.65 ? N_('process.insulin.glucose_back_near_5_mmol')
+          : N_('process.insulin.glucose_dips_little_alpha_cells'),
       },
     };
   },

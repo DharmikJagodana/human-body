@@ -7,11 +7,11 @@ import { N_, t } from '../i18n/index.js';
 
 const ANGLE = keys([[0, 5], [0.1, 5], [0.4, 130], [0.55, 130], [0.9, 5], [1, 5]]);
 const FLEXORS = keys([[0, 0.05], [0.1, 0.3], [0.25, 1], [0.4, 0.85], [0.55, 0.75], [0.7, 0.55], [0.9, 0.2], [1, 0.05]]);
-const PHASE = p => p < 0.1 ? N_('Arm straight.') : p < 0.4 ? N_('Lifting: the biceps, brachialis and brachioradialis shorten and pull the forearm up.')
-  : p < 0.55 ? N_('Holding: the flexors stay on to keep the weight up.') : p < 0.9 ? N_('Lowering: the same muscles lengthen under control, braking the forearm.') : N_('Arm straight again.');
+const PHASE = p => p < 0.1 ? N_('process.arm.arm_straight') : p < 0.4 ? N_('process.arm.lifting_biceps_brachialis_brachioradialis_shorten')
+  : p < 0.55 ? N_('process.arm.holding_flexors_stay_on_keep') : p < 0.9 ? N_('process.arm.lowering_same_muscles_lengthen_under') : N_('process.arm.arm_straight_again');
 
 export default {
-  title: N_('Bending the elbow'), rate: 1, period: 4,
+  title: N_('process.arm.bending_elbow'), rate: 1, period: 4,
   setup(k) {
     const { V, THREE } = k;
     const hum = k.byLabel('Right humerus');
@@ -59,10 +59,10 @@ export default {
         for (const u of ext) u.uFlat.value.copy(pink).multiplyScalar(0.08);
       },
       readout: {
-        note: N_('one curl ≈ 4 s'),
+        note: N_('process.arm.one_curl_4_s'),
         series: [
-          { label: N_('Elbow angle (°)'), color: '#9d8fff', fn: ANGLE, min: -10, max: 145 },
-          { label: N_('Biceps working'), color: '#ff6b9d', fn: FLEXORS, min: -0.05, max: 1.15 },
+          { label: N_('process.arm.elbow_angle'), color: '#9d8fff', fn: ANGLE, min: -10, max: 145 },
+          { label: N_('process.arm.biceps_working'), color: '#ff6b9d', fn: FLEXORS, min: -0.05, max: 1.15 },
         ],
         status: PHASE,
       },

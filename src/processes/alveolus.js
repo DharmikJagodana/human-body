@@ -7,7 +7,7 @@ import { N_, t } from '../i18n/index.js';
 const PO2 = x => 40 + 60 * (1 - Math.exp(-x / 0.09));   // mmHg in the blood along the capillary (West)
 
 export default {
-  title: N_('Gas exchange'), rate: 0.25, period: 0.75,
+  title: N_('process.alveolus.gas_exchange'), rate: 0.25, period: 0.75,
   setup(k) {
     const { V, THREE } = k;
     const capMesh = k.one(/capillaries/), rbcMesh = k.one(/red blood cells/);
@@ -74,12 +74,12 @@ export default {
         o2.commit(); co2.commit();
       },
       readout: {
-        note: N_('about 0.75 s in each capillary'),
-        xLabel: N_('along the capillary →'),
-        series: [{ label: N_('Oxygen in the blood (mmHg)'), color: '#ff6b9d', fn: PO2, min: 30, max: 110 }],
-        guides: [{ y: 100, label: N_('air in the alveolus: 100') }],
+        note: N_('process.alveolus.about_0_75_s_in'),
+        xLabel: N_('common.along_capillary'),
+        series: [{ label: N_('process.alveolus.oxygen_in_blood_mmhg'), color: '#ff6b9d', fn: PO2, min: 30, max: 110 }],
+        guides: [{ y: 100, label: N_('process.alveolus.air_in_alveolus_100') }],
         cursor: p => p,
-        status: () => N_('Red cells arrive dark with 40 mmHg of oxygen and leave bright red at about 100 mmHg; carbon dioxide (violet) leaves into the air.'),
+        status: () => N_('process.alveolus.red_cells_arrive_dark_40'),
         windows: { 3: [0, 1] },
       },
     };

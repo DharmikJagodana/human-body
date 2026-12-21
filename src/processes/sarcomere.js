@@ -8,7 +8,7 @@ const CA = keys([[0, 0.05], [0.06, 0.05], [0.12, 1], [0.3, 0.45], [0.55, 0.08], 
 const SHORT = keys([[0, 0], [0.1, 0], [0.38, 1], [0.48, 1], [0.85, 0], [1, 0]]);
 
 export default {
-  title: N_('Contraction (one twitch)'), rate: 1 / 10, period: 0.3,
+  title: N_('process.sarcomere.contraction_one_twitch'), rate: 1 / 10, period: 0.3,
   setup(k) {
     const z = k.one(/z disc/), heads = k.one(/myosin heads/), titin = k.one(/titin/);
     const zp = k.pts(z, 3000), c = centroid(zp), ax = pca(zp).axes[0].dir;
@@ -27,14 +27,14 @@ export default {
         for (const m of k.find(/actin/)) m.material.userData.proc?.uFlat.value.setRGB(0.05 * ca, 0.18 * ca, 0.12 * ca);
       },
       readout: {
-        note: N_('one twitch ≈ 0.3 s'),
+        note: N_('process.sarcomere.one_twitch_0_3_s'),
         series: [
-          { label: N_('Calcium'), color: '#9d8fff', fn: CA, min: -0.05, max: 1.1 },
-          { label: N_('Shortening (2.5 → 2.0 µm)'), color: '#ff6b9d', fn: SHORT, min: -0.05, max: 1.1 },
+          { label: N_('process.sarcomere.calcium'), color: '#9d8fff', fn: CA, min: -0.05, max: 1.1 },
+          { label: N_('process.sarcomere.shortening_2_5_2_0'), color: '#ff6b9d', fn: SHORT, min: -0.05, max: 1.1 },
         ],
-        status: p => (p < 0.1 ? N_('A nerve impulse arrives: calcium floods out of the sarcoplasmic reticulum.')
-          : p < 0.45 ? N_('Calcium uncovers actin. Myosin heads grab, pull and let go, over and over: the thin filaments slide to the middle.')
-          : N_('Calcium is pumped away; the heads let go and titin springs the sarcomere back.')),
+        status: p => (p < 0.1 ? N_('process.sarcomere.nerve_impulse_arrives_calcium_floods')
+          : p < 0.45 ? N_('process.sarcomere.calcium_uncovers_actin_myosin_heads')
+          : N_('process.sarcomere.calcium_pumped_away_heads_let')),
         windows: { 3: [0.1, 0.45], 4: [0.45, 0.9] },
       },
     };

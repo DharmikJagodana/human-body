@@ -21,7 +21,7 @@ const hasWebGL = (() => { try { const c = document.createElement('canvas'); retu
 if (!hasWebGL) {   // the page's own text (pre-rendered) stays readable; say why there is no 3D view
   const p = document.createElement('p'); p.className = 'nowebgl';
   $('stage').append(p); $('loading').hidden = true;
-  initI18n(langFromPath()).then(() => { p.textContent = t('This 3D view needs WebGL, which this browser or device has turned off. The text of this page is below.'); });
+  initI18n(langFromPath()).then(() => { p.textContent = t('app.3d_view_needs_webgl_which'); });
   throw new Error('WebGL is not available');
 }
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -65,7 +65,7 @@ function showProgress() {
   if (!busy) { el.hidden = true; return; }
   const done = vals.reduce((a, p) => a + p.done, 0), total = vals.reduce((a, p) => a + (p.total || 0), 0);
   el.hidden = false;
-  el.textContent = t('Loading 3D models… {done} of {total} MB', { done: (done / 1e6).toFixed(1), total: (total / 1e6).toFixed(1) });
+  el.textContent = t('app.loading_3d_models_done_total', { done: (done / 1e6).toFixed(1), total: (total / 1e6).toFixed(1) });
 }
 const onProg = name => e => { progress[name] = { done: e.loaded, total: e.total || e.loaded * 1.2 }; showProgress(); };
 function finish(name, g) { progress[name].done = progress[name].total = progress[name].total || 1; showProgress(); return g; }
@@ -194,13 +194,13 @@ function caption(c) {
   const row = mk('div', 'cap-nav');
   if (c.nav) {
     const { i, n } = c.nav;
-    const prev = btn('‹', t('Previous step'), c.nav.prev, '', 'prev'); prev.disabled = i <= 0;
+    const prev = btn('‹', t('app.previous_step'), c.nav.prev, '', 'prev'); prev.disabled = i <= 0;
     const dots = mk('span', 'cap-dots'); dots.setAttribute('aria-hidden', 'true');
     for (let k = 0; k < n; k++) dots.append(mk('i', k === i ? 'on' : k < i ? 'past' : ''));
-    const last = c.nav.lastLabel || t('Done');
-    row.append(prev, dots, btn(i >= n - 1 ? last : '›', i >= n - 1 ? last : t('Next step'), c.nav.next, i >= n - 1 ? 'wide' : '', 'next'));
+    const last = c.nav.lastLabel || t('common.done');
+    row.append(prev, dots, btn(i >= n - 1 ? last : '›', i >= n - 1 ? last : t('app.next_step'), c.nav.next, i >= n - 1 ? 'wide' : '', 'next'));
   }
-  if (c.close) row.append(btn('×', c.closeLabel || t('Close'), c.close, 'x'));
+  if (c.close) row.append(btn('×', c.closeLabel || t('app.close'), c.close, 'x'));
   if (row.children.length) box.append(row);
   if (had) (box.querySelector(`[data-k="${had}"]:not(:disabled)`) || box.querySelector('[data-k=next]') || box.querySelector('[data-k=x]'))?.focus();
 }
@@ -209,7 +209,7 @@ function headline(title, sub = '') { caption(title ? { title, text: sub } : null
 /** Fill the sheet: crumbs and actions (nodes), and tabs [{id, label, nodes}]; empty tabs are left out. */
 /** After a rebuild removes the focused control, put focus on the page heading instead of losing it. */
 function refocus() { const h = $('title'); if (!document.body.classList.contains('home-mode') && h) h.focus({ preventScroll: true }); }
-function sheet({ crumbs = [], actions = [], tabs = [], active = null, more: moreLabel = t('Details') } = {}) {
+function sheet({ crumbs = [], actions = [], tabs = [], active = null, more: moreLabel = t('common.details') } = {}) {
   const had = $('panel').contains(document.activeElement) || $('rail').contains(document.activeElement);
   $('crumbs').replaceChildren(...crumbs); $('crumbs').hidden = !crumbs.length;
   const more = mk('button', 'btn ghost more', moreLabel); more.type = 'button'; more.addEventListener('click', () => openSheet(true));
@@ -242,7 +242,7 @@ function openSheet(on) {
   if (!mobile.matches && on) return;
   $('panel').classList.toggle('open', on);
   $('grab').setAttribute('aria-expanded', String(on));
-  $('grab').setAttribute('aria-label', on ? t('Hide details') : t('Show details'));
+  $('grab').setAttribute('aria-label', on ? t('app.hide_details') : t('common.show_details'));
 }
 $('grab').addEventListener('click', () => openSheet(!$('panel').classList.contains('open')));
 { // swipe the sheet up or down by its handle or heading
@@ -266,12 +266,12 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function setPlaying(on) {
   state.playing = on;
   const b = $('play'); b.classList.toggle('paused', !on);
-  b.setAttribute('aria-label', on ? t('Pause motion') : t('Play motion')); b.title = b.getAttribute('aria-label');
+  b.setAttribute('aria-label', on ? t('common.pause_motion') : t('app.play_motion')); b.title = b.getAttribute('aria-label');
 }
 $('play').addEventListener('click', () => setPlaying(!state.playing));
 if (reduced) setPlaying(false);   // motion waits for the play button
 const SPEEDS = [0.5, 1, 2];
-function setSpeed(v) { state.speed = v; const b = $('speed'); b.textContent = (v === 0.5 ? '½' : v) + '×'; b.setAttribute('aria-label', t('Speed {s}', { s: b.textContent })); }
+function setSpeed(v) { state.speed = v; const b = $('speed'); b.textContent = (v === 0.5 ? '½' : v) + '×'; b.setAttribute('aria-label', t('app.speed_s', { s: b.textContent })); }
 $('speed').addEventListener('click', () => setSpeed(SPEEDS[(SPEEDS.indexOf(state.speed) + 1) % SPEEDS.length]));
 $('xray').addEventListener('click', () => {
   state.xray = !state.xray; $('xray').setAttribute('aria-pressed', String(state.xray));
@@ -335,7 +335,7 @@ async function route() {
     await m.init(ctx);
   } catch (err) {
     console.error(err);
-    $('loading').hidden = false; $('loading').textContent = t('This view could not load: {error}. Reload the page to try again.', { error: err.message });
+    $('loading').hidden = false; $('loading').textContent = t('app.view_could_not_load_error', { error: err.message });
     return;
   }
   if (token !== loadToken) { scene.remove(root); return; }
@@ -392,21 +392,21 @@ canvas.addEventListener('keydown', e => {
 });
 
 const KEYS = [
-  [['←', '→', '↑', '↓'], N_('Turn the model (the 3D view must have focus; Shift turns faster)')],
-  [['+', '−'], N_('Zoom in and out')],
-  [['K'], N_('Pause or play the motion')], [['S'], N_('Change the speed')], [['X'], N_('X-ray: see through')], [['L'], N_('Show or hide labels')],
-  [['R'], N_('Reset the view')], [['[', ']'], N_('Previous and next step')], [['/'], N_('Search')], [['T'], N_('Light or dark theme')],
-  [[N_('Esc')], N_('Close the step card or details')], [['?'], N_('Show these shortcuts')],
+  [['←', '→', '↑', '↓'], N_('app.turn_model_3d_view_must')],
+  [['+', '−'], N_('app.zoom_in_out')],
+  [['K'], N_('app.pause_play_motion')], [['S'], N_('app.change_speed')], [['X'], N_('common.x_ray_see_through')], [['L'], N_('app.show_hide_labels')],
+  [['R'], N_('app.reset_view')], [['[', ']'], N_('app.previous_next_step')], [['/'], N_('app.search')], [['T'], N_('app.light_dark_theme')],
+  [[N_('app.esc')], N_('app.close_step_card_details')], [['?'], N_('app.show_these_shortcuts')],
 ];
 let keyDialog = null;
 function showKeys() {
   if (!keyDialog) {
     keyDialog = mk('dialog', 'keyhelp'); keyDialog.setAttribute('aria-labelledby', 'keyhelp-title');
-    const h = mk('h2', '', t('Keyboard shortcuts')); h.id = 'keyhelp-title';
+    const h = mk('h2', '', t('common.keyboard_shortcuts')); h.id = 'keyhelp-title';
     const dl = mk('dl');
     for (const [ks, what] of KEYS) { const dt = mk('dt'); for (const k of ks) dt.append(mk('kbd', '', t(k))); dl.append(dt, mk('dd', '', t(what))); }
-    const p = mk('p', 'keyhelp-tip', t('Tab moves between controls; Enter or Space presses them. On the 3D view, every part named on screen can also be reached from the details panel.'));
-    const close = mk('button', 'btn ghost', t('Close')); close.type = 'button'; close.addEventListener('click', () => keyDialog.close());
+    const p = mk('p', 'keyhelp-tip', t('app.tab_moves_between_controls_enter'));
+    const close = mk('button', 'btn ghost', t('app.close')); close.type = 'button'; close.addEventListener('click', () => keyDialog.close());
     keyDialog.append(h, dl, p, close); document.body.append(keyDialog);
   }
   keyDialog.showModal();
@@ -423,7 +423,7 @@ $('skip').addEventListener('click', e => {   // past the header, to this page's 
 function applyTheme(th, save) {
   document.documentElement.dataset.theme = th;
   document.querySelector('meta[name=theme-color]').content = th === 'light' ? '#f2f1f8' : '#100e22';
-  const label = th === 'light' ? t('Switch to dark theme') : t('Switch to light theme');
+  const label = th === 'light' ? t('app.switch_dark_theme') : t('common.switch_light_theme');
   $('themeBtn').setAttribute('aria-label', label); $('themeBtn').title = label;
   if (save) try { localStorage.setItem('theme', th); } catch {}
   dispatchEvent(new Event('hb:theme'));
@@ -464,7 +464,7 @@ addEventListener('keydown', e => {
 function languageMenu() {
   if (LANGS.length < 2) return;
   const wrap = mk('label', 'lang'), sel = mk('select');
-  wrap.append(mk('span', 'sr', t('Language')), sel);
+  wrap.append(mk('span', 'sr', t('app.language')), sel);
   for (const L of LANGS) { const o = mk('option', '', L.name); o.value = L.code; o.lang = L.code; o.selected = L.code === getLang(); sel.append(o); }
   sel.addEventListener('change', () => { location.href = inLanguage(sel.value); });
   $('toprest').prepend(wrap);

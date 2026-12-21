@@ -1,11 +1,12 @@
-// Fails when text a reader could see is written straight into the code instead of going through t() or N_().
-// Every visible word must be translatable (see "Text and translation" in CONTRIBUTING.md).
+// Fails when text a reader could see is written straight into the code instead of a translation key.
+// Every visible word must be translatable (see "Text and translation" in CONTRIBUTING.md): interface text is a key
+// (t('explore.play_steps'), N_('…') in tables) whose English lives in src/i18n/locales/en.json.
 //
 //   npm run lint:strings
 //
 // How it decides: it parses every file in src/ and looks at each string and template literal. One that reads like
 // words (a capital letter, or several words) is an error unless it is
-//   - inside t(…) or N_(…)
+//   - a key inside t(…) or N_(…) (English written there is an error too: it must be a key)
 //   - something the program uses rather than shows: an import, a CSS selector or class name, an event or attribute
 //     name, a key in an object, a regex, a URL, a console/Error message for developers, a DOM id …
 //   - on a line ending with, or below a line holding, the comment  // i18n-ignore: <why>
@@ -16,6 +17,8 @@ import * as acorn from 'acorn';
 import * as walk from 'acorn-walk';
 
 const ROOT = new URL('..', import.meta.url).pathname;
+const EN = JSON.parse(readFileSync(join(ROOT, 'src/i18n/locales/en.json'), 'utf8'));
+const KEY = /^[a-z][a-z0-9_]*(\.[a-z0-9_-]+)+$/;
 const SKIP_FILES = ['src/i18n/index.js',   // the translation layer itself
   'src/steps.js'];                          // data: every step and tour string is collected by npm run i18n and shown through t()
 
@@ -71,6 +74,9 @@ export function lintJs(file, src = readFileSync(file, 'utf8')) {
         if (n && SAFE_CALLS.has(n)) {
           // t()/N_() only cover their first argument; for el(tag, cls, text) only the third argument is text
           if ((n === 't' || n === 'N_') && a.arguments[0] !== child && !isInside(a.arguments[0], child)) break;
+          if ((n === 't' || n === 'N_') && node.type === 'Literal' && !(KEY.test(text) && text in EN)) {
+            problems.push(`${rel(file)}:${node.loc.start.line}: ${n}("${text.slice(0, 60)}") takes a key from src/i18n/locales/en.json, not English`);
+          }
           return;
         }
         if ((n === 'el' || n === 'mk') && a.arguments.indexOf(child) >= 0 && a.arguments.indexOf(child) < 2) return;   // tag and class name
@@ -113,7 +119,7 @@ export function lintHtml(file, html = readFileSync(file, 'utf8')) {
     problems.push(`${rel(file)}:${lineOf(m.index)}: text "${text.slice(0, 60)}" has no data-i18n`);
   }
   for (const m of clean.matchAll(/<\w+[^>]*>/g)) {
-    const tag = m[0], attrs = (tag.match(/data-i18n-attr="([^"]+)"/) || [, ''])[1].split(',');
+    const tag = m[0], attrs = (tag.match(/data-i18n-attr="([^"]+)"/) || [, ''])[1].split(',').map(x => x.split(':')[0]);
     for (const a of ['aria-label', 'title', 'placeholder', 'alt']) {
       const v = tag.match(new RegExp(`\\s${a}="([^"]*)"`));
       if (v && /[A-Za-z]{2}/.test(v[1]) && !attrs.includes(a)) problems.push(`${rel(file)}:${lineOf(m.index)}: ${a}="${v[1]}" is not in data-i18n-attr`);
@@ -129,7 +135,8 @@ const files = walkDir(join(ROOT, 'src')).filter(f => !SKIP_FILES.includes(rel(f)
 const problems = [...files.flatMap(f => lintJs(f)), ...lintHtml(join(ROOT, 'index.html'))];
 if (problems.length) {
   console.log(problems.join('\n'));
-  console.log(`\n${problems.length} piece(s) of visible text bypass translation. Wrap them in t('…') where shown, or N_('…') where defined;`
+  console.log(`\n${problems.length} piece(s) of visible text bypass translation. Add the English to src/i18n/locales/en.json under a key`
+    + ` and use t('the.key') where shown, or N_('the.key') where defined;`
     + ` if one is really not shown to readers, end its line with  // i18n-ignore: <why>`);
   process.exit(1);
 }

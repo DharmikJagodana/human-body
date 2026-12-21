@@ -166,8 +166,8 @@ GitHub Actions (`.github/workflows/ci.yml`) runs them on every push and pull req
 
 | Check | Command | Fails when |
 | --- | --- | --- |
-| Untranslated text | `npm run lint:strings` | visible text in `src/` or `index.html` skips `t()`, `N_()` or `data-i18n` |
-| Translation files | `npm run i18n -- --strict` | a translation drops a `{placeholder}` or keeps a string that no longer exists |
+| Untranslated text | `npm run lint:strings` | visible text in `src/` or `index.html` is written as English instead of a key (`t('…')`, `N_('…')`, `data-i18n`) |
+| Translation files | `npm run i18n -- --strict` | a key is used but not defined (or defined but unused), a translation drops a `{placeholder}`, keeps a key that no longer exists, or predates a change to its English |
 | Contrast | `npm run contrast` | a text or control colour is below WCAG 2.2 AA in either theme |
 | The built site | `npm run verify` | a page's `lang`, canonical, hreflang (reciprocal, with `x-default`), Open Graph, JSON-LD, links, sitemap entry or title is wrong, or a language lacks a page |
 | More than one language | CI `languages` job | the same, with a pseudo-translated test language (`en-xa`), plus any English left on its pages |
@@ -224,7 +224,7 @@ npm run screenshots                                                # README imag
 | `src/processes/` | The real processes: one module per model, plus the shared tool kit (`kit.js`) |
 | `src/modules/explore.js` | The zoom explorer, magnification rail, steps and tours |
 | `src/modules/gallery.js` | The home page, tours and library |
-| `src/i18n/` | Translation: `t()`, the language list (`languages.json`) and one strings file per language (`locales/`) |
+| `src/i18n/` | Translation: `t()`, the language list (`languages.json`), content keys (`datakeys.js`) and one strings file per language, English included (`locales/`) |
 | `src/router.js` | Page addresses (`/explore/heart/`, `/hi/tour/oxygen/`) |
 | `scripts/prerender.mjs` | Writes a real HTML page per model, tour and language, plus the sitemap, `robots.txt` and `llms.txt` |
 | `public/models/` | Finished `.glb` models, catalogs and preview images |
@@ -251,8 +251,9 @@ for how to add steps, tours and models. For a science correction, please open an
 
 ## Languages
 
-Available: English and हिन्दी (Hindi, at [`/hi/`](https://human-body.dharmikjagodana.com/hi/), machine-translated).
-Native speakers' corrections to `src/i18n/locales/hi.json` are welcome.
+Available: English, हिन्दी (Hindi, [`/hi/`](https://human-body.dharmikjagodana.com/hi/)) and ગુજરાતી (Gujarati,
+[`/gu/`](https://human-body.dharmikjagodana.com/gu/)), both machine-translated. Native speakers' corrections to
+`src/i18n/locales/hi.json` and `gu.json` are welcome.
 
 Every word a reader sees comes from one list of places, so a new language is one file. Anatomical part names
 (about 2,000 labels from BodyParts3D) stay in English.
@@ -260,7 +261,7 @@ Every word a reader sees comes from one list of places, so a new language is one
 ```bash
 npm run i18n -- --new es Español Spanish        # adds the language and writes src/i18n/locales/es.json
 npm run i18n                                    # reports what each language still needs
-npm run i18n -- --sync                          # after text changes: adds new strings, drops old ones
+npm run i18n -- --sync                          # after text changes: adds new keys, drops old ones, flags changed English
 ```
 
 Fill in each empty value in the strings file and keep `{placeholders}` as they are. For a language in another

@@ -12,7 +12,7 @@ import { N_, t } from '../i18n/index.js';
 // ---------------------------------------------------------------- glomerulus
 const ONC = x => 25 + 10 * x, NFP = x => 55 - 15 - ONC(x);
 const glomerulus = {
-  title: N_('Filtering the blood'), rate: 0.5, period: 2,
+  title: N_('process.kidney.filtering_blood'), rate: 0.5, period: 2,
   setup(k) {
     const { V, THREE } = k;
     const aff = k.one(/afferent/), eff = k.one(/efferent/), tuftM = k.find(/glomerular capillaries/), cap = k.find(/bowman/), tub = k.one(/proximal tubule/);
@@ -60,13 +60,13 @@ const glomerulus = {
         fs.commit();
       },
       readout: {
-        note: N_('about 125 mL a minute from both kidneys'),
-        xLabel: N_('along the capillary →'),
+        note: N_('process.kidney.about_125_ml_minute_both'),
+        xLabel: N_('common.along_capillary'),
         series: [
-          { label: N_('Pushing out (net, mmHg)'), color: '#ffe066', fn: NFP, min: 0, max: 20 },
+          { label: N_('process.kidney.pushing_out_net_mmhg'), color: '#ffe066', fn: NFP, min: 0, max: 20 },
         ],
         cursor: () => 0.5,
-        status: () => N_('Pressure pushes water, salts, glucose and waste (yellow) into the capsule; cells and proteins stay in the blood. 180 litres a day are filtered, and 99% is taken back.'),
+        status: () => N_('process.kidney.pressure_pushes_water_salts_glucose'),
       },
     };
   },
@@ -75,7 +75,7 @@ const glomerulus = {
 // ---------------------------------------------------------------- kidneys, ureters, bladder
 const FILL = keys([[0, 0], [0.88, 1], [0.95, 0], [1, 0]], false);
 const kidneys = {
-  title: N_('Urine down the ureters'), rate: 4, period: 20,
+  title: N_('process.kidney.urine_down_ureters'), rate: 4, period: 20,
   setup(k) {
     const { V, THREE } = k;
     const urs = ['Left ureter', 'Right ureter'].map(k.byLabel).filter(Boolean), bl = k.byLabel('Urinary bladder');   // i18n-ignore: part names, matched not shown
@@ -108,9 +108,9 @@ const kidneys = {
         if (blRig) { const f = FILL(((T / 20) % LONG) / LONG); blRig.set(k.scaleAbout(base, 1 + 0.22 * f, 1 + 0.3 * f, 1 + 0.22 * f, M)); }
       },
       readout: {
-        note: N_('a wave about every 20 s'),
-        series: tubes.map((t, i) => ({ label: i ? N_('Other ureter') : N_('Ureter wave'), color: i ? '#9d8fff' : '#ff6b9d', fn: p => { const w = (p + t.ph) % 1; return w < 0.55 ? Math.sin(Math.PI * w / 0.55) : 0; }, min: -0.1, max: 1.1 })),
-        status: () => N_('Rings of muscle squeeze each ureter from the kidney down, pushing urine (yellow) to the bladder in squirts. The bladder slowly stretches as it fills (shown much faster than the real hours), then empties.'),
+        note: N_('process.kidney.wave_about_every_20_s'),
+        series: tubes.map((t, i) => ({ label: i ? N_('process.kidney.other_ureter') : N_('process.kidney.ureter_wave'), color: i ? '#9d8fff' : '#ff6b9d', fn: p => { const w = (p + t.ph) % 1; return w < 0.55 ? Math.sin(Math.PI * w / 0.55) : 0; }, min: -0.1, max: 1.1 })),
+        status: () => N_('process.kidney.rings_muscle_squeeze_each_ureter'),
       },
     };
   },

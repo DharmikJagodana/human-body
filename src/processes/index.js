@@ -73,8 +73,8 @@ function timeText(rate) {
   // large factors in words, in the reader's own number system: "100 million" in English, "10 करोड़" in Hindi
   const f = v => (v >= 1e6 ? num(v, { notation: 'compact', compactDisplay: 'long', maximumSignificantDigits: 2 })
     : num(v >= 100 ? Number(v.toPrecision(2)) : +v.toFixed(v < 10 ? 1 : 0)));
-  if (Math.abs(rate - 1) < 0.05) return t('Real speed');
-  return rate < 1 ? t('Slowed {n}×', { n: f(1 / rate) }) : t('Sped up {n}×', { n: f(rate) });
+  if (Math.abs(rate - 1) < 0.05) return t('process.real_speed');
+  return rate < 1 ? t('process.slowed_n', { n: f(1 / rate) }) : t('process.sped_up_n', { n: f(rate) });
 }
 addEventListener('hb:theme', () => { if (run && box && !box.hidden) buildReadout(); });
 function buildReadout() {

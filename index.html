@@ -17,53 +17,53 @@
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Young+Serif&display=swap" rel="stylesheet">
 </head>
 <body>
-<a class="skip" id="skip" href="#title" data-i18n>Skip to the content</a>
+<a class="skip" id="skip" href="#title" data-i18n="page.skip_content">Skip to the content</a>
 <header class="top">
-  <a class="brand" href="/" aria-label="Human body explorer, home" data-i18n-attr="aria-label">
+  <a class="brand" href="/" aria-label="Human body explorer, home" data-i18n-attr="aria-label:page.human_body_explorer_home">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.6"/></svg>
-    <span data-i18n>Human body explorer</span>
+    <span data-i18n="common.human_body_explorer">Human body explorer</span>
   </a>
-  <nav class="nav" id="nav" aria-label="Main" data-i18n-attr="aria-label">
-    <a href="/explore/" data-key="explore" data-i18n>Explore</a>
-    <a href="/tours/" data-key="tours" data-i18n>Tours</a>
-    <a href="/library/" data-key="library" data-i18n>Library</a>
+  <nav class="nav" id="nav" aria-label="Main" data-i18n-attr="aria-label:page.main">
+    <a href="/explore/" data-key="explore" data-i18n="common.explore">Explore</a>
+    <a href="/tours/" data-key="tours" data-i18n="common.tours">Tours</a>
+    <a href="/library/" data-key="library" data-i18n="common.library">Library</a>
   </nav>
   <div class="toprest" id="toprest">
-    <button id="themeBtn" class="tool theme" type="button" aria-label="Switch to light theme" title="Switch to light theme" data-i18n-attr="aria-label,title">
+    <button id="themeBtn" class="tool theme" type="button" aria-label="Switch to light theme" title="Switch to light theme" data-i18n-attr="aria-label:common.switch_light_theme,title:common.switch_light_theme">
       <svg viewBox="0 0 24 24" aria-hidden="true"><g class="i-sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></g><path class="i-moon" d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/></svg>
     </button>
-    <button id="keysBtn" class="tool keys" type="button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" aria-haspopup="dialog" data-i18n-attr="aria-label,title">
+    <button id="keysBtn" class="tool keys" type="button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" aria-haspopup="dialog" data-i18n-attr="aria-label:common.keyboard_shortcuts,title:page.keyboard_shortcuts">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h1M9.5 10h1M13 10h1M16.5 10h1M7.5 14h9"/></svg>
     </button>
   </div>
 </header>
 
 <main class="app">
-  <section class="stage" id="stage" aria-label="3D view" data-i18n-attr="aria-label">
+  <section class="stage" id="stage" aria-label="3D view" data-i18n-attr="aria-label:page.3d_view">
     <canvas id="gl"></canvas>
     <div id="labels"></div>
-    <ol class="rail" id="rail" aria-label="Magnification" data-i18n-attr="aria-label"></ol>
-    <div class="tools" role="toolbar" aria-label="View controls" data-i18n-attr="aria-label">
-      <button id="play" type="button" class="tool" aria-label="Pause motion" title="Pause motion" data-i18n-attr="aria-label,title"><svg viewBox="0 0 24 24"><path class="i-pause" d="M8 5v14M16 5v14"/><path class="i-play" d="M7 5l12 7-12 7z"/></svg></button>
-      <button id="speed" type="button" class="tool txt" aria-label="Speed 1×" title="Speed" data-i18n-attr="aria-label,title">1×</button>
-      <button id="xray" type="button" class="tool" aria-pressed="false" aria-label="X-ray" title="X-ray: see through" data-i18n-attr="aria-label,title"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16" opacity=".5"/></svg></button>
-      <button id="labelsBtn" type="button" class="tool" aria-pressed="true" aria-label="Labels" title="Labels" data-i18n-attr="aria-label,title"><svg viewBox="0 0 24 24"><path d="M4 7h10l5 5-5 5H4z"/><circle cx="8" cy="12" r="1.2"/></svg></button>
-      <button id="resetView" type="button" class="tool" aria-label="Reset view" title="Reset view" data-i18n-attr="aria-label,title"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button>
+    <ol class="rail" id="rail" aria-label="Magnification" data-i18n-attr="aria-label:page.magnification"></ol>
+    <div class="tools" role="toolbar" aria-label="View controls" data-i18n-attr="aria-label:page.view_controls">
+      <button id="play" type="button" class="tool" aria-label="Pause motion" title="Pause motion" data-i18n-attr="aria-label:common.pause_motion,title:common.pause_motion"><svg viewBox="0 0 24 24"><path class="i-pause" d="M8 5v14M16 5v14"/><path class="i-play" d="M7 5l12 7-12 7z"/></svg></button>
+      <button id="speed" type="button" class="tool txt" aria-label="Speed 1×" title="Speed" data-i18n-attr="aria-label:page.speed_1,title:page.speed">1×</button>
+      <button id="xray" type="button" class="tool" aria-pressed="false" aria-label="X-ray" title="X-ray: see through" data-i18n-attr="aria-label:page.x_ray,title:common.x_ray_see_through"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16" opacity=".5"/></svg></button>
+      <button id="labelsBtn" type="button" class="tool" aria-pressed="true" aria-label="Labels" title="Labels" data-i18n-attr="aria-label:page.labels,title:page.labels"><svg viewBox="0 0 24 24"><path d="M4 7h10l5 5-5 5H4z"/><circle cx="8" cy="12" r="1.2"/></svg></button>
+      <button id="resetView" type="button" class="tool" aria-label="Reset view" title="Reset view" data-i18n-attr="aria-label:page.reset_view,title:page.reset_view"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button>
     </div>
     <div class="readout" id="readout" hidden></div>
     <div class="caption" id="caption" hidden aria-live="polite"></div>
-    <div class="loading" id="loading" role="status" data-i18n>Loading models…</div>
+    <div class="loading" id="loading" role="status" data-i18n="page.loading_models">Loading models…</div>
   </section>
 
-  <aside class="sheet" id="panel" aria-label="Details" data-i18n-attr="aria-label">
-    <button class="grab" id="grab" type="button" aria-expanded="false" aria-label="Show details" data-i18n-attr="aria-label"><span></span></button>
+  <aside class="sheet" id="panel" aria-label="Details" data-i18n-attr="aria-label:common.details">
+    <button class="grab" id="grab" type="button" aria-expanded="false" aria-label="Show details" data-i18n-attr="aria-label:common.show_details"><span></span></button>
     <div class="sheet-scroll" id="sheetScroll">
-      <nav class="crumbs" id="crumbs" aria-label="You are here" data-i18n-attr="aria-label"></nav>
+      <nav class="crumbs" id="crumbs" aria-label="You are here" data-i18n-attr="aria-label:common.you_here"></nav>
       <p class="tag" id="tag"></p>
-      <h1 id="title" tabindex="-1" data-i18n>Human body explorer</h1>
+      <h1 id="title" tabindex="-1" data-i18n="common.human_body_explorer">Human body explorer</h1>
       <div class="actions" id="actions"></div>
-      <p class="lead" id="lead" data-i18n>Loading…</p>
-      <div class="tabs" id="tabs" role="tablist" aria-label="Sections" data-i18n-attr="aria-label"></div>
+      <p class="lead" id="lead" data-i18n="page.loading">Loading…</p>
+      <div class="tabs" id="tabs" role="tablist" aria-label="Sections" data-i18n-attr="aria-label:page.sections"></div>
       <div class="panes" id="panes"></div>
     </div>
   </aside>

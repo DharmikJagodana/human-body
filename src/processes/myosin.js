@@ -7,15 +7,15 @@ import { N_, t } from '../i18n/index.js';
 
 const LEVER = keys([[0, 0], [0.3, 0], [0.48, 1], [0.7, 1], [0.8, 0], [1, 0]]);         // 0 = post-stroke, 1 = cocked
 const NUC = p => (p < 0.15 ? 0 : p < 0.5 ? 1 : p < 0.85 ? 2 : 0);                          // none, ATP, ADP·Pi / ADP
-const STATE = p => p < 0.15 ? N_('Rigor: the head is bound to actin with no nucleotide.')
-  : p < 0.3 ? N_('ATP binds to the head, which lets go of actin.')
-  : p < 0.5 ? N_('Recovery stroke: ATP is split to ADP and phosphate, and the lever arm cocks back.')
-  : p < 0.7 ? N_('The cocked head binds actin again.')
-  : p < 0.8 ? N_('Power stroke: phosphate leaves and the lever arm swings about 70°, pulling the actin filament about 10 nm.')
-  : N_('ADP leaves. The head stays on actin until the next ATP arrives.');
+const STATE = p => p < 0.15 ? N_('process.myosin.rigor_head_bound_actin_no')
+  : p < 0.3 ? N_('process.myosin.atp_binds_head_which_lets')
+  : p < 0.5 ? N_('process.myosin.recovery_stroke_atp_split_adp')
+  : p < 0.7 ? N_('process.myosin.cocked_head_binds_actin_again')
+  : p < 0.8 ? N_('process.myosin.power_stroke_phosphate_leaves_lever')
+  : N_('process.myosin.adp_leaves_head_stays_on');
 
 export default {
-  title: N_('Cross-bridge cycle'), rate: 1 / 60, period: 0.08,
+  title: N_('process.myosin.cross_bridge_cycle'), rate: 1 / 60, period: 0.08,
   setup(k) {
     const { V, THREE } = k;
     const motor = k.one(/motor domain/), lever = k.find(/lever arm|light chain/), site = k.one(/nucleotide site/);
@@ -31,7 +31,7 @@ export default {
     const down = mc.clone().sub(pivot).normalize();
     const mp = k.pts(motor, 2000), reach = Math.max(...mp.map(q => q.clone().sub(mc).dot(down)));
     const a0 = mc.clone().addScaledVector(down, reach + size * 0.05);   // just past the head's far (actin-binding) end
-    const actin = new THREE.Group(); actin.name = N_('Actin filament (simplified)');
+    const actin = new THREE.Group(); actin.name = N_('process.myosin.actin_filament_simplified');
     const am = new THREE.MeshStandardMaterial({ color: 0x8fd3c7, roughness: 0.6 });
     for (let i = -7; i <= 7; i++) for (const s of [0, 1]) {
       const b = new THREE.Mesh(new THREE.SphereGeometry(size * 0.045, 14, 10), am);
@@ -57,8 +57,8 @@ export default {
         nuc.commit();
       },
       readout: {
-        note: N_('one cycle ≈ 80 ms'),
-        series: [{ label: N_('Lever arm cocked'), color: '#9d8fff', fn: LEVER, min: -0.1, max: 1.15 }],
+        note: N_('process.myosin.one_cycle_80_ms'),
+        series: [{ label: N_('process.myosin.lever_arm_cocked'), color: '#9d8fff', fn: LEVER, min: -0.1, max: 1.15 }],
         status: STATE,
         windows: {},
       },

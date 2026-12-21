@@ -5,6 +5,16 @@
     "english": "Hindi",
     "dir": "ltr",
     "machine": true,
-    "font": "Noto Sans Devanagari"
+    "font": "Noto Sans Devanagari",
+    "region": "IN"
+  },
+  {
+    "code": "gu",
+    "name": "ગુજરાતી",
+    "english": "Gujarati",
+    "dir": "ltr",
+    "machine": true,
+    "font": "Noto Sans Gujarati",
+    "region": "IN"
   }
 ]

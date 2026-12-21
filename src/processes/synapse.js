@@ -6,17 +6,17 @@ import { keys, centroid, smooth, gauss } from './kit.js';
 import { N_, t } from '../i18n/index.js';
 
 const CFG = {
-  synapse: { title: N_('Synaptic transmission'), ves: /synaptic vesicles/, zone: /active zone/, rec: /receptors/, post: /postsynaptic density/,
-    bouton: /presynaptic bouton/, chan: /calcium channels/, hide: /^neurotransmitter/, label: [N_('Voltage in the bouton'), N_('Next cell voltage')] },
-  nmj: { title: N_('Nerve to muscle'), ves: /ach vesicles/, zone: /axon terminal/, rec: /ach receptors/, post: /junctional folds/,
-    bouton: /axon terminal/, axon: /motor axon/, fibre: /muscle fibre/, fibrils: /myofibrils/, label: [N_('End-plate potential'), N_('Muscle fibre voltage')] },
+  synapse: { title: N_('process.synapse.synaptic_transmission'), ves: /synaptic vesicles/, zone: /active zone/, rec: /receptors/, post: /postsynaptic density/,
+    bouton: /presynaptic bouton/, chan: /calcium channels/, hide: /^neurotransmitter/, label: [N_('process.synapse.voltage_in_bouton'), N_('process.synapse.next_cell_voltage')] },
+  nmj: { title: N_('process.synapse.nerve_muscle'), ves: /ach vesicles/, zone: /axon terminal/, rec: /ach receptors/, post: /junctional folds/,
+    bouton: /axon terminal/, axon: /motor axon/, fibre: /muscle fibre/, fibrils: /myofibrils/, label: [N_('process.synapse.end_plate_potential'), N_('process.synapse.muscle_fibre_voltage')] },
 };
 const PRE = keys([[0, -70], [0.04, -70], [0.07, 30], [0.11, -75], [0.25, -70], [1, -70]]);
 const POST = keys([[0, -70], [0.45, -70], [0.53, -52], [0.8, -66], [1, -70]]);
 const MUSCLE = keys([[0, -90], [0.5, -90], [0.54, 30], [0.6, -88], [1, -90]]);
 
 export default {
-  title: N_('Synaptic transmission'), rate: 1 / 600, period: 0.01,
+  title: N_('process.synapse.synaptic_transmission'), rate: 1 / 600, period: 0.01,
   forItem: it => ({ title: CFG[it.id]?.title }),
   setup(k, it) {
     const { V, THREE } = k, C = CFG[it.id] || CFG.synapse;
@@ -91,17 +91,17 @@ export default {
         }
       },
       readout: {
-        note: N_('the whole sequence takes a few ms'),
+        note: N_('process.synapse.whole_sequence_takes_few_ms'),
         series: [
           { label: C.label[0], color: '#9d8fff', fn: C.axon ? POST : PRE, min: -95, max: 40 },
           { label: C.label[1], color: '#ff6b9d', fn: C.axon ? MUSCLE : POST, min: -95, max: 40 },
         ],
-        status: p => p < 0.1 ? N_('A spike arrives at the nerve ending.')
-          : p < 0.22 ? N_('Calcium channels open and Ca²⁺ (violet) rushes in.')
-          : p < 0.36 ? N_('Calcium makes docked vesicles fuse with the membrane and spill their transmitter.')
-          : p < 0.47 ? N_('Transmitter (yellow) crosses the gap in well under a millisecond.')
-          : p < 0.75 ? (C.axon ? N_('Acetylcholine opens receptor channels; the end plate depolarises and the muscle fibre fires.') : N_('Transmitter opens receptor channels: the next cell’s voltage rises a little, nudging it towards firing (an EPSP).'))
-          : N_('Transmitter is cleared away and the vesicles are refilled, ready for the next spike.'),
+        status: p => p < 0.1 ? N_('process.synapse.spike_arrives_nerve_ending')
+          : p < 0.22 ? N_('process.synapse.calcium_channels_open_ca2_violet')
+          : p < 0.36 ? N_('process.synapse.calcium_makes_docked_vesicles_fuse')
+          : p < 0.47 ? N_('process.synapse.transmitter_yellow_crosses_gap_in')
+          : p < 0.75 ? (C.axon ? N_('process.synapse.acetylcholine_opens_receptor_channels_end') : N_('process.synapse.transmitter_opens_receptor_channels_next'))
+          : N_('process.synapse.transmitter_cleared_away_vesicles_refilled'),
         windows: it.id === 'synapse' ? { 0: [0, 0.22], 1: [0.22, 0.47], 2: [0.44, 0.75], 3: [0.84, 1] } : {},
       },
     };

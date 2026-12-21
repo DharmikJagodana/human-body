@@ -12,7 +12,7 @@ const PUPIL = p => PUPIL0(p) - 1.2 * NEAR(p);
 const LOOK = keys([[0, 0], [0.11, 0], [0.115, 1], [0.21, 1], [0.215, 0], [1, 0]]);   // a saccade out and back
 
 export default {
-  title: N_('Light, looking and focusing'), rate: 1, period: 10,
+  title: N_('process.eye.light_looking_focusing'), rate: 1, period: 10,
   setup(k) {
     const { V, THREE } = k;
     // i18n-ignore: BodyParts3D part names used to find meshes (part names stay in English)
@@ -64,16 +64,16 @@ export default {
         lamp.commit(); near.commit();
       },
       readout: {
-        note: N_('pupil 6 → 2.5 mm in bright light'),
+        note: N_('process.eye.pupil_6_2_5_mm'),
         series: [
-          { label: N_('Pupil (mm)'), color: '#ffc94d', fn: PUPIL, min: 1, max: 7 },
-          { label: N_('Near focus'), color: '#9d8fff', fn: NEAR, min: -0.1, max: 1.1 },
+          { label: N_('process.eye.pupil_mm'), color: '#ffc94d', fn: PUPIL, min: 1, max: 7 },
+          { label: N_('process.eye.near_focus'), color: '#9d8fff', fn: NEAR, min: -0.1, max: 1.1 },
         ],
-        status: p => (p > 0.11 && p < 0.23 ? N_('A saccade: the lateral rectus snaps the eye to the side and back, in about 40 ms each way.')
-          : LIGHT(p) ? N_('A bright light: a quarter of a second later the pupil narrows to about 2.5 mm.')
-          : NEAR(p) > 0.05 ? N_('Looking at something close: the lens thickens to focus, the eye turns in (medial rectus) and the pupil narrows a little.')
-          : p > 0.6 ? N_('The light goes: the pupil widens again, more slowly.')
-          : N_('Dim light: the pupil is wide, about 6 mm, to let more light in.')),
+        status: p => (p > 0.11 && p < 0.23 ? N_('process.eye.saccade_lateral_rectus_snaps_eye')
+          : LIGHT(p) ? N_('process.eye.bright_light_quarter_second_later')
+          : NEAR(p) > 0.05 ? N_('process.eye.looking_something_close_lens_thickens')
+          : p > 0.6 ? N_('process.eye.light_goes_pupil_widens_again')
+          : N_('process.eye.dim_light_pupil_wide_about')),
       },
     };
   },

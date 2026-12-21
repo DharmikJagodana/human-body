@@ -26,7 +26,7 @@ globalThis.fetch = async url => {
 const i18n = await vite.ssrLoadModule('/src/i18n/index.js');
 const data = await vite.ssrLoadModule('/src/data.js');
 const router = await vite.ssrLoadModule('/src/router.js');
-const { t, N_, LANGS, DEFAULT, useLang } = i18n;
+const { t, tx, N_, LANGS, DEFAULT, useLang, getLang } = i18n;
 const { items, order, thumbs } = await data.loadCatalog();
 const { TOURS, tr, trFacts, shortTitle, LEVEL_NAME, sizeText } = data;
 const { href } = router;
@@ -53,29 +53,63 @@ for (const L of LANGS) {
   else console.log(`prerender: ${L.code} is ${done}/${keyCount} translated: pages built with noindex, left out of the sitemap until ${READY * 100}%`);
 }
 
+// drops JPEG comment and EXIF segments (Blender writes its file name, scene and camera there)
+function stripJpeg(buf) {
+  if (buf[0] !== 0xff || buf[1] !== 0xd8) return buf;
+  const keep = [buf.subarray(0, 2)];
+  let i = 2;
+  while (i < buf.length && buf[i] === 0xff && buf[i + 1] !== 0xda) {
+    const len = buf.readUInt16BE(i + 2), m = buf[i + 1];
+    if (m !== 0xfe && m !== 0xe1) keep.push(buf.subarray(i, i + 2 + len));
+    i += 2 + len;
+  }
+  keep.push(buf.subarray(i));
+  return Buffer.concat(keep);
+}
+
 // ---------- thumbnails as files (link previews, and lighter than the 750 KB base64 bundle)
 mkdirSync(join(DIST, 'thumbs'), { recursive: true });
 for (const [id, uri] of Object.entries(thumbs)) {
   const m = uri.match(/^data:image\/(\w+);base64,(.+)$/);
-  if (m) writeFileSync(join(DIST, 'thumbs', `${id}.${m[1] === 'jpeg' ? 'jpg' : m[1]}`), Buffer.from(m[2], 'base64'));
+  if (m) writeFileSync(join(DIST, 'thumbs', `${id}.${m[1] === 'jpeg' ? 'jpg' : m[1]}`), stripJpeg(Buffer.from(m[2], 'base64')));
 }
-const image = id => (thumbs[id] ? `${SITE}/thumbs/${id}.jpg` : `${SITE}/og.jpg`);
+// Link-preview pictures: the 1200×630 card from scripts/og-cards.mjs when there is one, else the small render
+const jpegSize = buf => { for (let i = 2; i < buf.length;) { const m = buf[i + 1], len = buf.readUInt16BE(i + 2);
+  if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return { w: buf.readUInt16BE(i + 7), h: buf.readUInt16BE(i + 5) }; i += 2 + len; } return null; };
+const imgOf = path => { const f = join(DIST, path); const d = existsSync(f) && jpegSize(readFileSync(f)); return { url: SITE + path, ...(d || { w: 1200, h: 630 }) }; };
+const slugOf = id => href('explore', id, DEFAULT).split('/').filter(Boolean).pop();
+const image = id => (existsSync(join(DIST, 'og', slugOf(id) + '.jpg')) ? imgOf(`/og/${slugOf(id)}.jpg`) : thumbs[id] ? imgOf(`/thumbs/${id}.jpg`) : imgOf('/og.jpg'));
+const ogLocale = L => (L.code.includes('-') ? L.code.replace(/-(\w+)$/, (_, r) => '_' + r.toUpperCase()) : `${L.code}_${L.region || (L.code === 'en' ? 'US' : L.code.toUpperCase())}`);
+const imageLd = (img, caption) => ({ '@type': 'ImageObject', contentUrl: img.url, url: img.url, width: img.w, height: img.h, caption });
+const ME = { '@type': 'Person', '@id': SITE + '/#author', name: 'Dharmik Jagodana', url: 'https://github.com/DharmikJagodana' };
+const today = new Date().toISOString().slice(0, 10);
+// what a page is about, in schema.org terms: organs, tissues and cells are all AnatomicalStructures
+const aboutOf = it => ({ '@type': { molecule: 'MolecularEntity', atom: 'ChemicalSubstance' }[it.level] || (it.level === 'body' ? 'AnatomicalSystem' : 'AnatomicalStructure'), name: tr(it, 'title') });
 
 // ---------- one page
-function page({ kind, id = null, title, description, body, ld, img = `${SITE}/og.jpg`, lang }) {
+function page({ kind, id = null, title, description, body, ld, img = imgOf('/og.jpg'), alt = t('common.human_body_explorer'), lang }) {
   const url = SITE + href(kind, id, lang.code);
   const alts = langs.map(L => `<link rel="alternate" hreflang="${L.code}" href="${SITE + href(kind, id, L.code)}">`).join('\n')
     + `\n<link rel="alternate" hreflang="x-default" href="${SITE + href(kind, id, DEFAULT)}">`;
   const head = `<link rel="canonical" href="${url}">
 ${alts}
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="${esc(t('Human body explorer'))}">
+<meta property="og:site_name" content="${esc(t('common.human_body_explorer'))}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${img}">
-<meta property="og:locale" content="${lang.code}">
-<meta name="twitter:card" content="summary_large_image">${langs.includes(lang) ? '' : '\n<meta name="robots" content="noindex">'}
+<meta property="og:image" content="${img.url}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="${img.w}">
+<meta property="og:image:height" content="${img.h}">
+<meta property="og:image:alt" content="${esc(alt)}">
+<meta property="og:locale" content="${ogLocale(lang)}">
+${langs.filter(L => L !== lang).map(L => `<meta property="og:locale:alternate" content="${ogLocale(L)}">`).join('\n')}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(description)}">
+<meta name="twitter:image" content="${img.url}">
+<meta name="twitter:image:alt" content="${esc(alt)}">${langs.includes(lang) ? '' : '\n<meta name="robots" content="noindex">'}
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
   return template
     .replace(/<html lang="[^"]*">/, `<html lang="${lang.code}" dir="${lang.dir || 'ltr'}">`)
@@ -84,62 +118,80 @@ ${alts}
     .replace('<!--seo-head-->', head)
     .replace('<!--seo-body-->', body);
 }
-const site = lang => ({ '@type': 'WebSite', '@id': SITE + '/#site', name: t('Human body explorer'), url: SITE + href('home', null, lang.code), inLanguage: lang.code });
-const crumbsLd = list => ({ '@type': 'BreadcrumbList', itemListElement: list.map(([name, url], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + url })) });
-const crumbsHtml = list => `<nav aria-label="${esc(t('You are here'))}"><p>${list.map(([n, u]) => `<a href="${u}">${esc(n)}</a>`).join(' › ')}</p></nav>`;
+const site = lang => ({ '@type': 'WebSite', '@id': SITE + '/#site', name: t('common.human_body_explorer'), url: SITE + href('home', null, lang.code), inLanguage: lang.code, publisher: ME });
+// the page itself: its picture, trail and date, tied to the site
+const webPage = (url, name, img, extra = {}) => ({ '@type': 'WebPage', '@id': url + '#page', url, name, inLanguage: getLang(), isPartOf: { '@id': SITE + '/#site' },
+  primaryImageOfPage: img && imageLd(img.img, img.alt), dateModified: today, ...extra });
+const crumbsLd = list => ({ '@type': 'BreadcrumbList', '@id': SITE + list.at(-1)[1] + '#trail', itemListElement: list.map(([name, url], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + url })) });
+const crumbsHtml = list => `<nav aria-label="${esc(t('common.you_here'))}"><p>${list.map(([n, u]) => `<a href="${u}">${esc(n)}</a>`).join(' › ')}</p></nav>`;
 const linkList = ids => `<ul>${ids.map(k => `<li><a href="${href('explore', k)}">${esc(tr(items[k], 'title'))}</a> · ${esc(sizeOf(items[k]))}</li>`).join('')}</ul>`;
 const sizeOf = it => (it.scale_m ? sizeText(it.scale_m) : tr(it, 'size'));
-const disclaimer = () => `<p><small>${esc(t('For learning only, not medical advice. Numbers are typical adult values; normal ranges vary with age, sex and laboratory, so don’t use them to interpret your own results. If you have symptoms or questions about your health, see a qualified clinician.'))}</small></p>`;
+const disclaimer = () => `<p><small>${esc(t('common.learning_only_not_medical_advice'))}</small></p>`;
 const pathTo = k => { const out = []; for (let c = items[k]; c; c = items[c.parent]) out.unshift(c.id); return out; };
 
 function itemPage(it, lang) {
   const name = tr(it, 'title'), summary = tr(it, 'summary');
-  const trail = [[t('Home'), href('home')], ...pathTo(it.id).map(k => [shortTitle(items[k]), href('explore', k)])];
+  const trail = [[t('seo.home'), href('home')], ...pathTo(it.id).map(k => [shortTitle(items[k]), href('explore', k)])];
   const facts = trFacts(it);
   const tours = TOURS.filter(T => T.chain.includes(it.id));
   let b = crumbsHtml(trail) + `<h1>${esc(name)}</h1>`
     + `<p>${esc([t(LEVEL_NAME[it.level]), sizeOf(it)].filter(Boolean).join(' · '))}</p>`
     + `<p>${esc(summary)}</p>`;
-  if (it.steps?.length) b += `<h2>${esc(t('How does it work?'))}</h2><ol>${it.steps.map(([a, c]) => `<li><strong>${esc(t(a))}.</strong> ${esc(t(c))}</li>`).join('')}</ol>`;
-  if (facts.length) b += `<h2>${esc(t('Key numbers'))}</h2><dl>${facts.map(([a, c]) => `<dt>${esc(a)}</dt><dd>${esc(c)}</dd>`).join('')}</dl>`;
-  if (it.children?.length) b += `<h2>${esc(t('What is it made of?'))}</h2>${linkList(it.children)}`;
-  if (it.parent && items[it.parent]) b += `<h2>${esc(t('Where is it found?'))}</h2>${linkList([it.parent])}`;
-  if (tours.length) b += `<h2>${esc(t('Guided tours'))}</h2><ul>${tours.map(T => `<li><a href="${href('tour', T.id)}">${esc(t(T.title))}</a>: ${esc(t(T.blurb))}</li>`).join('')}</ul>`;
+  if (it.steps?.length) b += `<h2>${esc(t('seo.how_does_work'))}</h2><ol>${it.steps.map(([a, c]) => `<li><strong>${esc(tx(a))}.</strong> ${esc(tx(c))}</li>`).join('')}</ol>`;
+  if (facts.length) b += `<h2>${esc(t('seo.key_numbers'))}</h2><dl>${facts.map(([a, c]) => `<dt>${esc(a)}</dt><dd>${esc(c)}</dd>`).join('')}</dl>`;
+  if (it.children?.length) b += `<h2>${esc(t('seo.what_made'))}</h2>${linkList(it.children)}`;
+  // every page that contains it (iron is in haemoglobin, myoglobin and heme), its own parent first
+  const within = [...new Set([it.parent, ...order.filter(k => items[k].children?.includes(it.id))])].filter(k => k && items[k] && k !== it.id);
+  if (within.length) b += `<h2>${esc(t('seo.where_found'))}</h2>${linkList(within)}`;
+  // others beside it (the same parent, or else the same level), so every page links sideways as well as up and down
+  const related = order.filter(k => k !== it.id && !within.includes(k) && !it.children?.includes(k)
+    && (it.parent ? items[k].parent === it.parent : items[k].level === it.level)).slice(0, 8);
+  if (related.length) b += `<h2>${esc(t('seo.related'))}</h2>${linkList(related)}`;
+  if (tours.length) b += `<h2>${esc(t('common.guided_tours'))}</h2><ul>${tours.map(T => `<li><a href="${href('tour', T.id)}">${esc(tx(T.title))}</a>: ${esc(tx(T.blurb))}</li>`).join('')}</ul>`;
   b += disclaimer();
-  const title = t('{name} · Human body explorer', { name });
-  return page({ kind: 'explore', id: it.id, lang, title, description: clip(summary), img: image(it.id), body: b, ld: { '@context': 'https://schema.org', '@graph': [
+  const title = t('common.name_human_body_explorer', { name });
+  const url = SITE + href('explore', it.id), img = image(it.id), alt = [name, sizeOf(it)].filter(Boolean).join(' · ');
+  return page({ kind: 'explore', id: it.id, lang, title, description: clip(summary), img, alt, body: b, ld: { '@context': 'https://schema.org', '@graph': [
     site(lang),
-    { '@type': 'LearningResource', name, description: summary, url: SITE + href('explore', it.id), inLanguage: lang.code, image: image(it.id),
-      learningResourceType: t('Interactive 3D model'), educationalLevel: t('Secondary school to university'), isAccessibleForFree: true,
-      about: { '@type': 'Thing', name: tr(it, 'title') }, isPartOf: { '@id': SITE + '/#site' }, license: 'https://creativecommons.org/licenses/by/4.0/' },
+    webPage(url, title, { img, alt }, { breadcrumb: { '@id': SITE + trail.at(-1)[1] + '#trail' }, mainEntity: { '@id': url + '#model' } }),
+    { '@type': 'LearningResource', '@id': url + '#model', name, description: summary, url, inLanguage: lang.code, image: imageLd(img, alt),
+      learningResourceType: t('seo.interactive_3d_model'), educationalLevel: t('seo.secondary_school_university'), isAccessibleForFree: true,
+      audience: { '@type': 'EducationalAudience', educationalRole: 'student' }, author: ME,
+      about: aboutOf(it), isPartOf: { '@id': SITE + '/#site' }, license: 'https://creativecommons.org/licenses/by/4.0/',
+      ...(it.children?.length ? { hasPart: it.children.filter(k => items[k]).map(k => ({ '@type': 'LearningResource', name: tr(items[k], 'title'), url: SITE + href('explore', k) })) } : {}) },
     crumbsLd(trail),
   ] } });
 }
 
 function tourPage(T, lang) {
-  const name = t(T.title), blurb = t(T.blurb);
-  const trail = [[t('Home'), href('home')], [t('Guided tours'), href('tours')], [name, href('tour', T.id)]];
-  const b = crumbsHtml(trail) + `<h1>${esc(name)}</h1><p>${esc(blurb)}</p><h2>${esc(t('The stops on this tour'))}</h2><ol>`
+  const name = tx(T.title), blurb = tx(T.blurb);
+  const trail = [[t('seo.home'), href('home')], [t('common.guided_tours'), href('tours')], [name, href('tour', T.id)]];
+  const b = crumbsHtml(trail) + `<h1>${esc(name)}</h1><p>${esc(blurb)}</p><h2>${esc(t('seo.stops_on_tour'))}</h2><ol>`
     + T.chain.filter(k => items[k]).map(k => `<li><a href="${href('explore', k)}">${esc(tr(items[k], 'title'))}</a> (${esc(sizeOf(items[k]))}): ${esc(clip(tr(items[k], 'summary'), 200))}</li>`).join('')
     + '</ol>' + disclaimer();
-  const description = blurb + ' ' + t('A guided tour in {n} stops, from the whole body down to a single atom.', { n: T.chain.length });
-  return page({ kind: 'tour', id: T.id, lang, title: t('{name} · Human body explorer', { name }), description, img: image(T.chain[1]), body: b,
-    ld: { '@context': 'https://schema.org', '@graph': [site(lang), { '@type': 'LearningResource', name, description: blurb, inLanguage: lang.code, url: SITE + href('tour', T.id),
-      hasPart: T.chain.filter(k => items[k]).map(k => ({ '@type': 'LearningResource', name: tr(items[k], 'title'), url: SITE + href('explore', k) })) }, crumbsLd(trail)] } });
+  const description = blurb + ' ' + t('seo.guided_tour_in_n_stops', { n: T.chain.length });
+  const url = SITE + href('tour', T.id), img = image(T.chain[1]), title = t('common.name_human_body_explorer', { name }), stops = T.chain.filter(k => items[k]);
+  return page({ kind: 'tour', id: T.id, lang, title, description, img, alt: name, body: b,
+    ld: { '@context': 'https://schema.org', '@graph': [site(lang), webPage(url, title, { img, alt: name }, { breadcrumb: { '@id': url + '#trail' } }),
+      { '@type': 'LearningResource', name, description: blurb, inLanguage: lang.code, url, image: imageLd(img, name), learningResourceType: t('common.guided_tour'),
+        isAccessibleForFree: true, author: ME, hasPart: stops.map(k => ({ '@type': 'LearningResource', name: tr(items[k], 'title'), url: SITE + href('explore', k) })) },
+      { '@type': 'ItemList', name, numberOfItems: stops.length, itemListOrder: 'https://schema.org/ItemListOrderAscending',
+        itemListElement: stops.map((k, i) => ({ '@type': 'ListItem', position: i + 1, name: tr(items[k], 'title'), url: SITE + href('explore', k) })) },
+      crumbsLd(trail)] } });
 }
 
 function homePage(kind, lang) {
-  const intro = t('Real scanned organs, tissues and cells built from measurements, and molecules from their actual atomic coordinates. Every one in 3D, and every one explained step by step.');
-  const toursHtml = `<h2>${esc(t('Guided tours'))}</h2><ul>${TOURS.map(T => `<li><a href="${href('tour', T.id)}">${esc(t(T.title))}</a>: ${esc(t(T.blurb))}</li>`).join('')}</ul>`;
-  const lib = `<h2>${esc(t('Library'))}</h2>` + Object.entries(LEVEL_NAME).map(([lv, n]) => {
+  const intro = t('common.real_scanned_organs_tissues_cells');
+  const toursHtml = `<h2>${kind === 'tours' ? esc(t('common.guided_tours')) : `<a href="${href('tours')}">${esc(t('common.guided_tours'))}</a>`}</h2><ul>${TOURS.map(T => `<li><a href="${href('tour', T.id)}">${esc(tx(T.title))}</a>: ${esc(tx(T.blurb))}</li>`).join('')}</ul>`;
+  const lib = `<h2>${kind === 'library' ? esc(t('common.library')) : `<a href="${href('library')}">${esc(t('common.library'))}</a>`}</h2>` + Object.entries(LEVEL_NAME).map(([lv, n]) => {
     const ids = order.filter(k => items[k].level === lv);
     return ids.length ? `<h3>${esc(t(n))}</h3>${linkList(ids)}` : '';
   }).join('');
-  const h1 = kind === 'tours' ? t('Guided tours') : kind === 'library' ? t('Library') : t('Zoom from your whole body down to a single atom.');
+  const h1 = kind === 'tours' ? t('common.guided_tours') : kind === 'library' ? t('common.library') : t('common.zoom_your_whole_body_down');
   const b = `<h1>${esc(h1)}</h1><p>${esc(intro)}</p>` + (kind === 'library' ? lib + toursHtml : toursHtml + lib) + disclaimer();
-  const title = kind === 'home' ? t('Human body explorer: from the whole body to a single atom') : t('{name} · Human body explorer', { name: h1 });
+  const title = kind === 'home' ? t('common.human_body_explorer_whole_body') : t('common.name_human_body_explorer', { name: h1 });
   return page({ kind, lang, title, description: clip(intro), body: b, ld: { '@context': 'https://schema.org', '@graph': [site(lang),
-    { '@type': ['WebApplication', 'LearningResource'], name: t('Human body explorer'), url: SITE + href('home', null, lang.code), applicationCategory: 'EducationalApplication',
+    { '@type': ['WebApplication', 'LearningResource'], name: t('common.human_body_explorer'), url: SITE + href('home', null, lang.code), applicationCategory: 'EducationalApplication',
       operatingSystem: 'Any (web browser with WebGL)', inLanguage: lang.code, description: intro, isAccessibleForFree: true, offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
       image: SITE + '/og.jpg', license: 'https://opensource.org/licenses/MIT', codeRepository: 'https://github.com/DharmikJagodana/human-body' }] } });
 }
@@ -165,11 +217,11 @@ await useLang(DEFAULT);
 
 // ---------- 404, sitemap, robots, llms
 writeFileSync(join(DIST, '404.html'), template.replace('<!--seo-head-->', '<meta name="robots" content="noindex">')
-  .replace('<!--seo-body-->', `<h1>${esc(t('Page not found'))}</h1><p><a href="/">${esc(t('Go to the start'))}</a> · <a href="/library/">${esc(t('Library'))}</a></p>`));
-const today = new Date().toISOString().slice(0, 10);
+  .replace('<!--seo-body-->', `<h1>${esc(t('seo.page_not_found'))}</h1><p><a href="/">${esc(t('seo.go_start'))}</a> · <a href="/library/">${esc(t('common.library'))}</a></p>`));
 writeFileSync(join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${langs.flatMap(L => urls.map(([kind, id]) => `<url><loc>${SITE + href(kind, id, L.code)}</loc><lastmod>${today}</lastmod>${langs.length > 1
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${langs.flatMap(L => urls.map(([kind, id]) => `<url><loc>${SITE + href(kind, id, L.code)}</loc><lastmod>${today}</lastmod>${kind === 'explore' || kind === 'tour'
+  ? `<image:image><image:loc>${(kind === 'explore' ? image(id) : image(TOURS.find(T => T.id === id).chain[1])).url}</image:loc></image:image>` : ''}${langs.length > 1
   ? langs.map(A => `<xhtml:link rel="alternate" hreflang="${A.code}" href="${SITE + href(kind, id, A.code)}"/>`).join('') + `<xhtml:link rel="alternate" hreflang="x-default" href="${SITE + href(kind, id, DEFAULT)}"/>` : ''}</url>`)).join('\n')}
 </urlset>
 `);

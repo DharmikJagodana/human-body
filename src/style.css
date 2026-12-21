@@ -379,5 +379,5 @@ kbd{font:500 13px var(--f-mono);padding:2px 7px;border-radius:6px;border:1px sol
 
 /* Scripts with marks above and below the letters (Devanagari, Bengali, Tamil, Thai…) need taller lines than
    the Latin display type; add a language's code here when it is added to src/i18n/languages.json */
-:root:lang(hi) :is(.brand,.cap-title,.sheet h1,.facts dt,.hero h1,.hsec h2,.tc-text b,.seo h1,.seo h2,.keyhelp h2){line-height:1.38}
-:root:lang(hi) :is(.rail .mag,.rail li.on .len){line-height:1.35}
+:root:is(:lang(hi),:lang(gu)) :is(.brand,.cap-title,.sheet h1,.facts dt,.hero h1,.hsec h2,.tc-text b,.seo h1,.seo h2,.keyhelp h2){line-height:1.38}
+:root:is(:lang(hi),:lang(gu)) :is(.rail .mag,.rail li.on .len){line-height:1.35}

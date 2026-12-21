@@ -7,7 +7,7 @@ import { N_, t } from '../i18n/index.js';
 const SQUEEZE = p => gauss(p, 0.87, 0.045) + gauss(p, 0.37, 0.045);   // contraction near the pylorus
 
 export default {
-  title: N_('Swallowing and churning'), rate: 4, period: 20,
+  title: N_('process.stomach.swallowing_churning'), rate: 4, period: 20,
   setup(k) {
     const { V, THREE } = k;
     const oes = k.byLabel('Esophagus'), sto = k.byLabel('Stomach');
@@ -45,10 +45,10 @@ export default {
         cs.commit();
       },
       readout: {
-        note: N_('about 3 waves a minute'),
-        series: [{ label: N_('Squeeze at the pylorus'), color: '#ff6b9d', fn: SQUEEZE, min: -0.05, max: 1.1 }],
-        status: p => (p < 0.42 ? N_('A swallow: a ring of muscle squeezes behind the food and pushes it down the oesophagus.')
-          : N_('Waves sweep toward the pylorus and grow stronger; as each one arrives, a little chyme squirts into the duodenum.')),
+        note: N_('process.stomach.about_3_waves_minute'),
+        series: [{ label: N_('process.stomach.squeeze_pylorus'), color: '#ff6b9d', fn: SQUEEZE, min: -0.05, max: 1.1 }],
+        status: p => (p < 0.42 ? N_('process.stomach.swallow_ring_muscle_squeezes_behind')
+          : N_('process.stomach.waves_sweep_toward_pylorus_grow')),
         windows: { 0: [0, 0.42], 3: [0, 1], 4: [0.8, 0.95] },
       },
     };

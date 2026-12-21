@@ -11,7 +11,7 @@ const ANGLE = x => { const t = (((x % 1) + 1) % 1) * 3, i = Math.floor(t); retur
 const PERIOD = 1 / 130;
 
 export default {
-  title: N_('Rotary motor'), rate: 1 / 520, period: PERIOD,
+  title: N_('process.atp_synthase.rotary_motor'), rate: 1 / 520, period: PERIOD,
   setup(k) {
     const { V, THREE } = k;
     const rotor = k.find(/c ring|gamma|epsilon/);
@@ -76,11 +76,11 @@ export default {
         as.commit();
       },
       readout: {
-        note: N_('about 130 turns a second'),
-        xLabel: N_('one full turn →'),
-        series: [{ label: N_('Rotor angle (0–360°)'), color: '#ffc94d', fn: x => ANGLE(x), min: -10, max: 370 }],
+        note: N_('process.atp_synthase.about_130_turns_second'),
+        xLabel: N_('process.atp_synthase.one_full_turn'),
+        series: [{ label: N_('process.atp_synthase.rotor_angle_0_360'), color: '#ffc94d', fn: x => ANGLE(x), min: -10, max: 370 }],
         guides: [{ y: 120 }, { y: 240 }],
-        status: () => t('{n} ATP made so far. Each 120° step releases one ATP; about 8 protons pass per turn.', { n: made }),
+        status: () => t('process.atp_synthase.n_atp_made_so_far', { n: made }),
         windows: { 1: [0, 1], 2: [0, 1] },
       },
     };

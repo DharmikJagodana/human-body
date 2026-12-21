@@ -6,14 +6,14 @@ import { N_, t } from '../i18n/index.js';
 
 const VM = keys([[0, -70], [0.1, -70], [0.17, -63], [0.22, -66], [0.3, -59], [0.36, -61], [0.4, -55], [0.425, 38], [0.46, -78], [0.62, -72], [0.8, -70], [1, -70]]);
 const AP0 = 0.41, AP1 = 0.76;          // the spike leaves the hillock and reaches the terminals
-const STATE = p => p < 0.4 ? N_('Signals from other cells arrive on the dendrites and spread to the cell body, adding up.')
-  : p < 0.43 ? N_('The axon hillock reaches −55 mV: an action potential fires.')
-  : p < AP1 ? N_('The spike jumps from one node of Ranvier to the next; myelin in between insulates the axon.')
-  : p < 0.9 ? N_('The spike reaches the terminals, which release neurotransmitter onto the next cell.')
-  : N_('Resting again at about −70 mV, ready for the next spike.');
+const STATE = p => p < 0.4 ? N_('process.neuron.signals_other_cells_arrive_on')
+  : p < 0.43 ? N_('process.neuron.axon_hillock_reaches_55_mv')
+  : p < AP1 ? N_('process.neuron.spike_jumps_one_node_ranvier')
+  : p < 0.9 ? N_('process.neuron.spike_reaches_terminals_which_release')
+  : N_('process.neuron.resting_again_about_70_mv');
 
 export default {
-  title: N_('Nerve impulse'), rate: 1 / 300, period: 0.02,
+  title: N_('process.neuron.nerve_impulse'), rate: 1 / 300, period: 0.02,
   setup(k) {
     const { V, THREE } = k;
     const one = rx => k.one(rx);
@@ -64,9 +64,9 @@ export default {
         S.forEach(u => u.uFlat.value.setRGB(0.25, 0.2, 0.5).multiplyScalar(p < 0.43 ? Math.min(1, dep) * 0.8 : 0));
       },
       readout: {
-        note: N_('a spike lasts about 1 ms'),
-        series: [{ label: N_('Voltage at the axon hillock'), color: '#ff6b9d', fn: VM, min: -85, max: 45 }],
-        guides: [{ y: -55, label: N_('threshold −55 mV') }],
+        note: N_('process.neuron.spike_lasts_about_1_ms'),
+        series: [{ label: N_('process.neuron.voltage_axon_hillock'), color: '#ff6b9d', fn: VM, min: -85, max: 45 }],
+        guides: [{ y: -55, label: N_('process.neuron.threshold_55_mv') }],
         status: STATE,
         windows: { 0: [0.05, 0.4], 1: [0.1, 0.4], 2: [0.38, 0.46], 3: [AP0, AP1], 4: [AP1, 0.9] },
       },

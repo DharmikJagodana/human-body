@@ -20,7 +20,7 @@ const lateral = ax => { const t = Math.abs(ax.x) < 0.9 ? ax.clone().set(1, 0, 0)
 
 // ---------------------------------------------------------------- K⁺ channel
 const kChannel = {
-  title: N_('K⁺ ions in single file'), rate: 1e-8, period: 1e-8,
+  title: N_('process.channels.k_ions_in_single_file'), rate: 1e-8, period: 1e-8,
   setup(k) {
     const { V, THREE } = k;
     const subs = k.find(/subunit/), ions = k.one(/k ions/);
@@ -61,9 +61,9 @@ const kChannel = {
         for (const u of us) { u.uFront.value = clamp01(0.5 + (f0 + d) / (2 * H)); u.uGlow.value = 0.25 + 0.6 * g; }
       },
       readout: {
-        note: N_('about 100 million ions a second'),
-        status: p => (p > 0.3 && p < 0.65 ? N_('A new K⁺ enters the filter from the cavity and knocks the row along: one ion leaves on the outside.')
-          : N_('K⁺ ions sit in the narrow filter, spaced by water. The filter fits a bare K⁺ exactly, so smaller Na⁺ is kept out.')),
+        note: N_('process.channels.about_100_million_ions_second'),
+        status: p => (p > 0.3 && p < 0.65 ? N_('process.channels.new_k_enters_filter_cavity')
+          : N_('process.channels.k_ions_sit_in_narrow')),
       },
     };
   },
@@ -71,7 +71,7 @@ const kChannel = {
 
 // ---------------------------------------------------------------- aquaporin
 const aquaporin = {
-  title: N_('Water through aquaporin'), rate: 1e-9, period: 1e-8,
+  title: N_('process.channels.water_through_aquaporin'), rate: 1e-9, period: 1e-8,
   setup(k) {
     const { V, THREE } = k;
     const mons = k.find(/aqp1/);
@@ -108,8 +108,8 @@ const aquaporin = {
         O.commit(); Hs.commit();
       },
       readout: {
-        note: N_('about 3 billion water molecules a second, per pore'),
-        status: () => N_('Water crosses single file through each of the four pores. In the middle every water molecule flips over (watch the white hydrogens), which stops protons hopping through.'),
+        note: N_('process.channels.about_3_billion_water_molecules'),
+        status: () => N_('process.channels.water_crosses_single_file_through'),
       },
     };
   },
@@ -119,17 +119,17 @@ const aquaporin = {
 const NA_B = p => (p < 0.03 ? 0 : p < 0.17 ? 3 * smooth((p - 0.03) / 0.14) : p < 0.36 ? 3 : p < 0.5 ? 3 * (1 - smooth((p - 0.36) / 0.14)) : 0);
 const K_B = p => (p < 0.5 ? 0 : p < 0.62 ? 2 * smooth((p - 0.5) / 0.12) : p < 0.8 ? 2 : p < 0.94 ? 2 * (1 - smooth((p - 0.8) / 0.14)) : 0);
 const OPEN = p => (p < 0.25 ? -1 : p < 0.33 ? -1 + 2 * smooth((p - 0.25) / 0.08) : p < 0.72 ? 1 : p < 0.8 ? 1 - 2 * smooth((p - 0.72) / 0.08) : -1);   // −1 open to the inside, +1 to the outside
-const STAGE = p => p < 0.17 ? N_('3 Na⁺ bind from inside the cell.')
-  : p < 0.25 ? N_('ATP hands its phosphate to the pump, which locks the Na⁺ in.')
-  : p < 0.36 ? N_('The pump flips to face outside.')
-  : p < 0.5 ? N_('The 3 Na⁺ are released outside the cell.')
-  : p < 0.62 ? N_('2 K⁺ bind from outside.')
-  : p < 0.72 ? N_('The phosphate is released, locking the K⁺ in.')
-  : p < 0.8 ? N_('The pump flips back to face inside.')
-  : p < 0.94 ? N_('The 2 K⁺ are released inside the cell.') : N_('A new ATP binds.');
+const STAGE = p => p < 0.17 ? N_('process.channels.3_na_bind_inside_cell')
+  : p < 0.25 ? N_('process.channels.atp_hands_phosphate_pump_which')
+  : p < 0.36 ? N_('process.channels.pump_flips_face_outside')
+  : p < 0.5 ? N_('process.channels.3_na_released_outside_cell')
+  : p < 0.62 ? N_('process.channels.2_k_bind_outside')
+  : p < 0.72 ? N_('process.channels.phosphate_released_locking_k_in')
+  : p < 0.8 ? N_('process.channels.pump_flips_back_face_inside')
+  : p < 0.94 ? N_('process.channels.2_k_released_inside_cell') : N_('process.channels.new_atp_binds');
 
 const pump = {
-  title: N_('Sodium–potassium pump'), rate: 1 / 800, period: 0.01,
+  title: N_('process.channels.sodium_potassium_pump'), rate: 1 / 800, period: 0.01,
   setup(k) {
     const { V, THREE } = k;
     const alpha = k.one(/alpha/), beta = k.one(/beta/), naM = k.one(/na ions/), adp = k.find(/adp/);
@@ -182,11 +182,11 @@ const pump = {
         for (const u of ud) u.uFlat.value.setRGB(atp * 0.6, atp * 0.45, atp * 0.1);
       },
       readout: {
-        note: N_('about 100 cycles a second'),
-        xLabel: N_('one cycle, one ATP'),
+        note: N_('process.channels.about_100_cycles_second'),
+        xLabel: N_('process.channels.one_cycle_one_atp'),
         series: [
-          { label: N_('Na⁺ held'), color: '#ffb347', fn: NA_B, min: -0.3, max: 3.3 },
-          { label: N_('K⁺ held'), color: '#9d8fff', fn: K_B, min: -0.3, max: 3.3 },
+          { label: N_('process.channels.na_held'), color: '#ffb347', fn: NA_B, min: -0.3, max: 3.3 },
+          { label: N_('process.channels.k_held'), color: '#9d8fff', fn: K_B, min: -0.3, max: 3.3 },
         ],
         status: STAGE,
       },

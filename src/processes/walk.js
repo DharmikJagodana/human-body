@@ -12,17 +12,17 @@ const ANKLE = spline([[0, 0], [0.07, -7], [0.3, 5], [0.48, 10], [0.62, -18], [0.
 const TOES = spline([[0, 0], [0.4, 5], [0.55, 25], [0.62, 35], [0.7, 8], [0.8, 0], [1, 0]]);
 const bump = (p, a, b) => { const w = (b - a + 1) % 1 || 1, x = ((p - a + 1) % 1) / w; return x <= 1 ? Math.sin(Math.PI * x) : 0; };
 const MUSCLES = [
-  { rx: /gluteus maximus/i, on: p => bump(p, 0.93, 0.18), name: N_('gluteus maximus') },
-  { rx: /vastus|rectus femoris/i, on: p => Math.max(bump(p, 0.93, 0.18), 0.5 * bump(p, 0.5, 0.65)), name: N_('quadriceps') },
-  { rx: /biceps femoris|semitendinosus|semimembranosus/i, on: p => bump(p, 0.78, 0.06), name: N_('hamstrings') },
-  { rx: /tibialis anterior/i, on: p => Math.max(bump(p, 0.92, 0.12), 0.7 * bump(p, 0.58, 0.95)), name: N_('tibialis anterior') },
-  { rx: /gastrocnemius|soleus/i, on: keys([[0, 0], [0.1, 0.15], [0.3, 0.55], [0.48, 1], [0.6, 0], [1, 0]]), name: N_('calf') },   // peaks just before push-off
+  { rx: /gluteus maximus/i, on: p => bump(p, 0.93, 0.18), name: N_('process.walk.gluteus_maximus') },
+  { rx: /vastus|rectus femoris/i, on: p => Math.max(bump(p, 0.93, 0.18), 0.5 * bump(p, 0.5, 0.65)), name: N_('process.walk.quadriceps') },
+  { rx: /biceps femoris|semitendinosus|semimembranosus/i, on: p => bump(p, 0.78, 0.06), name: N_('process.walk.hamstrings') },
+  { rx: /tibialis anterior/i, on: p => Math.max(bump(p, 0.92, 0.12), 0.7 * bump(p, 0.58, 0.95)), name: N_('process.walk.tibialis_anterior') },
+  { rx: /gastrocnemius|soleus/i, on: keys([[0, 0], [0.1, 0.15], [0.3, 0.55], [0.48, 1], [0.6, 0], [1, 0]]), name: N_('process.walk.calf') },   // peaks just before push-off
 ];
-const PHASE = p => p < 0.02 ? N_('Heel strike') : p < 0.12 ? N_('Loading the leg') : p < 0.31 ? N_('Mid-stance') : p < 0.5 ? N_('Late stance')
-  : p < 0.62 ? N_('Push-off') : p < 0.75 ? N_('Early swing') : p < 0.87 ? N_('Mid-swing') : N_('Late swing');
+const PHASE = p => p < 0.02 ? N_('process.walk.heel_strike') : p < 0.12 ? N_('process.walk.loading_leg') : p < 0.31 ? N_('process.walk.mid_stance') : p < 0.5 ? N_('process.walk.late_stance')
+  : p < 0.62 ? N_('process.walk.push_off') : p < 0.75 ? N_('process.walk.early_swing') : p < 0.87 ? N_('process.walk.mid_swing') : N_('process.walk.late_swing');
 
 export default {
-  title: N_('Walking: one stride'), rate: 0.5, period: 1.1,
+  title: N_('process.walk.walking_one_stride'), rate: 0.5, period: 1.1,
   setup(k) {
     const { V, THREE } = k;
     const femur = k.byLabel('Right femur'), talus = k.byLabel('Right talus'), metas = k.find(/metatarsal bone of right foot|right .*metatarsal/i);
@@ -90,15 +90,15 @@ export default {
         active = on.join(', ');
       },
       readout: {
-        note: N_('one stride ≈ 1.1 s'),
-        xLabel: N_('one stride, heel strike to heel strike'),
+        note: N_('process.walk.one_stride_1_1_s'),
+        xLabel: N_('process.walk.one_stride_heel_strike_heel'),
         series: [
-          { label: N_('Hip'), color: '#9d8fff', fn: HIP, min: -25, max: 70 },
-          { label: N_('Knee'), color: '#ff6b9d', fn: KNEE, min: -25, max: 70 },
-          { label: N_('Ankle'), color: '#ffc94d', fn: ANKLE, min: -25, max: 70 },
+          { label: N_('process.walk.hip'), color: '#9d8fff', fn: HIP, min: -25, max: 70 },
+          { label: N_('process.walk.knee'), color: '#ff6b9d', fn: KNEE, min: -25, max: 70 },
+          { label: N_('process.walk.ankle'), color: '#ffc94d', fn: ANKLE, min: -25, max: 70 },
         ],
         guides: [{ y: 0 }],
-        status: p => (active ? t('{phase} · working: {muscles}', { phase: t(PHASE(p)), muscles: active }) : t(PHASE(p))),
+        status: p => (active ? t('process.walk.phase_working_muscles', { phase: t(PHASE(p)), muscles: active }) : t(PHASE(p))),
         windows: { 0: [0, 0.5], 1: [0.55, 0.85], 2: [0.45, 0.62], 3: [0, 0.62] },
       },
     };

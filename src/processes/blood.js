@@ -8,8 +8,8 @@ import { N_, t } from '../i18n/index.js';
 const quant = (a, q) => [...a].sort((x, y) => x - y)[Math.floor(q * (a.length - 1))];
 
 export default {
-  title: N_('Blood flow'), rate: 1 / 200, period: 1,
-  forItem: it => ({ title: it.id === 'capillary' ? N_('Single file through a capillary') : N_('Blood flow') }),
+  title: N_('process.blood.blood_flow'), rate: 1 / 200, period: 1,
+  forItem: it => ({ title: it.id === 'capillary' ? N_('process.blood.single_file_through_capillary') : N_('process.blood.blood_flow') }),
   setup(k, it) {
     const { V, THREE } = k, cap = it.id === 'capillary';
     const wallM = k.one(cap ? /endothelial cells/ : /vessel wall/);
@@ -53,14 +53,14 @@ export default {
         }
       },
       readout: cap ? {
-        note: N_('about 1 mm a second'),
-        status: () => N_('A capillary is 5–10 µm across, a little narrower than a red cell, so the cells bend and pass one at a time.'),
+        note: N_('process.blood.about_1_mm_second'),
+        status: () => N_('process.blood.capillary_5_10_m_across'),
       } : {
-        note: N_('about 3 mm a second in the middle'),
-        xLabel: N_('wall → middle → wall'),
-        series: [{ label: N_('Flow speed across the vessel'), color: '#ff6b9d', fn: x => 1 - (2 * x - 1) ** 2, min: -0.05, max: 1.1, dot: false }],
+        note: N_('process.blood.about_3_mm_second_in'),
+        xLabel: N_('process.blood.wall_middle_wall'),
+        series: [{ label: N_('process.blood.flow_speed_across_vessel'), color: '#ff6b9d', fn: x => 1 - (2 * x - 1) ** 2, min: -0.05, max: 1.1, dot: false }],
         cursor: () => 0.5,
-        status: () => N_('Fastest in the middle, slowest at the wall: red cells tumble in between, white cells roll along the wall, and platelets ride near the edge.'),
+        status: () => N_('process.blood.fastest_in_middle_slowest_wall'),
       },
     };
   },

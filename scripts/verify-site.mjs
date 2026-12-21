@@ -38,6 +38,8 @@ const exists = u => { const p = u.split(/[?#]/)[0]; return existsSync(join(DIST,
 
 const attr = (tag, a) => (tag.match(new RegExp(`\\s${a}="([^"]*)"`)) || [])[1];
 const all = (html, re) => [...html.matchAll(re)];
+const jpegSize = buf => { if (buf[0] !== 0xff || buf[1] !== 0xd8) return null; for (let i = 2; i < buf.length;) { const m = buf[i + 1], len = buf.readUInt16BE(i + 2);
+  if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return { w: buf.readUInt16BE(i + 7), h: buf.readUInt16BE(i + 5) }; i += 2 + len; } return null; };
 const pages = new Map();
 for (const f of files) {
   const url = urlOf(f), html = readFileSync(f, 'utf8');
@@ -49,7 +51,8 @@ for (const f of files) {
     description: (head.match(/<meta name="description" content="([^"]*)"/) || [])[1],
     canonicals: all(head, /<link rel="canonical" href="([^"]*)">/g).map(m => m[1]),
     alternates: Object.fromEntries(all(head, /<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g).map(m => [m[1], m[2]])),
-    og: Object.fromEntries(all(head, /<meta property="og:(\w+)" content="([^"]*)">/g).map(m => [m[1], m[2]])),
+    og: Object.fromEntries(all(head, /<meta property="og:([\w:]+)" content="([^"]*)">/g).map(m => [m[1], m[2]])),
+    twitter: Object.fromEntries(all(head, /<meta name="twitter:([\w:]+)" content="([^"]*)">/g).map(m => [m[1], m[2]])),
     noindex: /<meta name="robots" content="[^"]*noindex/.test(head),
     ld: all(head, /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g).map(m => m[1]),
     csp: /http-equiv="Content-Security-Policy"/.test(head),
@@ -82,8 +85,24 @@ for (const p of pages.values()) {
   }
   if (p.og.url !== can) err(u, `og:url (${p.og.url}) differs from the canonical`);
   for (const k of ['title', 'description', 'image', 'locale']) if (!p.og[k]) err(u, `no og:${k}`);
-  if (p.og.locale && p.og.locale !== p.lang) err(u, `og:locale "${p.og.locale}" but the page is "${p.lang}"`);
-  if (p.og.image?.startsWith(SITE) && !existsSync(join(DIST, p.og.image.slice(SITE.length)))) err(u, `og:image ${p.og.image} does not exist`);
+  // og:locale is language_TERRITORY (en_US, hi_IN) for the page's language
+  if (p.og.locale && !(/^[a-z]{2,3}_[A-Z]{2}$/.test(p.og.locale) && p.og.locale.replace('_', '-').toLowerCase().startsWith(p.lang.toLowerCase())))
+    err(u, `og:locale "${p.og.locale}" is not a language_TERRITORY locale for "${p.lang}"`);
+  // the link-preview picture: it exists, its stated size is its real size, it is big enough for the large card, it has alt text
+  for (const k of ['image:width', 'image:height', 'image:alt']) if (!p.og[k]) err(u, `no og:${k}`);
+  if (p.og.image?.startsWith(SITE)) {
+    const f = join(DIST, p.og.image.slice(SITE.length));
+    if (!existsSync(f)) err(u, `og:image ${p.og.image} does not exist`);
+    else {
+      const d = jpegSize(readFileSync(f));
+      if (d && (String(d.w) !== p.og['image:width'] || String(d.h) !== p.og['image:height'])) err(u, `og:image is ${d.w}×${d.h} but the page says ${p.og['image:width']}×${p.og['image:height']}`);
+      else if (d && (d.w < 600 || d.h < 314)) warn(u, `og:image is only ${d.w}×${d.h}: large link previews want 1200×630 (npm run og-cards)`);
+    }
+  }
+  // Twitter/X large card, with the same picture and words
+  if (p.twitter.card !== 'summary_large_image') err(u, 'twitter:card is not summary_large_image');
+  for (const k of ['title', 'description', 'image', 'image:alt']) if (!p.twitter[k]) err(u, `no twitter:${k}`);
+  if (p.twitter.image && p.twitter.image !== p.og.image) err(u, 'twitter:image differs from og:image');
   if (!p.ld.length) err(u, 'no JSON-LD');
   for (const j of p.ld) {
     try {
@@ -91,6 +110,12 @@ for (const p of pages.values()) {
       if (d['@context'] !== 'https://schema.org') err(u, 'JSON-LD without @context https://schema.org');
       const langs = JSON.stringify(d).match(/"inLanguage":"([^"]+)"/g) || [];
       for (const m of langs) if (m !== `"inLanguage":"${p.lang}"`) err(u, `JSON-LD ${m} but the page is "${p.lang}"`);
+      // rich results: breadcrumb trails and list items lead to real pages in the same language
+      for (const node of d['@graph'] || [d]) for (const li of node['@type'] === 'BreadcrumbList' || node['@type'] === 'ItemList' ? node.itemListElement || [] : []) {
+        const target = (li.item || li.url || '').replace(SITE, '');
+        if (!pages.has(target)) err(u, `JSON-LD ${node['@type']} links to ${target}, which does not exist`);
+        else if (langOfUrl(target) !== p.lang) err(u, `JSON-LD ${node['@type']} links to ${target}, in another language`);
+      }
     } catch (e) { err(u, 'JSON-LD does not parse: ' + e.message); }
   }
   const h1 = (p.article.match(/<h1[\s>]/g) || []).length;

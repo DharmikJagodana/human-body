@@ -1,10 +1,11 @@
 // Shared catalog: every item from the whole body down to atoms, with parent/child links, steps and preview images.
 import { STEPS, TOURS } from './steps.js';
-import { t, N_ } from './i18n/index.js';
+import { t, tx, N_, registerContent } from './i18n/index.js';
+import { contentKeys } from './i18n/datakeys.js';
 export { STEPS, TOURS };
 let items = {}, order = [], anatomy = null, thumbs = {};
 export const LEVELS = ['body', 'organ', 'tissue', 'cell', 'organelle', 'molecule', 'atom'];
-export const LEVEL_NAME = { body: N_('Whole body'), organ: N_('Organ'), tissue: N_('Tissue'), cell: N_('Cell'), organelle: N_('Organelle'), molecule: N_('Molecule'), atom: N_('Atom') };
+export const LEVEL_NAME = { body: N_('common.whole_body'), organ: N_('common.organ'), tissue: N_('common.tissue'), cell: N_('common.cell'), organelle: N_('common.organelle'), molecule: N_('common.molecule'), atom: N_('common.atom') };
 const ALIAS = { kidney: 'kidneys', femur: 'leg', muscle: 'leg', skin_organ: 'body', artery: 'heart', blood_vessels: 'heart', bone: 'leg', digestive: 'small_intestine' };
 // organ -> tissues/cells (used in addition to each catalog item's own "parent")
 const ORGAN_KIDS = {
@@ -16,22 +17,22 @@ const ORGAN_KIDS = {
   body: ['skin', 'blood', 'cell'],
 };
 export const ELEMENTS = {
-  H: { z: 1, n: 0, name: N_('Hydrogen atom'), col: '#f2f2f2', mass: '1.008', role: N_('About 62% of the atoms in the body; in water and every organic molecule.') },
-  C: { z: 6, n: 6, name: N_('Carbon atom'), col: '#5b5b5b', mass: '12.011', role: N_('The backbone of every organic molecule: four bonds let it build chains and rings.') },
-  N: { z: 7, n: 7, name: N_('Nitrogen atom'), col: '#3a6df0', mass: '14.007', role: N_('In every amino acid and every DNA base.') },
-  O: { z: 8, n: 8, name: N_('Oxygen atom'), col: '#e8413a', mass: '15.999', role: N_('About 65% of body mass (mostly in water). Accepts electrons at the end of respiration.') },
-  P: { z: 15, n: 16, name: N_('Phosphorus atom'), col: '#f39b1c', mass: '30.974', role: N_('In DNA\'s backbone, ATP\'s energy-carrying phosphates and bone mineral.') },
-  S: { z: 16, n: 16, name: N_('Sulfur atom'), col: '#e6cf2e', mass: '32.06', role: N_('In the amino acids cysteine and methionine; disulfide bridges hold proteins (like insulin) in shape.') },
-  Fe: { z: 26, n: 30, name: N_('Iron atom'), col: '#c46a2c', mass: '55.845', role: N_('Sits in the middle of each heme and binds one O₂. An adult has only about 4 g of it.') },
+  H: { z: 1, n: 0, name: N_('data.hydrogen_atom'), col: '#f2f2f2', mass: '1.008', role: N_('data.about_62_atoms_in_body') },
+  C: { z: 6, n: 6, name: N_('data.carbon_atom'), col: '#5b5b5b', mass: '12.011', role: N_('data.backbone_every_organic_molecule_four') },
+  N: { z: 7, n: 7, name: N_('data.nitrogen_atom'), col: '#3a6df0', mass: '14.007', role: N_('data.in_every_amino_acid_every') },
+  O: { z: 8, n: 8, name: N_('data.oxygen_atom'), col: '#e8413a', mass: '15.999', role: N_('data.about_65_body_mass_mostly') },
+  P: { z: 15, n: 16, name: N_('data.phosphorus_atom'), col: '#f39b1c', mass: '30.974', role: N_('data.in_dna_s_backbone_atp') },
+  S: { z: 16, n: 16, name: N_('data.sulfur_atom'), col: '#e6cf2e', mass: '32.06', role: N_('data.in_amino_acids_cysteine_methionine') },
+  Fe: { z: 26, n: 30, name: N_('data.iron_atom'), col: '#c46a2c', mass: '55.845', role: N_('data.sits_in_middle_each_heme') },
 };
 const ELEM_FACTS = {
-  H: [[N_('1 p⁺, 1 e⁻'), N_('the simplest atom')], [N_('~0.1 nm'), N_('across (about)')], [N_('~62%'), N_('of the body\'s atoms')]],
-  C: [[N_('6 p⁺, 6 n, 6 e⁻'), N_('carbon-12')], [N_('4'), N_('bonds it can form')], [N_('~18%'), N_('of body mass')]],
-  N: [[N_('7 p⁺, 7 n, 7 e⁻'), N_('nitrogen-14')], [N_('~3%'), N_('of body mass')], [N_('3'), N_('bonds usually formed')]],
-  O: [[N_('8 p⁺, 8 n, 8 e⁻'), N_('oxygen-16')], [N_('~65%'), N_('of body mass')], [N_('2'), N_('bonds usually formed')]],
-  P: [[N_('15 p⁺, 16 n'), N_('phosphorus-31')], [N_('~1%'), N_('of body mass, mostly in bone')], [N_('~85%'), N_('of the body\'s phosphorus is in bones and teeth')]],
-  S: [[N_('16 p⁺, 16 n'), N_('sulfur-32')], [N_('~0.3%'), N_('of body mass')], [N_('2'), N_('sulfur-containing amino acids')]],
-  Fe: [[N_('26 p⁺, 30 n'), N_('iron-56')], [N_('~4 g'), N_('in an adult body')], [N_('~70%'), N_('of it in haemoglobin')]],
+  H: [[N_('data.1_p_1_e'), N_('data.simplest_atom')], [N_('data.0_1_nm'), N_('data.across_about')], ['~62%', N_('data.body_s_atoms')]],
+  C: [[N_('data.6_p_6_n_6'), N_('data.carbon_12')], ['4', N_('data.bonds_can_form')], ['~18%', N_('data.body_mass')]],
+  N: [[N_('data.7_p_7_n_7'), N_('data.nitrogen_14')], ['~3%', N_('data.body_mass')], ['3', N_('data.bonds_usually_formed')]],
+  O: [[N_('data.8_p_8_n_8'), N_('data.oxygen_16')], ['~65%', N_('data.body_mass')], ['2', N_('data.bonds_usually_formed')]],
+  P: [[N_('data.15_p_16_n'), N_('data.phosphorus_31')], ['~1%', N_('data.body_mass_mostly_in_bone')], ['~85%', N_('data.body_s_phosphorus_in_bones')]],
+  S: [[N_('data.16_p_16_n'), N_('data.sulfur_32')], ['~0.3%', N_('data.body_mass')], ['2', N_('data.sulfur_containing_amino_acids')]],
+  Fe: [[N_('data.26_p_30_n'), N_('data.iron_56')], [N_('data.4_g'), N_('data.in_adult_body')], ['~70%', N_('data.in_haemoglobin')]],
 };
 const MOL_ELEMS = { water: ['O', 'H'], glucose: ['C', 'O', 'H'], atp: ['P', 'N', 'C', 'O'], heme: ['Fe', 'N', 'C'], hemoglobin: ['Fe', 'C', 'N', 'O', 'S'],
   myoglobin: ['Fe', 'C', 'N', 'O'], dna: ['P', 'N', 'C', 'O'], nucleosome: ['P', 'N', 'C'], insulin: ['S', 'C', 'N', 'O'] };
@@ -41,18 +42,19 @@ export function loadCatalog() { return (catP ||= catalogs()); }
 async function catalogs() {
   const get = f => fetch(import.meta.env.BASE_URL + 'models/' + f).then(r => r.ok ? r.json() : null).catch(() => null);
   const [an, ce, mo] = await Promise.all([get('catalog_anatomy.json'), get('catalog_cells.json'), get('catalog_molecules.json')]);
+  registerContent(contentKeys({ catalogs: [{ name: 'anatomy', cat: an }, { name: 'cells', cat: ce }, { name: 'molecules', cat: mo }], steps: STEPS, tours: TOURS }));
   items = {}; order = [];
   const add = it => { if (!items[it.id]) { items[it.id] = { children: [], ...it, children: [...(it.children || [])] }; order.push(it.id); } };
   anatomy = an;
-  add({ id: 'body', level: 'body', title: N_('The whole human body'), size: N_('~1.7 m tall, ~37 trillion cells'), scale_m: 1.7,
-    summary: N_('A real adult male body reconstructed from medical scans: every bone, muscle, vessel, nerve and organ is a separate 3D part. Switch systems on and off, click any part to name it, or pick an organ to zoom into.'),
-    facts: [[N_('~37 trillion'), N_('cells (about 84% of them red blood cells)')], ['~206', N_('bones')], ['~600', N_('skeletal muscles')], [N_('~100,000 km'), N_('of blood vessels')], ['~7×10²⁷', N_('atoms')]],
+  add({ id: 'body', level: 'body', title: N_('data.whole_human_body'), size: N_('data.1_7_m_tall_37'), scale_m: 1.7,
+    summary: N_('data.real_adult_male_body_reconstructed'),
+    facts: [[N_('data.37_trillion'), N_('data.cells_about_84_them_red')], ['~206', N_('data.bones')], ['~600', N_('data.skeletal_muscles')], [N_('data.100_000_km'), N_('data.blood_vessels')], ['~7×10²⁷', N_('data.atoms')]],
     source: 'BodyParts3D (DBCLS)', children: [] });
   for (const o of an?.organs || []) { add({ ...o, level: 'organ', parent: 'body', scale_m: Math.max(...o.max.map((v, i) => v - o.min[i])), size: sizeText(Math.max(...o.max.map((v, i) => v - o.min[i]))), source: 'BodyParts3D (DBCLS)' }); items.body.children.push(o.id); }
   for (const c of [...(ce?.items || []), ...(mo?.items || [])]) add(c);
-  for (const [e, d] of Object.entries(ELEMENTS)) add({ id: 'atom_' + e, level: 'atom', title: d.name, size: N_('~0.1 nm across (the nucleus is ~100,000× smaller)'), scale_m: 1.2e-10,
-    summary: d.role, cloud: d.z > 1 ? N_('The fuzzy cloud shows where its {z} electrons are likely to be found; brighter = more likely. Electrons fill shells: inner ones held tightly, outer (valence) ones do the bonding.')
-      : N_('The fuzzy cloud shows where its one electron is likely to be found; brighter = more likely.'),
+  for (const [e, d] of Object.entries(ELEMENTS)) add({ id: 'atom_' + e, level: 'atom', title: d.name, size: N_('data.0_1_nm_across_nucleus'), scale_m: 1.2e-10,
+    summary: d.role, cloud: d.z > 1 ? N_('data.fuzzy_cloud_shows_where_z')
+      : N_('data.fuzzy_cloud_shows_where_one'),
     facts: ELEM_FACTS[e], source: 'Hydrogen-like orbitals with Slater screening', elem: e, children: [] });
   // wire parents -> children
   for (const it of Object.values(items)) {
@@ -78,14 +80,14 @@ export function sizeText(m) {
 }
 
 /** An item's text in the reader's language: tr(it, 'title' | 'summary' | 'size'), trFacts(it). The one place
- *  where model text is translated (catalog text is English; anatomy part names stay in English). */
+ *  where model text is translated (keys: src/i18n/datakeys.js; anatomy part names stay in English). */
 export function tr(it, field) {
   if (!it) return '';
-  if (field === 'summary' && it.cloud) return t(it.summary) + ' ' + t(it.cloud, { z: ELEMENTS[it.elem]?.z });
+  if (field === 'summary' && it.cloud) return tx(it.summary) + ' ' + t(it.cloud, { z: ELEMENTS[it.elem]?.z });
   if (field === 'size' && it.scale_m && it.level === 'organ') return sizeText(it.scale_m);
-  return t(it[field] || '');
+  return tx(it[field] || '');
 }
-export const trFacts = it => (it?.facts || []).map(([a, b]) => [t(a), t(b)]);
+export const trFacts = it => (it?.facts || []).map(([a, b]) => [tx(a), tx(b)]);
 /** A short name: "Heart", "Whole body" (no "The", no brackets, no subtitle). */
-export const shortTitle = it => (it.id === 'body' ? t('Whole body') : tr(it, 'title').replace(/^The /, '').replace(/ \(.*\)$/, '').replace(/:.*$/, ''));
+export const shortTitle = it => (it.id === 'body' ? t('common.whole_body') : tr(it, 'title').replace(/^The /, '').replace(/ \(.*\)$/, '').replace(/:.*$/, ''));
 
