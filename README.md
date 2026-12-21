@@ -1,5 +1,7 @@
 # Human body explorer
 
+**Live site: https://human-body-bd0.pages.dev/**
+
 An interactive 3D teaching app that zooms from the whole human body down to single atoms, using real
 data wherever it exists: the BodyParts3D scanned anatomy (2,221 parts, 16 organs shown separately),
 procedural Blender cells and tissues built from published measurements, molecules from Protein Data Bank
@@ -15,19 +17,12 @@ npm run dev
 
 Then open http://localhost:5173. `npm run build` writes the static site to `dist/`; any static host can serve it.
 
-## Deploy (Cloudflare)
+## Deploy (Cloudflare Pages)
 
-The site is deployed as a Cloudflare Worker with static assets (`wrangler.jsonc` serves `dist/`). In the
-Cloudflare dashboard: Workers & Pages → Create → Import a repository, pick this repository and set
-
-| Setting | Value |
-| --- | --- |
-| Build command | `npm run build` |
-| Deploy command | `npx wrangler deploy` |
-| Preview command | the default Cloudflare suggests |
-
-Every push to `main` deploys the site; with preview builds on, other branches get preview links. Node 22 is
-set by `.node-version`, and cache headers are in `public/_headers`. To deploy by hand: `npm run build && npx wrangler deploy`.
+The live site is on Cloudflare Pages, connected to this repository: build command `npm run build`, output
+directory `dist`, Node 22 (from `.node-version`). Every push to `main` deploys it and pull requests get preview
+links. Cache headers are in `public/_headers`. `wrangler.jsonc` also lets you deploy the same build as a
+Worker with static assets: `npm run build && npx wrangler deploy`.
 
 ## Views
 
