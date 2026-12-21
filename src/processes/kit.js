@@ -172,17 +172,20 @@ export function inject(mat, { wave = false, squeeze = false } = {}) {
   const u = {
     uFlat: { value: new THREE.Color(0, 0, 0) }, uGlowCol: { value: new THREE.Color(1, 1, 1) }, uGlow: { value: 0 },
     uFront: { value: -9 }, uFront2: { value: -9 }, uWidth: { value: 0.04 }, uSq: { value: 0 },
+    // standing rings (segmentation): uRings rings along the path; set A and the set between them (B) take turns
+    uRings: { value: 0 }, uRingA: { value: 0 }, uRingB: { value: 0 },
   };
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, u);
-    const decl = 'uniform float uFront, uFront2, uWidth, uSq, uGlow; uniform vec3 uFlat, uGlowCol;\n';
+    const decl = 'uniform float uFront, uFront2, uWidth, uSq, uGlow, uRings, uRingA, uRingB; uniform vec3 uFlat, uGlowCol;\n';
+    const band = '(exp(-pow((vS - uFront) / uWidth, 2.0)) + exp(-pow((vS - uFront2) / uWidth, 2.0)) + uRingA * pow(max(0.0, cos(6.2832 * vS * uRings)), 8.0) + uRingB * pow(max(0.0, -cos(6.2832 * vS * uRings)), 8.0))';
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + decl +
       (wave || squeeze ? 'attribute float aS; varying float vS;\n' : '') + (squeeze ? 'attribute vec3 aC;\n' : ''))
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (wave || squeeze ? 'vS = aS;\n' : '') +
-        (squeeze ? 'float sqb = exp(-pow((aS - uFront) / uWidth, 2.0)) + exp(-pow((aS - uFront2) / uWidth, 2.0));\ntransformed = mix(transformed, aC, clamp(uSq * sqb, 0.0, 0.9));\n' : ''));
+        (squeeze ? 'float sqb = ' + band + ';\ntransformed = mix(transformed, aC, clamp(uSq * sqb, 0.0, 0.9));\n' : ''));
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + decl + (wave || squeeze ? 'varying float vS;\n' : ''))
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uFlat;\n' +
-        (wave ? 'totalEmissiveRadiance += uGlowCol * uGlow * (exp(-pow((vS - uFront) / uWidth, 2.0)) + exp(-pow((vS - uFront2) / uWidth, 2.0)));\n' : ''));
+        (wave ? 'totalEmissiveRadiance += uGlowCol * uGlow * ' + band + ';\n' : ''));
   };
   mat.customProgramCacheKey = () => 'hbproc' + (wave ? 'w' : '') + (squeeze ? 's' : '');
   mat.needsUpdate = true;

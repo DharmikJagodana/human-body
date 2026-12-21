@@ -46,7 +46,7 @@ yourself.
 
 ### Watch the real process happen
 
-Fifteen models run what they actually do, on their own parts:
+29 models run what they actually do, on their own parts:
 
 | Model | What moves |
 | --- | --- |
@@ -60,6 +60,12 @@ Fifteen models run what they actually do, on their own parts:
 | Neuron, synapse, nerve–muscle junction | A spike jumps node to node, vesicles fuse, transmitter crosses and the muscle fibre fires |
 | Leg | A full walking stride from gait-lab joint angles, with each muscle lighting up when it works |
 | Stomach | A swallow travels down the oesophagus, and waves churn toward the pylorus |
+| Small and large intestine | Segmentation rings mix the meal (12 a minute in the duodenum, 8 in the ileum); a mass movement sweeps the colon |
+| Villus, gastric pit, liver lobule | Sugars and fats are absorbed; acid, pepsinogen and mucus are secreted; blood flows in to the central vein while bile flows out |
+| Pancreatic islet, insulin | Over a meal, glucose rises and beta cells release insulin in two phases, then glucagon; the insulin hexamer comes apart into active single insulins |
+| Glomerulus, kidneys | Blood is filtered into Bowman's capsule; waves of muscle push urine down the ureters and the bladder fills |
+| K⁺ channel, Na⁺/K⁺ pump, aquaporin | Ions in single file through the filter; 3 Na⁺ out and 2 K⁺ in per ATP; water flipping over in the middle of each pore |
+| Eye, arm | The pupil narrows in bright light, the lens thickens for near focus and the eye turns; the elbow bends as the biceps works |
 
 A readout on the view says what is happening now, how much it is slowed down or sped up (the heart is shown 3× slower,
 a nerve impulse about 300× slower), and traces the cycle. When you play the steps, it shades the part of the

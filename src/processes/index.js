@@ -4,6 +4,8 @@
 //   period  length of one cycle in real seconds; p is the fraction of the current cycle
 import { makeKit, drawChart } from './kit.js';
 
+const pick = (imp, key) => () => imp().then(m => ({ default: m.default[key] }));
+const channels = () => import('./channels.js'), gut = () => import('./gut.js');
 const REG = {
   heart: () => import('./heart.js'),
   lungs: () => import('./breathing.js'),
@@ -20,6 +22,20 @@ const REG = {
   stomach: () => import('./stomach.js'),
   blood: () => import('./blood.js'),
   capillary: () => import('./blood.js'),
+  k_channel: pick(channels, 'kChannel'),
+  aquaporin: pick(channels, 'aquaporin'),
+  na_k_pump: pick(channels, 'pump'),
+  insulin: pick(() => import('./insulin.js'), 'hexamer'),
+  pancreatic_islet: pick(() => import('./insulin.js'), 'islet'),
+  small_intestine: pick(gut, 'small'),
+  large_intestine: pick(gut, 'large'),
+  villus: pick(gut, 'villus'),
+  gastric_pit: pick(gut, 'gastricPit'),
+  liver_lobule: pick(gut, 'lobule'),
+  glomerulus: pick(() => import('./kidney.js'), 'glomerulus'),
+  kidneys: pick(() => import('./kidney.js'), 'kidneys'),
+  eye: () => import('./eye.js'),
+  arm: () => import('./arm.js'),
 };
 export const hasProcess = id => id in REG;
 
@@ -51,7 +67,8 @@ export function stopProcess() {
 export function processStep(i) { if (run) run.step = i; }
 
 function timeText(rate) {
-  const f = v => (v >= 100 ? Math.round(v).toLocaleString('en') : +v.toFixed(v < 10 ? 1 : 0));
+  const f = v => (v >= 1e9 ? +(v / 1e9).toPrecision(2) + ' billion' : v >= 1e6 ? +(v / 1e6).toPrecision(2) + ' million'
+    : v >= 100 ? Number(v.toPrecision(2)).toLocaleString('en') : +v.toFixed(v < 10 ? 1 : 0));
   if (Math.abs(rate - 1) < 0.05) return 'Real speed';
   return rate < 1 ? `Slowed ${f(1 / rate)}×` : `Sped up ${f(rate)}×`;
 }
