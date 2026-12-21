@@ -15,18 +15,19 @@ npm run dev
 
 Then open http://localhost:5173. `npm run build` writes the static site to `dist/`; any static host can serve it.
 
-## Deploy (Cloudflare Pages)
+## Deploy (Cloudflare)
 
-In the Cloudflare dashboard: Workers & Pages → Create → Pages → Connect to Git, pick this repository and set
+The site is deployed as a Cloudflare Worker with static assets (`wrangler.jsonc` serves `dist/`). In the
+Cloudflare dashboard: Workers & Pages → Create → Import a repository, pick this repository and set
 
 | Setting | Value |
 | --- | --- |
 | Build command | `npm run build` |
-| Build output directory | `dist` |
-| Environment variable | `NODE_VERSION` = `22` |
+| Deploy command | `npx wrangler deploy` |
+| Preview command | the default Cloudflare suggests |
 
-Every push to `main` deploys the site, and every pull request gets its own preview link. Cache headers are in
-`public/_headers`.
+Every push to `main` deploys the site; with preview builds on, other branches get preview links. Node 22 is
+set by `.node-version`, and cache headers are in `public/_headers`. To deploy by hand: `npm run build && npx wrangler deploy`.
 
 ## Views
 
