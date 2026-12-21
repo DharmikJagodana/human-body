@@ -449,7 +449,7 @@
    "title": "Lymphocyte",
    "size": "~7–10 µm across (small lymphocyte)",
    "scale_m": 8e-06,
-   "summary": "Lymphocytes are the cells of adaptive immunity: B cells make antibodies, T cells kill infected cells and coordinate the response, and NK cells destroy virus-infected and tumour cells. A small lymphocyte is mostly nucleus with only a thin rim of cytoplasm. Memory lymphocytes can survive for years and remember past infections.",
+   "summary": "B and T lymphocytes are the cells of adaptive immunity: B cells become plasma cells that make antibodies, and T cells kill infected cells and coordinate the response. NK cells are innate lymphocytes that destroy virus-infected and tumour cells. A small lymphocyte is mostly nucleus with only a thin rim of cytoplasm. Memory lymphocytes can survive for years and remember past infections.",
    "facts": [
     [
      "~20–40%",
@@ -618,7 +618,7 @@
    "title": "Platelet (thrombocyte)",
    "size": "~2–3 µm wide resting disc",
    "scale_m": 3e-06,
-   "summary": "Platelets are tiny cell fragments pinched off from huge bone-marrow cells called megakaryocytes. At rest they are smooth discs held in shape by a ring of microtubules. When a vessel is damaged they become activated: they grow spiky filopodia, stick to the wound and to each other, and release granules that start the clotting cascade.",
+   "summary": "Platelets are tiny cell fragments pinched off from huge bone-marrow cells called megakaryocytes. At rest they are smooth discs held in shape by a ring of microtubules. When a vessel is damaged they become activated: they grow spiky filopodia, stick to the wound and to each other, and release granules that call in more platelets; their surface is where the clotting cascade builds a fibrin mesh.",
    "facts": [
     [
      "150,000–400,000",
@@ -902,7 +902,7 @@
    "title": "Mitochondrion (cut open)",
    "size": "~0.5–1 µm wide, ~1–2 µm long",
    "scale_m": 2e-06,
-   "summary": "Mitochondria are the power stations of the cell. Enzymes in the matrix break down fuel from food, and the electron transport chain in the folded inner membrane pumps protons; as they flow back through ATP synthase, the enzyme spins and makes ATP. The cristae folds pack far more inner membrane, and so more ATP synthase, into a small space. Mitochondria have their own small circular DNA, inherited from the mother.",
+   "summary": "Mitochondria are the power stations of the cell. Enzymes in the matrix break down fuel from food, and that energy is used to pump protons (H⁺) across the folded inner membrane (the electron transport chain); as they flow back through ATP synthase, the enzyme spins and makes ATP. The cristae folds pack far more inner membrane, and so more ATP synthase, into a small space. Mitochondria have their own small circular DNA, inherited from the mother.",
    "facts": [
     [
      "16,569 base pairs",
@@ -1013,7 +1013,7 @@
    "title": "Motor neuron",
    "size": "cell body ~50–70 µm; axon up to ~1 m long (shown shortened)",
    "scale_m": 0.00025,
-   "summary": "A motor neuron carries commands from the spinal cord to a muscle. Dendrites and the cell body collect signals from other neurons; if they add up past threshold at the axon hillock, an action potential races down the axon. Myelin made by Schwann cells insulates the axon, so the impulse jumps from one node of Ranvier to the next, and the synaptic terminals release neurotransmitter onto the muscle.",
+   "summary": "A motor neuron carries commands from the spinal cord to a muscle. Dendrites and the cell body collect signals from other neurons; if enough input adds up where the axon starts (the axon hillock), the cell fires an electrical pulse, an action potential, down the axon. Myelin made by Schwann cells insulates the axon, so the impulse jumps from one node of Ranvier to the next, and the synaptic terminals release neurotransmitter onto the muscle.",
    "facts": [
     [
      "~86 billion",
@@ -1700,7 +1700,7 @@
     ],
     [
      "~70 m²",
-     "gas-exchange surface, about a third of a tennis court"
+     "gas-exchange surface, about a quarter of a doubles tennis court; some estimates are higher"
     ],
     [
      "~0.5 µm",
@@ -1835,7 +1835,7 @@
     ],
     [
      "~600x",
-     "area gain from folds (x3), villi (x10) and microvilli (x20)"
+     "area gain from folds, villi and microvilli (older textbooks say ~600x; newer measurements ~60–120x)"
     ]
    ],
    "labels": [
@@ -1969,7 +1969,7 @@
    "title": "Enterocyte (absorptive cell)",
    "size": "~20–25 µm tall, ~8 µm wide",
    "scale_m": 2.5e-05,
-   "summary": "Enterocytes are the tall cells that line the villi and absorb digested food. Their top surface carries thousands of microvilli, forming a brush border that hugely increases the area and holds digestive enzymes. Tight junctions seal neighbouring cells together so that nutrients must pass through the cell, and many mitochondria power the pumps that move them into the blood. Fats are packed into chylomicrons by the ER and Golgi.",
+   "summary": "Enterocytes are the tall cells that line the villi and absorb digested food. Their top surface carries thousands of microvilli, forming a brush border that hugely increases the area and holds digestive enzymes. Tight junctions seal neighbouring cells together so that most nutrients must pass through the cell, and many mitochondria power the pumps that move them into the blood. Fats are packed into chylomicrons by the ER and Golgi.",
    "facts": [
     [
      "~1 µm",
@@ -2121,7 +2121,7 @@
    "title": "Wall of a muscular artery",
    "size": "wall ~0.5 mm thick (lumen ~2 mm wide)",
    "scale_m": 0.0006,
-   "summary": "An artery wall has three layers. The tunica intima is a smooth lining of endothelial cells on a wavy internal elastic lamina. The thick tunica media is made of rings of smooth muscle that tighten or relax to control blood flow and pressure. The tunica externa (adventitia) is tough collagen that anchors the vessel and carries its own small blood vessels (vasa vasorum) and nerves.",
+   "summary": "An artery wall has three layers. The inner lining (tunica intima) is a smooth layer of endothelial cells on a wavy internal elastic lamina. The thick muscle layer (tunica media) is made of rings of smooth muscle that tighten or relax to control blood flow and pressure. The tough outer coat (tunica externa, or adventitia) is collagen that anchors the vessel and carries its own small blood vessels (vasa vasorum) and nerves.",
    "facts": [
     [
      "3 layers",
@@ -2785,7 +2785,7 @@
    "title": "Skin",
    "size": "~2.4 mm wide block, ~3 mm deep",
    "scale_m": 0.003,
-   "summary": "Skin has three layers. The epidermis is a stack of keratinocytes made in the stratum basale that flatten, fill with keratin and die as they rise, forming the tough stratum corneum. The dermis holds collagen, blood vessels, nerve endings, hair follicles, oil (sebaceous) glands and sweat glands. Below it the hypodermis stores fat that insulates and cushions the body.",
+   "summary": "Skin has two layers, the epidermis and the dermis, on a layer of fat beneath it. The epidermis is a stack of keratinocytes made in the stratum basale that flatten, fill with keratin and die as they rise, forming the tough stratum corneum. The dermis holds collagen, blood vessels, nerve endings, hair follicles, oil (sebaceous) glands and sweat glands. Below it the hypodermis stores fat that insulates and cushions the body.",
    "facts": [
     [
      "~1.5–2 m²",
@@ -3117,7 +3117,7 @@
    "title": "Liver lobule",
    "size": "~0.7–1 mm across (hexagon), shown as a ~0.1 mm thick slice",
    "scale_m": 0.0008,
-   "summary": "The liver is built from about a million hexagonal lobules. At every corner sits a portal triad: a branch of the portal vein bringing nutrient-rich blood from the gut, a branch of the hepatic artery bringing oxygen, and a bile ductule. Blood from both trickles inward through sinusoids between plates of hepatocytes, one cell thick, and drains into the central vein. Bile flows the opposite way, outward through tiny canaliculi between the hepatocytes to the bile ductules.",
+   "summary": "The liver is built from about a million hexagonal lobules. At every corner sits a portal triad: a branch of the portal vein bringing nutrient-rich blood from the gut, a branch of the hepatic artery bringing oxygen, and a bile ductule. Blood from both trickles inward through sinusoids between plates of hepatocytes, one cell thick in adults, and drains into the central vein. Bile flows the opposite way, outward through tiny canaliculi between the hepatocytes to the bile ductules.",
    "facts": [
     [
      "~1 million",
@@ -3271,7 +3271,7 @@
    "title": "Hepatocyte (liver cell)",
    "size": "~20–30 µm across",
    "scale_m": 3.2e-05,
-   "summary": "Hepatocytes do most of the liver's chemistry. Their sinusoidal faces carry microvilli that reach into the space of Disse, behind a sieve-like endothelium, to take up and release nutrients, proteins and toxins. Their lateral faces form grooves that join with the neighbouring cell's grooves to make bile canaliculi, sealed by tight junctions. Inside are huge numbers of mitochondria, rough ER making plasma proteins such as albumin, and smooth ER that detoxifies drugs and sits among rosettes of stored glycogen. Many hepatocytes have two nuclei.",
+   "summary": "Hepatocytes do most of the liver's chemistry. One side of each liver cell faces the blood: tiny finger-like folds (microvilli) reach through a leaky, sieve-like vessel lining (into the space of Disse) to pick up and release nutrients, proteins and toxins. Where two liver cells touch, grooves in each line up to make a tiny bile channel (a bile canaliculus), sealed at its edges by tight junctions. Inside are huge numbers of mitochondria, rough ER making plasma proteins such as albumin, and smooth ER that detoxifies drugs and sits among rosettes of stored glycogen. Many hepatocytes have two nuclei.",
    "facts": [
     [
      "~1,000–2,000",
@@ -3608,7 +3608,7 @@
    "title": "Parietal cell (acid-making cell)",
    "size": "~20–25 µm across",
    "scale_m": 2.5e-05,
-   "summary": "Parietal cells pump hydrochloric acid into the stomach. Each has a deep, branching intracellular canaliculus that opens into the gland lumen. When the cell is stimulated by histamine, gastrin or acetylcholine, tubulovesicles packed with H+/K+-ATPase proton pumps fuse with the canaliculus. Its surface then bristles with long microvilli covered in pumps. The pumps swap hydrogen ions for potassium using ATP made by the cell's very many mitochondria. Parietal cells also secrete intrinsic factor, needed to absorb vitamin B12.",
+   "summary": "Parietal cells pump hydrochloric acid into the stomach. Each has a deep, branching intracellular canaliculus that opens into the gland lumen. When the cell is stimulated by histamine, gastrin or acetylcholine, stored bubbles (tubulovesicles) full of acid pumps (H⁺/K⁺-ATPase) merge into the cell's deep channel (the canaliculus), so the pumps can start working. Its surface then bristles with long microvilli covered in pumps. The pumps swap hydrogen ions for potassium using ATP made by the cell's very many mitochondria. Parietal cells also secrete intrinsic factor, needed to absorb vitamin B12.",
    "facts": [
     [
      "~1 million-fold",
@@ -4042,7 +4042,7 @@
    "title": "Spleen: white pulp and red pulp",
    "size": "~0.65 mm wide block",
    "scale_m": 0.00066,
-   "summary": "The spleen filters the blood. In the white pulp, lymphocytes gather around the central arterioles: T cells form a sheath (the PALS), and B cells form follicles that develop germinal centres when fighting an infection. A marginal zone rich in B cells and macrophages surrounds the white pulp and samples the blood flowing past. In the red pulp, blood flows openly through the cords of Billroth and must squeeze between the rod-like stave cells of the venous sinusoids. Old or stiff red cells cannot get through and are eaten by macrophages.",
+   "summary": "The spleen filters the blood. In the white pulp, lymphocytes gather around the central arterioles: T cells form a sheath (the PALS), and B cells form follicles that develop germinal centres when fighting an infection. A marginal zone rich in B cells and macrophages surrounds the white pulp and samples the blood flowing past. In the red pulp, blood leaves its vessels (into the cords of Billroth) and has to squeeze back in through narrow slits between the rod-like stave cells; old, stiff red cells get stuck and are eaten. Old or stiff red cells cannot get through and are eaten by macrophages.",
    "facts": [
     [
      "~120 days",
@@ -4054,7 +4054,7 @@
     ],
     [
      "<1 µm",
-     "width of the slits between stave cells that a ~7.5 µm red cell must squeeze through"
+     "width (~0.5–1 µm) of the slits between stave cells that a ~7.5 µm red cell must squeeze through"
     ],
     [
      "~150 g",

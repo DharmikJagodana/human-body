@@ -3,14 +3,15 @@
 // joint. The biceps, brachialis and brachioradialis shorten to lift (concentric), hold, then lengthen under
 // control to lower (eccentric); the triceps on the back stays nearly quiet.
 import { centroid, keys, smooth, pca } from './kit.js';
+import { N_, t } from '../i18n/index.js';
 
 const ANGLE = keys([[0, 5], [0.1, 5], [0.4, 130], [0.55, 130], [0.9, 5], [1, 5]]);
 const FLEXORS = keys([[0, 0.05], [0.1, 0.3], [0.25, 1], [0.4, 0.85], [0.55, 0.75], [0.7, 0.55], [0.9, 0.2], [1, 0.05]]);
-const PHASE = p => p < 0.1 ? 'Arm straight.' : p < 0.4 ? 'Lifting: the biceps, brachialis and brachioradialis shorten and pull the forearm up.'
-  : p < 0.55 ? 'Holding: the flexors stay on to keep the weight up.' : p < 0.9 ? 'Lowering: the same muscles lengthen under control, braking the forearm.' : 'Arm straight again.';
+const PHASE = p => p < 0.1 ? N_('Arm straight.') : p < 0.4 ? N_('Lifting: the biceps, brachialis and brachioradialis shorten and pull the forearm up.')
+  : p < 0.55 ? N_('Holding: the flexors stay on to keep the weight up.') : p < 0.9 ? N_('Lowering: the same muscles lengthen under control, braking the forearm.') : N_('Arm straight again.');
 
 export default {
-  title: 'Bending the elbow', rate: 1, period: 4,
+  title: N_('Bending the elbow'), rate: 1, period: 4,
   setup(k) {
     const { V, THREE } = k;
     const hum = k.byLabel('Right humerus');
@@ -58,10 +59,10 @@ export default {
         for (const u of ext) u.uFlat.value.copy(pink).multiplyScalar(0.08);
       },
       readout: {
-        note: 'one curl ≈ 4 s',
+        note: N_('one curl ≈ 4 s'),
         series: [
-          { label: 'Elbow angle (°)', color: '#9d8fff', fn: ANGLE, min: -10, max: 145 },
-          { label: 'Biceps working', color: '#ff6b9d', fn: FLEXORS, min: -0.05, max: 1.15 },
+          { label: N_('Elbow angle (°)'), color: '#9d8fff', fn: ANGLE, min: -10, max: 145 },
+          { label: N_('Biceps working'), color: '#ff6b9d', fn: FLEXORS, min: -0.05, max: 1.15 },
         ],
         status: PHASE,
       },

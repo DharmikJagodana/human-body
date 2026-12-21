@@ -771,7 +771,7 @@ def atp_groups(atoms, bonds):
     hb = [o for o in bridging(pg[0]) if o in bridging(pb[0])] if pg and pb else []
     labels = [('Adenine (base)', sorted(base), 1.0), ('Ribose (sugar)', sorted(sugar), 1.0),
               ('Three phosphate groups', [p for p in Ps], 1.2),
-              ('Energy-rich bond: removing the last phosphate releases energy', hb or pg, 0.9)]
+              ('Last phosphate: splitting it off with water releases energy', hb or pg, 0.9)]
     return part, ['adenine', 'ribose', 'phosphates'], ['Adenine (base)', 'Ribose (sugar)',
                                                       'Triphosphate tail (α, β, γ)'], labels
 
@@ -1084,7 +1084,7 @@ def build_nucleosome():
     m.label('Histone H2A', surf_point(out['H2A_1'][1], hx, direction=out['H2A_1'][1].mean(0) - hx.mean(0) + np.array([0, -12, 0])))
     m.label('Histone H2B', surf_point(out['H2B_1'][1], hx, direction=out['H2B_1'][1].mean(0) - hx.mean(0) + np.array([0, -12, 0])))
     m.label('Histone tail', surf_point(out['H3_2'][1], allx, direction=[0, 0, -1]))
-    finish_macro(m, out, '1AOI', 'Nucleosome', '~{nm} nm across, 8 histones + 146 bp DNA, ~{atoms} heavy atoms', dict(
+    finish_macro(m, out, '1AOI', 'Nucleosome', '~{nm} nm across, 8 histones + ~147 bp DNA, ~{atoms} heavy atoms', dict(
         summary=('A nucleosome is the basic packing unit of DNA in the nucleus. About 147 base pairs of DNA wrap '
                  'about 1.7 times around a core of eight histone proteins (two each of H2A, H2B, H3 and H4), '
                  'like thread on a spool. Strings of nucleosomes fold further into chromatin and chromosomes, '
@@ -1258,7 +1258,7 @@ def build_insulin():
     m.label('B chain (30 amino acids)', surf_point(out['insulin_3_B'][1], allx, direction=out['insulin_3_B'][1].mean(0) * np.array([1, 0, 1]) + np.array([0, -15, 0])))
     m.label('Zinc ion holds the hexamer together', oz['zinc_ions'][1][0] + np.array([0, -3, 0]))
     finish_macro(m, out, '4INS', 'Insulin (storage hexamer)', '~{nm} nm across, 6 insulin molecules + 2 Zn²⁺, ~{atoms} heavy atoms', dict(
-        summary=('Insulin is the hormone that lets cells take up glucose after a meal. It is made by beta cells '
+        summary=('Insulin is the hormone that helps muscle and fat cells take up glucose after a meal and tells the liver to store it. It is made by beta cells '
                  'in the pancreatic islets: each molecule is a small A chain and B chain joined by disulfide '
                  'bridges. Inside the beta cells six insulin molecules pack around two zinc ions into this '
                  'stable hexamer for storage; after release into the blood they separate into single active '
@@ -1266,7 +1266,7 @@ def build_insulin():
         facts=[['51', 'amino acids per insulin molecule (A 21 + B 30)'],
                ['3', 'disulfide bridges in each molecule (2 linking A and B)'],
                ['~5,800 Da', 'mass of one insulin molecule'],
-               ['1921–22', 'insulin discovered and first used to treat diabetes (Banting & Best)']],
+               ['1921–22', 'insulin discovered and first used to treat diabetes (Banting, Best, Collip and Macleod)']],
         parent='pancreas', children=['glucose'], anim='spin'))
 
 
@@ -1356,7 +1356,7 @@ def build_k_channel():
                  'Na⁺ is kept out. This structure, KcsA from a bacterium, is the classic model for the channels in '
                  'our neurons.'),
         facts=[['~100 million', 'K⁺ ions per second through one open channel'],
-               ['>1,000×', 'more permeable to K⁺ than to Na⁺'],
+               ['>1,000×', 'more permeable to K⁺ than to Na⁺ (some estimates ~10,000×)'],
                ['4', 'identical subunits around one central pore'],
                ['2003', 'Nobel Prize in Chemistry to Roderick MacKinnon for this structure']],
         parent='neuron', children=[], anim='spin'), protein_xyz=allx)
@@ -1508,7 +1508,7 @@ def build_antibody():
 SMALL = {
     'glucose': lambda: small_molecule('glucose', 'GLC_ideal.sdf', 'Glucose', glucose_groups, dict(
         size='~{nm} nm across, C₆H₁₂O₆, {n} atoms', source='RCSB ideal coordinates (GLC, α-D-glucose)',
-        summary=('Glucose is the main sugar in your blood and the fuel most cells burn first. It is a ring of five '
+        summary=('Glucose is the main sugar in your blood and a main fuel for most cells, and almost the only fuel for the brain and red blood cells. It is a ring of five '
                  'carbon atoms and one oxygen atom with –OH groups sticking out, which make it dissolve easily '
                  'in blood plasma. Gut cells absorb it from digested food, insulin helps cells take it in, and '
                  'inside the cell its energy is captured as ATP.'),
@@ -1520,7 +1520,7 @@ SMALL = {
     'atp': lambda: small_molecule('atp', 'ATP_ideal.sdf', 'ATP (adenosine triphosphate)', atp_groups, dict(
         size='~{nm} nm long, C₁₀H₁₆N₅O₁₃P₃, {n} atoms', source='RCSB ideal coordinates (ATP)',
         summary=('ATP is the energy currency of every cell. It is made of the base adenine, the sugar ribose and a '
-                 'tail of three phosphate groups. Breaking off the last phosphate (making ADP) releases energy that '
+                 'tail of three phosphate groups. Splitting off the last phosphate with water (hydrolysis: ATP → ADP + phosphate) releases energy that '
                  'powers muscle contraction, ion pumps and building new molecules; ATP synthase in the '
                  'mitochondria then adds the phosphate back.'),
         facts=[['3', 'phosphate groups (α, β, γ)'],
@@ -1533,7 +1533,7 @@ SMALL = {
         summary=('Heme is the flat, ring-shaped molecule that gives blood its red colour. Four small rings '
                  '(pyrroles) join into a large porphyrin ring, and their four nitrogen atoms hold one iron atom '
                  'in the centre. In haemoglobin and myoglobin this iron binds an oxygen molecule; heme is also '
-                 'the active part of the cytochromes that make ATP in mitochondria.'),
+                 'the active part of the cytochromes that pass electrons along the chain that powers ATP-making in mitochondria.'),
         facts=[['1', 'iron atom at the centre, binding one O₂'],
                ['4', 'pyrrole rings joined into one porphyrin ring'],
                ['4', 'hemes in each haemoglobin molecule'],

@@ -2,11 +2,12 @@
 // once about two are bound the molecule switches from its tense (T) to its relaxed (R) shape — one α/β pair
 // turns about 15° against the other — and the rest bind much more easily. Saturation follows the Hill equation.
 import { centroid, pca, smooth } from './kit.js';
+import { N_, t } from '../i18n/index.js';
 
 const P50 = 26.8, NH = 2.7;
 export const hill = po2 => po2 ** NH / (po2 ** NH + P50 ** NH);
 const PO2 = p => 12 + 88 * (0.5 - 0.5 * Math.cos(2 * Math.PI * p));   // mmHg: working muscle → lungs → back
-const where = x => (x > 80 ? 'In the lungs' : x > 35 ? 'In resting tissue' : 'In working muscle');
+const where = x => (x > 80 ? N_('In the lungs') : x > 35 ? N_('In resting tissue') : N_('In working muscle'));
 
 /** A small O₂ molecule: two oxygen atoms. */
 export function dioxygen(k, r) {
@@ -16,7 +17,7 @@ export function dioxygen(k, r) {
 }
 
 export default {
-  title: 'Oxygen binding', rate: 1, period: 14, timeText: 'Not to time',
+  title: N_('Oxygen binding'), rate: 1, period: 14, timeText: N_('Not to time'),
   setup(k) {
     const { V } = k;
     const chains = { a1: k.one(/alpha.1/), b1: k.one(/beta.1/), a2: k.one(/alpha.2/), b2: k.one(/beta.2/) };
@@ -63,10 +64,10 @@ export default {
         shown = { po2, n };
       },
       readout: {
-        xLabel: 'oxygen around it (mmHg) →',
-        series: [{ label: 'Hemes carrying O₂ (0–100%)', color: '#ff6b9d', fn: x => hill(x * 110), min: -0.03, max: 1.05 }],
+        xLabel: N_('oxygen around it (mmHg) →'),
+        series: [{ label: N_('Hemes carrying O₂ (0–100%)'), color: '#ff6b9d', fn: x => hill(x * 110), min: -0.03, max: 1.05 }],
         cursor: p => PO2(p) / 110,
-        status: () => `${where(shown.po2)}: ${Math.round(shown.po2)} mmHg of oxygen, ${shown.n} of 4 hemes carry O₂${shown.n >= 2 ? '. Relaxed (R) shape: the rest bind easily.' : '. Tense (T) shape: binding is hard.'}`,
+        status: () => t(shown.n >= 2 ? '{where}: {p} mmHg of oxygen, {n} of 4 hemes carry O₂. Relaxed ‘R’ shape: the rest bind easily.' : '{where}: {p} mmHg of oxygen, {n} of 4 hemes carry O₂. Tight ‘T’ shape: oxygen binds poorly.', { where: t(where(shown.po2)), p: Math.round(shown.po2), n: shown.n }),
         windows: { 1: [0.25, 0.75], 2: [0.2, 0.5] },
       },
     };

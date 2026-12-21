@@ -1,7 +1,9 @@
 // Explore: one continuous zoom from the real whole body (BodyParts3D) down through organs, tissues,
 // cells and molecules (PDB coordinates) to single atoms with their electron clouds.
 import { smooth } from '../lib.js';
-import { loadCatalog, LEVEL_NAME, ELEMENTS, TOURS, sizeText } from '../data.js';
+import { loadCatalog, LEVEL_NAME, ELEMENTS, TOURS, sizeText, tr, trFacts, shortTitle } from '../data.js';
+import { t, N_, num } from '../i18n/index.js';
+import { href, parse, record } from '../router.js';
 import { hasProcess, startProcess, stopProcess, updateProcess, processStep } from '../processes/index.js';
 
 let THREE;
@@ -94,9 +96,9 @@ function atomModel(e) {
   }
   g.userData.conf = conf; g.userData.scale = scale;
   const shells = [...new Set(conf.map(o => o.n))];
-  g.userData.labels = [{ text: `Nucleus: ${d.z} protons + ${d.n} neutrons (drawn ~10,000× too big)`, pos: [0, -0.05, 0] },
+  g.userData.labels = [{ text: t('Nucleus: {p} protons + {n} neutrons (drawn ~10,000× too big)', { p: d.z, n: d.n }), pos: [0, -0.05, 0] },
     ...shells.map(n => { const o = conf.find(c => c.n === n); const e = conf.filter(c => c.n === n).reduce((a, c) => a + c.e, 0);
-      return { text: `Shell ${n}: ${e} electron${e > 1 ? 's' : ''} (${conf.filter(c => c.n === n).map(c => n + 'spdf'[c.l] + '<sup>').join(' ').replace(/<sup>/g, '')})`, pos: [n * n / o.zeff * scale * 0.5, Math.max(n * n / o.zeff * scale * 0.85, 0.16 + 0.2 * (n - 1)), 0] }; })];
+      return { text: t(e > 1 ? 'Shell {n}: {e} electrons ({orbitals})' : 'Shell {n}: {e} electron ({orbitals})', { n, e, orbitals: conf.filter(c => c.n === n).map(c => n + 'spdf'[c.l]).join(' ') }), pos: [n * n / o.zeff * scale * 0.5, Math.max(n * n / o.zeff * scale * 0.85, 0.16 + 0.2 * (n - 1)), 0] }; })];
   atomPts = cloud;
   return g;
 }
@@ -154,13 +156,13 @@ async function go(ctx, id, dir = 0, newStack = null, fromTour = false) {
   stepPlay = null; dimmed = false;
   const token = ++goToken;
   ctx.root.userData.busy = true;
-  $('loading').hidden = false; $('loading').textContent = 'Loading ' + it.title + '…';
+  $('loading').hidden = false; $('loading').textContent = t('Loading {name}…', { name: tr(it, 'title') });
   let obj;
   try {
     if (it.level === 'body') obj = await buildBody(ctx);
     else if (it.level === 'atom') obj = atomModel(it.elem);
     else obj = await ctx.load(it.file.replace('.glb', ''));
-  } catch (e) { console.error(e); $('loading').textContent = 'Could not load ' + it.title; return; }
+  } catch (e) { console.error(e); $('loading').textContent = t('Could not load {name}', { name: tr(it, 'title') }); return; }
   if (token !== goToken || !ctx.alive()) return;
   $('loading').hidden = true;
   prepMaterials(obj);
@@ -175,7 +177,9 @@ async function go(ctx, id, dir = 0, newStack = null, fromTour = false) {
   cur = it; anim = hasProcess(it.id) ? 'none' : it.anim || (it.level === 'atom' ? 'spin' : it.level === 'body' || it.level === 'organ' ? 'none' : 'spin');
   picked = null; partLabels = [];
   stack = newStack || (dir > 0 && stack.length ? [...stack, id] : path(id));
-  if (location.hash !== hashOf(id)) history.pushState(null, '', hashOf(id));
+  if (!(tour && parse().kind === 'tour')) record(hashOf(id));
+  document.title = t('{name} · Human body explorer', { name: tr(it, 'title') });
+  ctx.describe(t('3D model: {name}. Drag or use the arrow keys to turn it.', { name: tr(it, 'title') }));
   ctx.openSheet(false);
   panel(ctx, it);
   frame(ctx, it, wrap);
@@ -184,8 +188,8 @@ async function go(ctx, id, dir = 0, newStack = null, fromTour = false) {
 }
 let goToken = 0, partLabels = [], tour = null, stepPlay = null, dimmed = false;
 const STEP_SEC = 7;
-const hashOf = id => '#explore-' + id.replace(/_/g, '-');
-const idFromHash = () => { const h = location.hash.replace(/^#explore[-/]?/, ''); return Object.keys(items).find(k => k.replace(/_/g, '-') === h || k === h) || null; };
+const hashOf = id => href('explore', id);
+const idFromHash = () => { const r = parse(); return r.kind === 'explore' && items[r.id] ? r.id : null; };
 function path(id) { // breadcrumb by walking parents
   const p = [id]; let x = items[id], guard = 0;
   while (x && guard++ < 10) { const par = Object.values(items).find(o => o.children.includes(x.id) && !p.includes(o.id)); if (!par) break; p.unshift(par.id); x = par; }
@@ -219,9 +223,8 @@ function setFade(g, k) {
 }
 
 // The magnification rail: each level is about ten (or a hundred) times smaller than the one above it.
-const RAIL = [['body', 'Body', '1 m', '×1'], ['organ', 'Organ', '10 cm', '×10'], ['tissue', 'Tissue', '1 mm', '×10³'], ['cell', 'Cell', '10 µm', '×10⁵'],
-  ['organelle', 'Organelle', '1 µm', '×10⁶'], ['molecule', 'Molecule', '10 nm', '×10⁸'], ['atom', 'Atom', '0.1 nm', '×10¹⁰']];
-const SHORT = t => t === 'The whole human body' ? 'Whole body' : t.replace(/^The /, '').replace(/ \(.*\)$/, '');
+const RAIL = [['body', N_('Body'), '1 m', '×1'], ['organ', N_('Organ'), '10 cm', '×10'], ['tissue', N_('Tissue'), '1 mm', '×10³'], ['cell', N_('Cell'), '10 µm', '×10⁵'],
+  ['organelle', N_('Organelle'), '1 µm', '×10⁶'], ['molecule', N_('Molecule'), '10 nm', '×10⁸'], ['atom', N_('Atom'), '0.1 nm', '×10¹⁰']];
 function rail(ctx, it) {
   const ol = $('rail'); ol.replaceChildren();
   const here = RAIL.findIndex(r => r[0] === it.level);
@@ -231,10 +234,10 @@ function rail(ctx, it) {
     const down = i > here ? it.children.find(k => items[k]?.level === lv) : null;
     const target = up || down;
     const inner = el(target ? 'button' : 'span', 'stop');
-    inner.append(el('span', 'mag', mag), el('span', 'nm', name), el('span', 'len', i === here ? (it.scale_m ? sizeText(it.scale_m) : it.size || len).replace(/^~/, '≈ ') : len));
+    inner.append(el('span', 'mag', mag), el('span', 'nm', t(name)), el('span', 'len', i === here ? (it.scale_m ? sizeText(it.scale_m) : tr(it, 'size') || len).replace(/^~/, '≈ ') : len));
     if (target) {
       inner.type = 'button';
-      inner.title = (up ? 'Zoom out to ' : 'Zoom in to ') + items[target].title;
+      inner.title = t(up ? 'Zoom out to {name}' : 'Zoom in to {name}', { name: tr(items[target], 'title') });
       inner.setAttribute('aria-label', inner.title);
       inner.addEventListener('click', () => up ? go(ctx, up, -1, stack.slice(0, stack.indexOf(up) + 1)) : go(ctx, down, 1));
     }
@@ -245,15 +248,15 @@ function rail(ctx, it) {
 function thumbOf(k) {
   const it = items[k];
   if (thumbs[k]) { const im = el('img'); im.src = thumbs[k]; im.alt = ''; im.loading = 'lazy'; return im; }
-  const d = el('span', 'sym', it.elem || it.title[0]); return d;
+  const d = el('span', 'sym', it.elem || tr(it, 'title')[0]); return d;
 }
 function zoomCards(ctx, ids) {
   const grid = el('div', 'zoom');
   for (const k of ids) {
     const c = items[k]; if (!c) continue;
     const b = el('button', 'zcard'); b.type = 'button';
-    const t = el('span', 'ztext'); t.append(el('b', '', c.title), el('small', '', [LEVEL_NAME[c.level], c.size].filter(Boolean).join(' · ')));
-    b.append(el('span', 'eye', ''), t);
+    const tx = el('span', 'ztext'); tx.append(el('b', '', tr(c, 'title')), el('small', '', [t(LEVEL_NAME[c.level]), tr(c, 'size')].filter(Boolean).join(' · ')));
+    b.append(el('span', 'eye', ''), tx);
     b.firstChild.append(thumbOf(k));
     b.addEventListener('click', () => go(ctx, k, 1));
     grid.append(b);
@@ -261,63 +264,66 @@ function zoomCards(ctx, ids) {
   return grid;
 }
 const CREDIT = {
-  anatomy: '3D model: BodyParts3D, © The Database Center for Life Science, CC BY 4.0 (rescaled, regrouped; lungs, liver and thyroid reconstructed).',
-  cell: 'A procedural Blender model built from published measurements. Shapes are simplified for teaching.',
+  anatomy: N_('3D model: BodyParts3D, © The Database Center for Life Science, CC BY 4.0 (rescaled, regrouped; lungs, liver and thyroid reconstructed).'),
+  cell: N_('A procedural Blender model built from published measurements. Shapes are simplified for teaching.'),
+  atom: N_('Electron cloud drawn from hydrogen-like orbitals with Slater screening.'),
+  molecule: N_('Atomic coordinates from the RCSB Protein Data Bank (CC0).'),
 };
 function sourceNote(it) {
-  const t = it.level === 'body' || it.level === 'organ' ? CREDIT.anatomy : it.level === 'atom' ? 'Electron cloud drawn from hydrogen-like orbitals with Slater screening.'
-    : it.level === 'molecule' ? 'Atomic coordinates from the RCSB Protein Data Bank (CC0). ' + (it.source || '') : CREDIT.cell;
-  return el('p', 'src', t);
+  const k = it.level === 'body' || it.level === 'organ' ? 'anatomy' : it.level === 'atom' || it.level === 'molecule' ? it.level : 'cell';
+  const p = el('p', 'src', t(CREDIT[k]) + (k === 'molecule' && it.source ? ' ' + it.source : ''));
+  const d = el('p', 'src', t('Typical adult values, for learning. Normal ranges vary with age, sex and laboratory: not for interpreting your own results, and not medical advice.'));
+  return [p, d];
 }
 function tourBar(ctx) {
   const bar = el('div', 'tourbar');
-  const txt = el('p', 'tb-text'); txt.append(el('span', 'tb-k', 'Guided tour'), el('b', '', tour.title), el('span', 'tb-n', `Stop ${tour.i + 1} of ${tour.chain.length}`));
-  const end = el('button', 'btn ghost', 'End tour'); end.type = 'button';
+  const txt = el('p', 'tb-text'); txt.append(el('span', 'tb-k', t('Guided tour')), el('b', '', t(tour.title)), el('span', 'tb-n', t('Stop {i} of {n}', { i: tour.i + 1, n: tour.chain.length })));
+  const end = el('button', 'btn ghost', t('End tour')); end.type = 'button';
   end.addEventListener('click', () => { tour = null; stopSteps(ctx); panel(ctx, cur); });
   bar.append(txt, end);
   return bar;
 }
 
 function panel(ctx, it) {
-  ctx.info({ tag: [LEVEL_NAME[it.level], it.size].filter(Boolean).join(' · '), title: it.title, lead: it.summary || '' });
-  ctx.facts(it.facts || []);
-  ctx.phases((it.steps || []).map(s => [s[0], s[1]]), { onPick: i => startSteps(ctx, i, true) });
+  ctx.info({ tag: [t(LEVEL_NAME[it.level]), tr(it, 'size')].filter(Boolean).join(' · '), title: tr(it, 'title'), lead: tr(it, 'summary') });
+  ctx.facts(trFacts(it));
+  ctx.phases((it.steps || []).map(s => [t(s[0]), t(s[1])]), { onPick: i => startSteps(ctx, i, true) });
   ctx.caption(null);
   ctx.clearLabels();
   rail(ctx, it);
   const crumbs = stack.slice(0, -1).map((k, i) => {
-    const b = el('button', 'crumb', SHORT(items[k].title)); b.type = 'button';
+    const b = el('button', 'crumb', shortTitle(items[k])); b.type = 'button';
     b.addEventListener('click', () => go(ctx, k, -1, stack.slice(0, i + 1)));
     return b;
   });
   const actions = [];
   if (tour) actions.push(tourBar(ctx));
   if (it.steps?.length) {
-    const b = el('button', 'btn primary', stepPlay ? 'Stop the steps' : `Play the ${it.steps.length} steps`); b.type = 'button'; b.id = 'playSteps';
+    const b = el('button', 'btn primary', stepPlay ? t('Stop the steps') : t('Play the {n} steps', { n: num(it.steps.length) })); b.type = 'button'; b.id = 'playSteps';
     b.prepend(el('span', 'ico', stepPlay ? '■' : '▶'));
     b.addEventListener('click', () => { stepPlay ? stopSteps(ctx) : startSteps(ctx, 0); });
     actions.push(b);
   }
   const closer = [];
-  if (it.children.length) closer.push(el('h3', 'xhead', it.level === 'body' ? 'Pick an organ to look inside' : 'Zoom in'), zoomCards(ctx, it.children));
-  if (it.level === 'organ') closer.push(el('h3', 'xhead', 'Find a part'), searchBox(ctx, it.parts));
+  if (it.children.length) closer.push(el('h3', 'xhead', t(it.level === 'body' ? 'Pick an organ to look inside' : 'Zoom in')), zoomCards(ctx, it.children));
+  if (it.level === 'organ') closer.push(el('h3', 'xhead', t('Find a part')), searchBox(ctx, it.parts));
   if (it.parts?.length && it.level !== 'organ') {
     const list = el('div', 'chips');
     for (const p of it.parts) {
-      const b = el('button', 'chip', p.text || p.label || p.name); b.type = 'button';
+      const b = el('button', 'chip', p.text ? t(p.text) : p.label || p.name); b.type = 'button';
       b.addEventListener('click', () => { highlight(ctx, p.name || p); ctx.openSheet(false); });
       list.append(b);
     }
-    closer.push(el('h3', 'xhead', 'Its parts (or tap the model)'), list);
+    closer.push(el('h3', 'xhead', t('Its parts (or tap the model)')), list);
   }
   const tabs = [
-    { id: 'steps', label: 'How it works', nodes: it.steps?.length ? [ctx.el.phases] : [] },
-    { id: 'closer', label: it.level === 'body' ? 'Organs' : 'Look closer', nodes: closer },
+    { id: 'steps', label: t('How it works'), nodes: it.steps?.length ? [ctx.el.phases] : [] },
+    { id: 'closer', label: t(it.level === 'body' ? 'Organs' : 'Look closer'), nodes: closer },
   ];
-  if (it.level === 'body') tabs.push({ id: 'systems', label: 'Systems', nodes: bodyControls(ctx) }, { id: 'tours', label: 'Tours', nodes: tourCards(ctx) });
-  tabs.push({ id: 'facts', label: 'Numbers', nodes: [(it.facts || []).length ? ctx.el.facts : null, sourceNote(it)] });
-  ctx.sheet({ crumbs, actions, tabs, active: it.steps?.length ? 'steps' : 'closer', more: it.level === 'body' ? 'Pick an organ' : 'Details' });
-  for (const L of it.labels || model.children[0]?.children[0]?.userData.labels || []) ctx.label(L.text, L.pos, model.children[0]);
+  if (it.level === 'body') tabs.push({ id: 'systems', label: t('Systems'), nodes: bodyControls(ctx) }, { id: 'tours', label: t('Tours'), nodes: tourCards(ctx) });
+  tabs.push({ id: 'facts', label: t('Numbers'), nodes: [(it.facts || []).length ? ctx.el.facts : null, ...sourceNote(it)] });
+  ctx.sheet({ crumbs, actions, tabs, active: it.steps?.length ? 'steps' : 'closer', more: t(it.level === 'body' ? 'Pick an organ' : 'Details') });
+  showLabels(ctx);
 }
 function tourCards(ctx) {
   const list = el('div', 'tourlist');
@@ -327,8 +333,8 @@ function tourCards(ctx) {
     const b = el('button', 'tcard'); b.type = 'button';
     const strip = el('span', 'tstrip');
     for (const k of chain.slice(1)) { const e = el('span', 'eye sm'); e.append(thumbOf(k)); strip.append(e); }
-    const t = el('span', 'ztext'); t.append(el('b', '', T.title), el('small', '', `${T.blurb} ${chain.length} stops.`));
-    b.append(strip, t);
+    const tx = el('span', 'ztext'); tx.append(el('b', '', t(T.title)), el('small', '', t(T.blurb) + ' ' + t('{n} stops.', { n: chain.length })));
+    b.append(strip, tx);
     b.addEventListener('click', () => { ctx.openSheet(false); startTour(ctx, T.id); });
     list.append(b);
   }
@@ -345,8 +351,8 @@ function nextTourStop(ctx, back = false) {
   tour.i += back ? -1 : 1;
   if (tour.i < 0) { tour.i = 0; return; }
   if (tour.i >= tour.chain.length) {
-    const t = tour; tour = null; stepPlay = null; undim(); panel(ctx, cur);
-    ctx.caption({ kicker: 'Tour complete', title: t.title, text: 'You went from the whole body down to a single atom. Pick another tour, or keep exploring from here.', close: () => ctx.caption(null) });
+    const done = tour; tour = null; stepPlay = null; undim(); panel(ctx, cur);
+    ctx.caption({ kicker: t('Tour complete'), title: t(done.title), text: t('You went from the whole body down to a single atom. Pick another tour, or keep exploring from here.'), close: () => ctx.caption(null) });
     return;
   }
   go(ctx, tour.chain[tour.i], back ? -1 : 1, tour.chain.slice(0, tour.i + 1), true).then(() => startSteps(ctx, 0));
@@ -355,16 +361,16 @@ function startSteps(ctx, i, manual = false) {
   if (manual && tour) { tour = null; panel(ctx, cur); }
   const steps = cur?.steps || [];
   stepPlay = { i, t: 0, n: steps.length, manual };
-  const b = $('playSteps'); if (b) { b.lastChild.textContent = 'Stop the steps'; b.firstChild.textContent = '■'; }
+  const b = $('playSteps'); if (b) { b.lastChild.textContent = t('Stop the steps'); b.firstChild.textContent = '■'; }
   ctx.openSheet(false);
   if (steps.length) showStep(ctx, i);
-  else if (tour) ctx.caption({ kicker: `${tour.title} · stop ${tour.i + 1} of ${tour.chain.length}`, title: cur.title, text: cur.summary,
-    nav: { i: tour.i, n: tour.chain.length, prev: () => nextTourStop(ctx, true), next: () => nextTourStop(ctx), lastLabel: 'Finish' }, close: () => { tour = null; stopSteps(ctx); panel(ctx, cur); }, closeLabel: 'End tour' });
+  else if (tour) ctx.caption({ kicker: t('{tour} · stop {i} of {n}', { tour: t(tour.title), i: tour.i + 1, n: tour.chain.length }), title: tr(cur, 'title'), text: tr(cur, 'summary'),
+    nav: { i: tour.i, n: tour.chain.length, prev: () => nextTourStop(ctx, true), next: () => nextTourStop(ctx), lastLabel: t('Finish') }, close: () => { tour = null; stopSteps(ctx); panel(ctx, cur); }, closeLabel: t('End tour') });
 }
 function stopSteps(ctx) {
   stepPlay = null; undim(); ctx.setPhase(-1); ctx.caption(null); processStep(-1);
-  for (const L of cur?.labels || []) if (model) ctx.label(L.text, L.pos, model.children[0]);
-  const b = $('playSteps'); if (b) { b.lastChild.textContent = `Play the ${cur.steps?.length || ''} steps`; b.firstChild.textContent = '▶'; }
+  if (model) showLabels(ctx, false);
+  const b = $('playSteps'); if (b) { b.lastChild.textContent = t('Play the {n} steps', { n: num(cur.steps?.length || 0) }); b.firstChild.textContent = '▶'; }
 }
 function showStep(ctx, i) {
   const st = cur.steps[i]; if (!st) return;
@@ -372,12 +378,12 @@ function showStep(ctx, i) {
   ctx.setPhase(i); processStep(i);
   const n = cur.steps.length;
   ctx.caption({
-    kicker: tour ? `${tour.title} · stop ${tour.i + 1} of ${tour.chain.length} · step ${i + 1} of ${n}` : `How it works · step ${i + 1} of ${n}`,
-    title: st[0], text: st[1],
-    nav: { i, n, prev: () => showStep(ctx, i - 1), next: () => (i < n - 1 ? showStep(ctx, i + 1) : tour ? nextTourStop(ctx) : stopSteps(ctx)), lastLabel: tour ? (tour.i < tour.chain.length - 1 ? 'Next stop' : 'Finish') : 'Done' },
-    close: () => { if (tour) { tour = null; stopSteps(ctx); panel(ctx, cur); } else stopSteps(ctx); }, closeLabel: tour ? 'End tour' : 'Stop the steps',
+    kicker: tour ? t('{tour} · stop {i} of {n} · step {j} of {m}', { tour: t(tour.title), i: tour.i + 1, n: tour.chain.length, j: i + 1, m: n }) : t('How it works · step {j} of {m}', { j: i + 1, m: n }),
+    title: t(st[0]), text: t(st[1]),
+    nav: { i, n, prev: () => showStep(ctx, i - 1), next: () => (i < n - 1 ? showStep(ctx, i + 1) : tour ? nextTourStop(ctx) : stopSteps(ctx)), lastLabel: t(tour ? (tour.i < tour.chain.length - 1 ? 'Next stop' : 'Finish') : 'Done') },
+    close: () => { if (tour) { tour = null; stopSteps(ctx); panel(ctx, cur); } else stopSteps(ctx); }, closeLabel: t(tour ? 'End tour' : 'Stop the steps'),
   });
-  dimTo(ctx, st[2], st[0]);
+  dimTo(ctx, st[2], t(st[0]));
 }
 function partText(o) {
   let x = o, out = '';
@@ -391,10 +397,10 @@ function partText(o) {
 function dimTo(ctx, rx, title) {
   clearPick(); undim();
   ctx.clearLabels();
-  if (!rx || !model) { for (const L of cur.labels || []) ctx.label(L.text, L.pos, model.children[0]); return; }
+  if (!rx || !model) { if (model) showLabels(ctx, false); return; }
   const hits = [], rest = [];
   model.traverse(o => { if ((o.isMesh || o.isPoints) && !o.userData.keep) (rx.test(partText(o)) ? hits : rest).push(o); });
-  if (!hits.length) { for (const L of cur.labels || []) ctx.label(L.text, L.pos, model.children[0]); return; }
+  if (!hits.length) { showLabels(ctx, false); return; }
   dimmed = true;
   for (const o of rest) {
     const m = o.material; if (!m) continue;
@@ -418,6 +424,11 @@ function undim() {
   });
   dimmed = false;
 }
+/** The item's own labels on the model, in the reader's language. */
+function showLabels(ctx, clear = true) {
+  if (clear) ctx.clearLabels();
+  for (const L of cur?.labels || model?.children[0]?.children[0]?.userData.labels || []) ctx.label(t(L.text), L.pos, model.children[0]);
+}
 function el(tag, cls = '', text = '') { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
 
 function bodyControls(ctx) {
@@ -425,19 +436,19 @@ function bodyControls(ctx) {
   for (const s of anatomy?.systems || []) {
     const on = sysVisible[s.id] ?? defaultOn(s.id);
     const b = el('button', 'sys'); b.type = 'button'; b.setAttribute('aria-pressed', String(on)); b.dataset.sys = s.id;
-    b.append(el('span', 'sw'), el('b', '', s.title), el('small', '', s.summary || ''));
+    b.append(el('span', 'sw'), el('b', '', t(s.title)), el('small', '', t(s.summary || '')));
     b.addEventListener('click', () => {
       const v = !(sysVisible[s.id] ?? defaultOn(s.id)); sysVisible[s.id] = v; b.setAttribute('aria-pressed', String(v));
       model?.traverse(o => { if (o.userData.system === s.id) o.visible = v; });
     });
     list.append(b);
   }
-  return [el('h3', 'xhead', 'Show or hide each system'), list, el('h3', 'xhead', 'Find a part'), searchBox(ctx)];
+  return [el('h3', 'xhead', t('Show or hide each system')), list, el('h3', 'xhead', t('Find a part')), searchBox(ctx)];
 }
 function searchBox(ctx, only = null) {
   const wrap = el('div', 'search');
-  const inp = el('input'); inp.type = 'search'; inp.placeholder = 'Try femur, aorta or mitral valve';
-  inp.setAttribute('aria-label', 'Find a body part');
+  const inp = el('input'); inp.type = 'search'; inp.placeholder = t('Try femur, aorta or mitral valve');
+  inp.setAttribute('aria-label', t('Find a body part'));
   const res = el('div', 'results');
   inp.addEventListener('input', () => {
     const q = inp.value.trim().toLowerCase(); res.replaceChildren();
@@ -475,7 +486,7 @@ function labelOf(o) {
   while (x && x !== model) {
     if (x.userData?.label) return x.userData.label;
     const p = cur.parts?.find(p => (p.name || p) === x.name);
-    if (p) return p.text || p.name;
+    if (p) return p.text ? t(p.text) : p.name;
     x = x.parent;
   }
   return null;
@@ -489,10 +500,10 @@ function highlight(ctx, name, focus = false) {
   const b = new THREE.Box3(); ms.forEach(m => b.expandByObject(m));
   const c = new THREE.Vector3(); b.getCenter(c);
   ctx.clearLabels();
-  for (const L of cur.labels || []) ctx.label(L.text, L.pos, model.children[0]);
-  const t = labelOf(ms[0]) || name;
-  ctx.label(t, c, null, { cls: 'pick' });
-  ctx.caption({ kicker: cur.title, title: t, close: () => module.pick(null, ctx), closeLabel: 'Clear selection' });
+  showLabels(ctx, false);
+  const name2 = labelOf(ms[0]) || name;
+  ctx.label(name2, c, null, { cls: 'pick' });
+  ctx.caption({ kicker: tr(cur, 'title'), title: name2, close: () => module.pick(null, ctx), closeLabel: t('Clear selection') });
   if (focus) {
     const s = new THREE.Vector3(); b.getSize(s);
     const d = ctx.camera.position.clone().sub(ctx.orbit.target).normalize();
@@ -510,11 +521,11 @@ const module = {
   async init(ctx) {
     THREE = ctx.THREE;
     model = null; outgoing = null; stack = []; cur = null;
-    ctx.info({ tag: 'Explore', title: 'From the whole body to its atoms', lead: 'Loading the real anatomy…' });
+    ctx.info({ tag: t('Explore'), title: t('From the whole body to its atoms'), lead: t('Loading the real anatomy…') });
     ({ items, anatomy, thumbs } = await loadCatalog());
     partsIndex = anatomy?.parts || [];
-    const th = location.hash.match(/^#tour-(\w+)/);
-    if (th) startTour(ctx, th[1]); else await go(ctx, idFromHash() || 'body', 0);
+    const r = parse();
+    if (r.kind === 'tour') startTour(ctx, r.id); else await go(ctx, idFromHash() || 'body', 0);
   },
   update(t, dt, ctx, rdt) {
     if (!model) return;
@@ -554,15 +565,15 @@ const module = {
     if (atomPts && cur?.level === 'atom' && tween >= 1) atomPts.material.opacity = 0.55 + 0.08 * Math.sin(t * 2);
   },
   route(ctx) {
-    const th = location.hash.match(/^#tour-(\w+)/);
-    if (th) return startTour(ctx, th[1]);
+    const r = parse();
+    if (r.kind === 'tour') return startTour(ctx, r.id);
     const id = idFromHash() || 'body';
     if (id === cur?.id) return;
     const i = stack.indexOf(id);
     if (i >= 0) go(ctx, id, -1, stack.slice(0, i + 1)); else go(ctx, id, stack.length && items[stack.at(-1)]?.children.includes(id) ? 1 : 0);
   },
   pick(obj, ctx) {
-    if (!obj || !cur) { clearPick(); ctx.clearLabels(); for (const L of cur?.labels || []) ctx.label(L.text, L.pos, model.children[0]); if (!stepPlay) ctx.caption(null); return; }
+    if (!obj || !cur) { clearPick(); ctx.clearLabels(); if (cur && model) showLabels(ctx, false); if (!stepPlay) ctx.caption(null); return; }
     let x = obj, name = null;
     while (x && x !== model) {
       if (x.userData?.label || cur.parts?.some(p => (p.name || p) === x.name)) { name = x.name; break; }

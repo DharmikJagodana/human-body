@@ -210,6 +210,9 @@ npm run screenshots                                                # README imag
 | `src/processes/` | The real processes: one module per model, plus the shared tool kit (`kit.js`) |
 | `src/modules/explore.js` | The zoom explorer, magnification rail, steps and tours |
 | `src/modules/gallery.js` | The home page, tours and library |
+| `src/i18n/` | Translation: `t()`, the language list (`languages.json`) and one strings file per language (`locales/`) |
+| `src/router.js` | Page addresses (`/explore/heart/`, `/hi/tour/oxygen/`) |
+| `scripts/prerender.mjs` | Writes a real HTML page per model, tour and language, plus the sitemap, `robots.txt` and `llms.txt` |
 | `public/models/` | Finished `.glb` models, catalogs and preview images |
 | `blender/`, `tools/` | Scripts that build every model, and the data tools |
 
@@ -217,6 +220,23 @@ npm run screenshots                                                # README imag
 
 Corrections to the science, new walkthroughs and new models are all welcome. See [CONTRIBUTING.md](CONTRIBUTING.md)
 for how to add steps, tours and models. For a science correction, please open an issue with a source.
+
+## Languages
+
+Every word a reader sees comes from one list of places, so a new language is one file. Anatomical part names
+(about 2,000 labels from BodyParts3D) stay in English.
+
+```bash
+npm run i18n -- --new es Español Spanish        # adds the language and writes src/i18n/locales/es.json
+npm run i18n                                    # reports what each language still needs
+npm run i18n -- --sync                          # after text changes: adds new strings, drops old ones
+```
+
+Fill in each empty value in the strings file and keep `{placeholders}` as they are. For a language in another
+script, pass a Noto font as the fourth argument (for example `"Noto Sans Devanagari"`), and `rtl` after it for Arabic
+or Hebrew. A language gets its own pages at `/es/…` straight away, and joins the sitemap once 90% of it is
+translated. First translations may be machine-made and are marked so; corrections from native speakers are
+very welcome by pull request.
 
 ## Credits
 

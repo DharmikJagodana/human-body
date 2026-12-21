@@ -1,0 +1,14 @@
+{
+  "name": "Human body explorer",
+  "short_name": "Human body",
+  "description": "Zoom from the whole human body down to a single atom, in 3D.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#100e22",
+  "theme_color": "#100e22",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

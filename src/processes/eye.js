@@ -1,8 +1,9 @@
 // The eye adjusting. Bright light: after about 0.25 s the pupil narrows from about 6 to 2.5 mm within a second,
 // then widens again more slowly when the light goes. A quick look to the side (a saccade, about 40 ms) is made
-// by the lateral rectus. Looking at something near: the lens thickens (the ciliary muscle relaxes its pull),
+// by the lateral rectus. Looking at something near: the ciliary muscle contracts, slackening the zonular fibres, so the elastic lens rounds up,
 // the eye turns inward (medial rectus) and the pupil narrows a little: the near triad.
 import { keys } from './kit.js';
+import { N_, t } from '../i18n/index.js';
 
 const LIGHT = p => (p > 0.3 && p < 0.6 ? 1 : 0);
 const NEAR = keys([[0, 0], [0.66, 0], [0.72, 1], [0.84, 1], [0.9, 0], [1, 0]]);
@@ -11,7 +12,7 @@ const PUPIL = p => PUPIL0(p) - 1.2 * NEAR(p);
 const LOOK = keys([[0, 0], [0.11, 0], [0.115, 1], [0.21, 1], [0.215, 0], [1, 0]]);   // a saccade out and back
 
 export default {
-  title: 'Light, looking and focusing', rate: 1, period: 10,
+  title: N_('Light, looking and focusing'), rate: 1, period: 10,
   setup(k) {
     const { V, THREE } = k;
     const L = l => k.byLabel(l);
@@ -62,16 +63,16 @@ export default {
         lamp.commit(); near.commit();
       },
       readout: {
-        note: 'pupil 6 → 2.5 mm in bright light',
+        note: N_('pupil 6 → 2.5 mm in bright light'),
         series: [
-          { label: 'Pupil (mm)', color: '#ffc94d', fn: PUPIL, min: 1, max: 7 },
-          { label: 'Near focus', color: '#9d8fff', fn: NEAR, min: -0.1, max: 1.1 },
+          { label: N_('Pupil (mm)'), color: '#ffc94d', fn: PUPIL, min: 1, max: 7 },
+          { label: N_('Near focus'), color: '#9d8fff', fn: NEAR, min: -0.1, max: 1.1 },
         ],
-        status: p => (p > 0.11 && p < 0.23 ? 'A saccade: the lateral rectus snaps the eye to the side and back, in about 40 ms each way.'
-          : LIGHT(p) ? 'A bright light: a quarter of a second later the pupil narrows to about 2.5 mm.'
-          : NEAR(p) > 0.05 ? 'Looking at something close: the lens thickens to focus, the eye turns in (medial rectus) and the pupil narrows a little.'
-          : p > 0.6 ? 'The light goes: the pupil widens again, more slowly.'
-          : 'Dim light: the pupil is wide, about 6 mm, to let more light in.'),
+        status: p => (p > 0.11 && p < 0.23 ? N_('A saccade: the lateral rectus snaps the eye to the side and back, in about 40 ms each way.')
+          : LIGHT(p) ? N_('A bright light: a quarter of a second later the pupil narrows to about 2.5 mm.')
+          : NEAR(p) > 0.05 ? N_('Looking at something close: the lens thickens to focus, the eye turns in (medial rectus) and the pupil narrows a little.')
+          : p > 0.6 ? N_('The light goes: the pupil widens again, more slowly.')
+          : N_('Dim light: the pupil is wide, about 6 mm, to let more light in.')),
       },
     };
   },

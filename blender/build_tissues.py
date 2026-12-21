@@ -1321,7 +1321,7 @@ T = {}
 T['alveolus'] = dict(id='alveolus', level='tissue', title='Alveoli: where gas exchange happens', size='each alveolus ~0.2 mm across', scale_m=700e-6,
     summary='At the end of the smallest airways the lungs open into grape-like clusters of alveoli. Their walls are lined mostly by extremely thin type I cells lying against a dense net of capillaries, '
             'so oxygen and carbon dioxide only have to cross about half a micrometre. Type II cells make surfactant that stops the alveoli collapsing, and macrophages patrol the surface eating dust and microbes.',
-    facts=[['~480 million', 'alveoli in an adult\'s two lungs'], ['~70 m²', 'gas-exchange surface, about a third of a tennis court'],
+    facts=[['~480 million', 'alveoli in an adult\'s two lungs'], ['~70 m²', 'gas-exchange surface, about a quarter of a doubles tennis court; some estimates are higher'],
            ['~0.5 µm', 'thickness of the air-blood barrier'], ['~95%', 'of the alveolar surface is covered by type I cells']],
     parts=[('alveolar_wall', 'Alveolar wall'), ('type_i_nuclei', 'Type I pneumocytes'), ('type_ii_pneumocytes', 'Type II pneumocytes'),
            ('alveolar_macrophage', 'Alveolar macrophage'), ('capillaries', 'Capillaries'), ('red_blood_cells', 'Red blood cells'),
@@ -1331,7 +1331,7 @@ T['villus'] = dict(id='villus', level='tissue', title='Small-intestine villi', s
     summary='The lining of the small intestine is covered in millions of finger-like villi. Each villus is covered by enterocytes with a brush border of microvilli that absorb nutrients, plus goblet cells that make protective mucus. '
             'Sugars and amino acids pass into the capillary network, while fats go into the central lacteal, a lymph vessel. New cells are made in the crypts and move up the villus, being replaced every few days.',
     facts=[['~30 m²', 'total absorptive surface of the small intestine'], ['~0.5–1 mm', 'height of a villus'],
-           ['~3–5 days', 'lifespan of an enterocyte before it is shed'], ['~600x', 'area gain from folds (x3), villi (x10) and microvilli (x20)']],
+           ['~3–5 days', 'lifespan of an enterocyte before it is shed'], ['~600x', 'area gain from folds, villi and microvilli (older textbooks say ~600x; newer measurements ~60–120x)']],
     parts=[('enterocytes', 'Enterocytes (epithelium)'), ('goblet_cells', 'Goblet cells'), ('epithelial_nuclei', 'Epithelial nuclei'),
            ('lacteal', 'Lacteal'), ('capillary_network', 'Capillary network'), ('arteriole', 'Arteriole'), ('venule', 'Venule'),
            ('smooth_muscle', 'Smooth muscle'), ('crypts', 'Crypts of Lieberkühn'), ('paneth_cells', 'Paneth cells'),
@@ -1339,7 +1339,7 @@ T['villus'] = dict(id='villus', level='tissue', title='Small-intestine villi', s
     parent='small_intestine', children=['enterocyte', 'glucose', 'water'], anim='spin')
 T['enterocyte'] = dict(id='enterocyte', level='cell', title='Enterocyte (absorptive cell)', size='~20–25 µm tall, ~8 µm wide', scale_m=25e-6,
     summary='Enterocytes are the tall cells that line the villi and absorb digested food. Their top surface carries thousands of microvilli, forming a brush border that hugely increases the area and holds digestive enzymes. '
-            'Tight junctions seal neighbouring cells together so that nutrients must pass through the cell, and many mitochondria power the pumps that move them into the blood. Fats are packed into chylomicrons by the ER and Golgi.',
+            'Tight junctions seal neighbouring cells together so that most nutrients must pass through the cell, and many mitochondria power the pumps that move them into the blood. Fats are packed into chylomicrons by the ER and Golgi.',
     facts=[['~1 µm', 'height of each microvillus (~0.1 µm wide)'], ['thousands', 'of microvilli on one enterocyte'],
            ['~3–5 days', 'from birth in the crypt to being shed at the villus tip'], ['~20x', 'surface gain from the microvilli alone']],
     parts=[('membrane', 'Cell membrane'), ('microvilli', 'Microvilli (brush border)'), ('glycocalyx', 'Glycocalyx'),
@@ -1348,8 +1348,8 @@ T['enterocyte'] = dict(id='enterocyte', level='cell', title='Enterocyte (absorpt
            ('mitochondria', 'Mitochondria'), ('chylomicron_vesicles', 'Chylomicron vesicles'), ('basement_membrane', 'Basement membrane')],
     parent='villus', children=['glucose', 'water', 'aquaporin', 'na_k_pump', 'atp'], anim='spin')
 T['artery_wall'] = dict(id='artery_wall', level='tissue', title='Wall of a muscular artery', size='wall ~0.5 mm thick (lumen ~2 mm wide)', scale_m=600e-6,
-    summary='An artery wall has three layers. The tunica intima is a smooth lining of endothelial cells on a wavy internal elastic lamina. The thick tunica media is made of rings of smooth muscle that tighten or relax to control blood flow and pressure. '
-            'The tunica externa (adventitia) is tough collagen that anchors the vessel and carries its own small blood vessels (vasa vasorum) and nerves.',
+    summary='An artery wall has three layers. The inner lining (tunica intima) is a smooth layer of endothelial cells on a wavy internal elastic lamina. The thick muscle layer (tunica media) is made of rings of smooth muscle that tighten or relax to control blood flow and pressure. '
+            'The tough outer coat (tunica externa, or adventitia) is collagen that anchors the vessel and carries its own small blood vessels (vasa vasorum) and nerves.',
     facts=[['3 layers', 'intima, media and externa (adventitia)'], ['~120/80 mmHg', 'typical pressure the arterial wall withstands'],
            ['up to ~40', 'layers of smooth muscle in the media of large muscular arteries'], ['1 cell thick', 'endothelium lining every blood vessel']],
     parts=[('endothelium', 'Endothelium'), ('endothelial_nuclei', 'Endothelial nuclei'), ('subendothelial_layer', 'Subendothelial layer'),
@@ -1396,7 +1396,7 @@ T['bone'] = dict(id='bone', level='tissue', title='Compact and spongy bone', siz
            ('circumferential_lamellae', 'Circumferential lamellae'), ('periosteum', 'Periosteum'), ('spongy_bone', 'Spongy bone'), ('red_marrow', 'Red marrow')],
     parent='femur', children=['collagen'], anim='spin')
 T['skin'] = dict(id='skin', level='tissue', title='Skin', size='~2.4 mm wide block, ~3 mm deep', scale_m=3e-3,
-    summary='Skin has three layers. The epidermis is a stack of keratinocytes made in the stratum basale that flatten, fill with keratin and die as they rise, forming the tough stratum corneum. '
+    summary='Skin has two layers, the epidermis and the dermis, on a layer of fat beneath it. The epidermis is a stack of keratinocytes made in the stratum basale that flatten, fill with keratin and die as they rise, forming the tough stratum corneum. '
             'The dermis holds collagen, blood vessels, nerve endings, hair follicles, oil (sebaceous) glands and sweat glands. Below it the hypodermis stores fat that insulates and cushions the body.',
     facts=[['~1.5–2 m²', 'area of an adult\'s skin, the largest organ'], ['about a month', 'for the epidermis to renew itself'],
            ['~2–4 million', 'sweat glands'], ['~0.1 mm', 'thickness of the epidermis over most of the body']],

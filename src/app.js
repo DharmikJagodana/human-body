@@ -5,6 +5,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import './style.css';
+import { t, initI18n, LANGS, getLang } from './i18n/index.js';
+import { parse, langFromPath, upgradeHash, interceptLinks, navigate, inLanguage, href } from './router.js';
 
 {
 const $ = id => document.getElementById(id);
@@ -56,7 +58,7 @@ function showProgress() {
   if (!busy) { el.hidden = true; return; }
   const done = vals.reduce((a, p) => a + p.done, 0), total = vals.reduce((a, p) => a + (p.total || 0), 0);
   el.hidden = false;
-  el.textContent = `Loading 3D models… ${(done / 1e6).toFixed(1)} of ${(total / 1e6).toFixed(1)} MB`;
+  el.textContent = t('Loading 3D models… {done} of {total} MB', { done: (done / 1e6).toFixed(1), total: (total / 1e6).toFixed(1) });
 }
 const onProg = name => e => { progress[name] = { done: e.loaded, total: e.total || e.loaded * 1.2 }; showProgress(); };
 function finish(name, g) { progress[name].done = progress[name].total = progress[name].total || 1; showProgress(); return g; }
@@ -92,8 +94,12 @@ function label(textStr, pos, obj = null, { link = null, onClick = null, cls = ''
   const dotEl = document.createElement('i');
   const span = document.createElement('span'); span.textContent = textStr;
   el.append(dotEl, span);
-  if (link) span.addEventListener('click', () => { location.hash = link; });
-  if (onClick) span.addEventListener('click', onClick);
+  if (link || onClick) {   // a clickable label is a real button for keyboards and screen readers
+    span.tabIndex = 0; span.setAttribute('role', 'button');
+    const act = () => (link ? navigate(link) : onClick());
+    span.addEventListener('click', act);
+    span.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } });
+  }
   labelLayer.append(el);
   const L = { el, span, pos: pos.isVector3 ? pos.clone() : new THREE.Vector3(...pos), obj, hidden: false,
     set text(s) { span.textContent = s; }, set hot(v) { el.classList.toggle('hot', v); } };
@@ -180,18 +186,19 @@ function caption(c) {
   const row = mk('div', 'cap-nav');
   if (c.nav) {
     const { i, n } = c.nav;
-    const prev = btn('‹', 'Previous step', c.nav.prev); prev.disabled = i <= 0;
+    const prev = btn('‹', t('Previous step'), c.nav.prev); prev.disabled = i <= 0;
     const dots = mk('span', 'cap-dots'); dots.setAttribute('aria-hidden', 'true');
     for (let k = 0; k < n; k++) dots.append(mk('i', k === i ? 'on' : k < i ? 'past' : ''));
-    row.append(prev, dots, btn(i >= n - 1 ? (c.nav.lastLabel || 'Done') : '›', i >= n - 1 ? (c.nav.lastLabel || 'Done') : 'Next step', c.nav.next, i >= n - 1 ? 'wide' : ''));
+    const last = c.nav.lastLabel || t('Done');
+    row.append(prev, dots, btn(i >= n - 1 ? last : '›', i >= n - 1 ? last : t('Next step'), c.nav.next, i >= n - 1 ? 'wide' : ''));
   }
-  if (c.close) row.append(btn('×', c.closeLabel || 'Close', c.close, 'x'));
+  if (c.close) row.append(btn('×', c.closeLabel || t('Close'), c.close, 'x'));
   if (row.children.length) box.append(row);
 }
 function headline(title, sub = '') { caption(title ? { title, text: sub } : null); }
 
 /** Fill the sheet: crumbs and actions (nodes), and tabs [{id, label, nodes}]; empty tabs are left out. */
-function sheet({ crumbs = [], actions = [], tabs = [], active = null, more: moreLabel = 'Details' } = {}) {
+function sheet({ crumbs = [], actions = [], tabs = [], active = null, more: moreLabel = t('Details') } = {}) {
   $('crumbs').replaceChildren(...crumbs); $('crumbs').hidden = !crumbs.length;
   const more = mk('button', 'btn ghost more', moreLabel); more.type = 'button'; more.addEventListener('click', () => openSheet(true));
   $('actions').replaceChildren(...actions, ...(tabs.some(t => t.nodes.some(Boolean)) ? [more] : []));
@@ -222,7 +229,7 @@ function openSheet(on) {
   if (!mobile.matches && on) return;
   $('panel').classList.toggle('open', on);
   $('grab').setAttribute('aria-expanded', String(on));
-  $('grab').setAttribute('aria-label', on ? 'Hide details' : 'Show details');
+  $('grab').setAttribute('aria-label', on ? t('Hide details') : t('Show details'));
 }
 $('grab').addEventListener('click', () => openSheet(!$('panel').classList.contains('open')));
 { // swipe the sheet up or down by its handle or heading
@@ -246,12 +253,12 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function setPlaying(on) {
   state.playing = on;
   const b = $('play'); b.classList.toggle('paused', !on);
-  b.setAttribute('aria-label', on ? 'Pause motion' : 'Play motion'); b.title = b.getAttribute('aria-label');
+  b.setAttribute('aria-label', on ? t('Pause motion') : t('Play motion')); b.title = b.getAttribute('aria-label');
 }
 $('play').addEventListener('click', () => setPlaying(!state.playing));
 if (reduced) setPlaying(false);   // motion waits for the play button
 const SPEEDS = [0.5, 1, 2];
-function setSpeed(v) { state.speed = v; const b = $('speed'); b.textContent = (v === 0.5 ? '½' : v) + '×'; b.setAttribute('aria-label', `Speed ${b.textContent}`); }
+function setSpeed(v) { state.speed = v; const b = $('speed'); b.textContent = (v === 0.5 ? '½' : v) + '×'; b.setAttribute('aria-label', t('Speed {s}', { s: b.textContent })); }
 $('speed').addEventListener('click', () => setSpeed(SPEEDS[(SPEEDS.indexOf(state.speed) + 1) % SPEEDS.length]));
 $('xray').addEventListener('click', () => {
   state.xray = !state.xray; $('xray').setAttribute('aria-pressed', String(state.xray));
@@ -277,11 +284,10 @@ canvas.addEventListener('pointerup', e => {
 });
 
 // ---------- routing
-const ROUTES = { home: 'gallery', tours: 'gallery', library: 'gallery', gallery: 'gallery', explore: 'explore', tour: 'explore' };
+const ROUTES = { home: 'gallery', tours: 'gallery', library: 'gallery', explore: 'explore', tour: 'explore' };
 let loadToken = 0, exploreMod = null;
 async function route() {
-  const id = (location.hash || '#home').slice(1).split(/[/-]/)[0];
-  const key = ROUTES[id] ? id : 'home';
+  const key = parse().kind;
   const mod = ROUTES[key];
   for (const a of document.querySelectorAll('#nav a')) {
     const on = a.dataset.key === (key === 'tour' ? 'explore' : key);
@@ -300,7 +306,7 @@ async function route() {
   const root = new THREE.Group(); scene.add(root);
   ctx = {
     THREE, root, scene, camera, renderer, state,
-    load, label, view, info, facts, phases, setPhase, headline, caption, sheet, openSheet, find, mk,
+    load, label, view, info, facts, phases, describe: text => canvas.setAttribute('aria-label', text), setPhase, headline, caption, sheet, openSheet, find, mk,
     el: { phases: olPhases, facts: dlFacts },
     orbit: controls,
     clearLabels: () => { labels.forEach(L => L.el.remove()); labels = []; },
@@ -313,14 +319,16 @@ async function route() {
     await m.init(ctx);
   } catch (err) {
     console.error(err);
-    $('loading').hidden = false; $('loading').textContent = 'This view could not load: ' + err.message + '. Reload the page to try again.';
+    $('loading').hidden = false; $('loading').textContent = t('This view could not load: {error}. Reload the page to try again.', { error: err.message });
     return;
   }
   if (token !== loadToken) { scene.remove(root); return; }
   current = m;
   if (mod === 'explore') exploreMod = m;
 }
-addEventListener('hashchange', route);
+addEventListener('popstate', route);
+addEventListener('hb:route', route);
+addEventListener('hashchange', () => { const before = location.pathname; upgradeHash(); if (location.pathname !== before) route(); });   // an old #explore-… link
 
 // ---------- loop
 const clock = new THREE.Clock();
@@ -345,7 +353,31 @@ function frameLoop() {
   updateLabels();
   requestAnimationFrame(frameLoop);
 }
-resize();
-route();
-requestAnimationFrame(frameLoop);
+// ---------- keyboard: the 3D view takes focus and turns with the arrow keys
+canvas.tabIndex = 0;
+canvas.setAttribute('role', 'img');
+controls.listenToKeyEvents(canvas);
+
+// ---------- languages: a plain link to the same page in each language
+function languageMenu() {
+  if (LANGS.length < 2) return;
+  const wrap = mk('label', 'lang'), sel = mk('select');
+  wrap.append(mk('span', 'sr', t('Language')), sel);
+  for (const L of LANGS) { const o = mk('option', '', L.name); o.value = L.code; o.lang = L.code; o.selected = L.code === getLang(); sel.append(o); }
+  sel.addEventListener('change', () => { location.href = inLanguage(sel.value); });
+  document.querySelector('header.top').append(wrap);
+}
+
+(async () => {
+  await initI18n(langFromPath());
+  document.body.classList.add('live');
+  upgradeHash();
+  document.querySelector('a.brand').href = href('home');   // the header's links stay in this language
+  for (const a of document.querySelectorAll('#nav a')) a.href = href(a.dataset.key);
+  languageMenu();
+  interceptLinks();
+  resize();
+  route();
+  requestAnimationFrame(frameLoop);
+})();
 }

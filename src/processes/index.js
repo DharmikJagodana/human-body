@@ -3,6 +3,9 @@
 //   rate    real seconds that pass per second on screen (1/3 = slowed 3×)
 //   period  length of one cycle in real seconds; p is the fraction of the current cycle
 import { makeKit, drawChart } from './kit.js';
+import { t, num } from '../i18n/index.js';
+// Text: modules mark their words with N_() (titles, labels, notes, status lines); they are translated here,
+// where they are shown. Status lines built from numbers use t('… {n} …', { n }) in the module itself.
 
 const pick = (imp, key) => () => imp().then(m => ({ default: m.default[key] }));
 const channels = () => import('./channels.js'), gut = () => import('./gut.js');
@@ -67,23 +70,23 @@ export function stopProcess() {
 export function processStep(i) { if (run) run.step = i; }
 
 function timeText(rate) {
-  const f = v => (v >= 1e9 ? +(v / 1e9).toPrecision(2) + ' billion' : v >= 1e6 ? +(v / 1e6).toPrecision(2) + ' million'
-    : v >= 100 ? Number(v.toPrecision(2)).toLocaleString('en') : +v.toFixed(v < 10 ? 1 : 0));
-  if (Math.abs(rate - 1) < 0.05) return 'Real speed';
-  return rate < 1 ? `Slowed ${f(1 / rate)}×` : `Sped up ${f(rate)}×`;
+  const f = v => (v >= 1e9 ? t('{n} billion', { n: num(+(v / 1e9).toPrecision(2)) }) : v >= 1e6 ? t('{n} million', { n: num(+(v / 1e6).toPrecision(2)) })
+    : num(v >= 100 ? Number(v.toPrecision(2)) : +v.toFixed(v < 10 ? 1 : 0)));
+  if (Math.abs(rate - 1) < 0.05) return t('Real speed');
+  return rate < 1 ? t('Slowed {n}×', { n: f(1 / rate) }) : t('Sped up {n}×', { n: f(rate) });
 }
 function buildReadout() {
   box = $('readout'); if (!box) return;
   const r = run.inst.readout || {};
   box.replaceChildren();
   const head = mk('p', 'ro-head');
-  head.append(mk('span', 'ro-name', run.def.title || ''), mk('span', 'ro-time', ''));
+  head.append(mk('span', 'ro-name', t(run.def.title || '')), mk('span', 'ro-time', ''));
   box.append(head);
   if (r.series?.length) {
     const cv = mk('canvas', 'ro-chart'); cv.setAttribute('aria-hidden', 'true'); box.append(cv);
     const lg = mk('p', 'ro-legend');
-    for (const s of r.series) if (s.label) { const i = mk('i'); i.style.setProperty('--c', s.color); lg.append(i, document.createTextNode(s.label + ' ')); }
-    if (r.xLabel) lg.append(mk('span', 'ro-x', r.xLabel));
+    for (const s of r.series) if (s.label) { const i = mk('i'); i.style.setProperty('--c', s.color); lg.append(i, document.createTextNode(t(s.label) + ' ')); }
+    if (r.xLabel) lg.append(mk('span', 'ro-x', t(r.xLabel)));
     box.append(lg);
   }
   box.append(mk('p', 'ro-state', ''));
@@ -99,12 +102,12 @@ export function updateProcess(dt, speed = 1) {
   try { inst.update(p, run.T, real); } catch (e) { console.error(e); stopProcess(); return; }
   if (!box || box.hidden) return;
   const r = inst.readout || {};
-  const t = box.querySelector('.ro-time'), note = typeof r.note === 'function' ? r.note(p) : r.note;
-  const tt = (def.timeText || timeText(def.rate * speed)) + (note ? ' · ' + note : '');
-  if (t.textContent !== tt) t.textContent = tt;
+  const tm = box.querySelector('.ro-time'), note = typeof r.note === 'function' ? r.note(p) : r.note;
+  const tt = (def.timeText ? t(def.timeText) : timeText(def.rate * speed)) + (note ? ' · ' + t(note) : '');
+  if (tm.textContent !== tt) tm.textContent = tt;
   const cv = box.querySelector('.ro-chart');
-  if (cv) drawChart(cv, { series: r.series, cursor: r.cursor ? r.cursor(p, run.T) : p, window: run.step >= 0 ? r.windows?.[run.step] : null, guides: r.guides || [] });
-  const st = box.querySelector('.ro-state'), s = r.status ? r.status(p, run.T) : '';
+  if (cv) drawChart(cv, { series: r.series, cursor: r.cursor ? r.cursor(p, run.T) : p, window: run.step >= 0 ? r.windows?.[run.step] : null, guides: (r.guides || []).map(g => ({ ...g, label: g.label && t(g.label) })) });
+  const st = box.querySelector('.ro-state'), s = r.status ? t(r.status(p, run.T)) : '';
   if (st.textContent !== s) st.textContent = s;
 }
 // debug hook for checking a moment of a cycle (development builds only)

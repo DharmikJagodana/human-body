@@ -14,10 +14,12 @@
     "predev": "npm run draco",
     "dev": "vite",
     "prebuild": "npm run draco",
-    "build": "vite build",
+    "build": "vite build && node scripts/prerender.mjs",
     "preview": "vite preview",
     "check": "node scripts/check-models.mjs",
-    "screenshots": "node scripts/screenshots.mjs"
+    "screenshots": "node scripts/screenshots.mjs",
+    "i18n": "node scripts/i18n.mjs",
+    "prerender": "node scripts/prerender.mjs"
   },
   "engines": {
     "node": ">=20"

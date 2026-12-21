@@ -4,56 +4,64 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#100e22">
-<title>Human body explorer</title>
+<title>Human body explorer: from the whole body to a single atom</title>
 <meta name="description" content="An open-source 3D explorer of the human body, from real scanned organs down to cells, molecules and atoms, with step-by-step walkthroughs and guided tours.">
+<!--seo-head-->
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Young+Serif&display=swap" rel="stylesheet">
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#home" aria-label="Human body explorer, home">
+  <a class="brand" href="/" aria-label="Human body explorer, home" data-i18n-attr="aria-label">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.6"/></svg>
-    <span>Human body explorer</span>
+    <span data-i18n>Human body explorer</span>
   </a>
-  <nav class="nav" id="nav" aria-label="Main">
-    <a href="#explore-body" data-key="explore">Explore</a>
-    <a href="#tours" data-key="tours">Tours</a>
-    <a href="#library" data-key="library">Library</a>
+  <nav class="nav" id="nav" aria-label="Main" data-i18n-attr="aria-label">
+    <a href="/explore/" data-key="explore" data-i18n>Explore</a>
+    <a href="/tours/" data-key="tours" data-i18n>Tours</a>
+    <a href="/library/" data-key="library" data-i18n>Library</a>
   </nav>
 </header>
 
 <main class="app">
-  <section class="stage" id="stage" aria-label="3D view">
+  <section class="stage" id="stage" aria-label="3D view" data-i18n-attr="aria-label">
     <canvas id="gl"></canvas>
     <div id="labels"></div>
-    <ol class="rail" id="rail" aria-label="Magnification"></ol>
-    <div class="tools" role="toolbar" aria-label="View controls">
-      <button id="play" type="button" class="tool" aria-label="Pause motion" title="Pause motion"><svg viewBox="0 0 24 24"><path class="i-pause" d="M8 5v14M16 5v14"/><path class="i-play" d="M7 5l12 7-12 7z"/></svg></button>
-      <button id="speed" type="button" class="tool txt" aria-label="Speed 1×" title="Speed">1×</button>
-      <button id="xray" type="button" class="tool" aria-pressed="false" aria-label="X-ray" title="X-ray: see through"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16" opacity=".5"/></svg></button>
-      <button id="labelsBtn" type="button" class="tool" aria-pressed="true" aria-label="Labels" title="Labels"><svg viewBox="0 0 24 24"><path d="M4 7h10l5 5-5 5H4z"/><circle cx="8" cy="12" r="1.2"/></svg></button>
-      <button id="resetView" type="button" class="tool" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button>
+    <ol class="rail" id="rail" aria-label="Magnification" data-i18n-attr="aria-label"></ol>
+    <div class="tools" role="toolbar" aria-label="View controls" data-i18n-attr="aria-label">
+      <button id="play" type="button" class="tool" aria-label="Pause motion" title="Pause motion" data-i18n-attr="aria-label,title"><svg viewBox="0 0 24 24"><path class="i-pause" d="M8 5v14M16 5v14"/><path class="i-play" d="M7 5l12 7-12 7z"/></svg></button>
+      <button id="speed" type="button" class="tool txt" aria-label="Speed 1×" title="Speed" data-i18n-attr="aria-label,title">1×</button>
+      <button id="xray" type="button" class="tool" aria-pressed="false" aria-label="X-ray" title="X-ray: see through" data-i18n-attr="aria-label,title"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16" opacity=".5"/></svg></button>
+      <button id="labelsBtn" type="button" class="tool" aria-pressed="true" aria-label="Labels" title="Labels" data-i18n-attr="aria-label,title"><svg viewBox="0 0 24 24"><path d="M4 7h10l5 5-5 5H4z"/><circle cx="8" cy="12" r="1.2"/></svg></button>
+      <button id="resetView" type="button" class="tool" aria-label="Reset view" title="Reset view" data-i18n-attr="aria-label,title"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button>
     </div>
     <div class="readout" id="readout" hidden></div>
     <div class="caption" id="caption" hidden aria-live="polite"></div>
-    <div class="loading" id="loading">Loading models…</div>
+    <div class="loading" id="loading" role="status" data-i18n>Loading models…</div>
   </section>
 
-  <aside class="sheet" id="panel" aria-label="Details">
-    <button class="grab" id="grab" type="button" aria-expanded="false" aria-label="Show details"><span></span></button>
+  <aside class="sheet" id="panel" aria-label="Details" data-i18n-attr="aria-label">
+    <button class="grab" id="grab" type="button" aria-expanded="false" aria-label="Show details" data-i18n-attr="aria-label"><span></span></button>
     <div class="sheet-scroll" id="sheetScroll">
-      <nav class="crumbs" id="crumbs" aria-label="You are here"></nav>
+      <nav class="crumbs" id="crumbs" aria-label="You are here" data-i18n-attr="aria-label"></nav>
       <p class="tag" id="tag"></p>
-      <h1 id="title">Human body explorer</h1>
+      <h1 id="title" data-i18n>Human body explorer</h1>
       <div class="actions" id="actions"></div>
-      <p class="lead" id="lead">Loading…</p>
-      <div class="tabs" id="tabs" role="tablist" aria-label="Sections"></div>
+      <p class="lead" id="lead" data-i18n>Loading…</p>
+      <div class="tabs" id="tabs" role="tablist" aria-label="Sections" data-i18n-attr="aria-label"></div>
       <div class="panes" id="panes"></div>
     </div>
   </aside>
 </main>
 
+<!-- Pre-rendered text of this page, for search engines, AI answer engines and readers without JavaScript.
+     The build fills it in per page and language (scripts/prerender.mjs); the app hides it once it starts. -->
+<article class="seo" id="seo"><!--seo-body--></article>
+<noscript><p class="nojs">This explorer needs JavaScript and WebGL to show the 3D models. The text of this page is above.</p></noscript>
 <script type="module" src="/src/app.js"></script>
 </body>
 </html>

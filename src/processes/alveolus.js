@@ -2,11 +2,12 @@
 // them, so they turn from dark to bright red within the first third of the capillary (about 0.25 s of 0.75 s),
 // while carbon dioxide leaves into the air.
 import { centroid, pca, smooth } from './kit.js';
+import { N_, t } from '../i18n/index.js';
 
 const PO2 = x => 40 + 60 * (1 - Math.exp(-x / 0.09));   // mmHg in the blood along the capillary (West)
 
 export default {
-  title: 'Gas exchange', rate: 0.25, period: 0.75,
+  title: N_('Gas exchange'), rate: 0.25, period: 0.75,
   setup(k) {
     const { V, THREE } = k;
     const capMesh = k.one(/capillaries/), rbcMesh = k.one(/red blood cells/);
@@ -73,12 +74,12 @@ export default {
         o2.commit(); co2.commit();
       },
       readout: {
-        note: 'about 0.75 s in each capillary',
-        xLabel: 'along the capillary →',
-        series: [{ label: 'Oxygen in the blood (mmHg)', color: '#ff6b9d', fn: PO2, min: 30, max: 110 }],
-        guides: [{ y: 100, label: 'air in the alveolus: 100' }],
+        note: N_('about 0.75 s in each capillary'),
+        xLabel: N_('along the capillary →'),
+        series: [{ label: N_('Oxygen in the blood (mmHg)'), color: '#ff6b9d', fn: PO2, min: 30, max: 110 }],
+        guides: [{ y: 100, label: N_('air in the alveolus: 100') }],
         cursor: p => p,
-        status: () => 'Red cells arrive dark with 40 mmHg of oxygen and leave bright red at about 100 mmHg; carbon dioxide (violet) leaves into the air.',
+        status: () => N_('Red cells arrive dark with 40 mmHg of oxygen and leave bright red at about 100 mmHg; carbon dioxide (violet) leaves into the air.'),
         windows: { 3: [0, 1] },
       },
     };

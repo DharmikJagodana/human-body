@@ -1635,7 +1635,7 @@ S['basophil'] = dict(id='basophil', level='cell', title='Basophil', size='~10–
     parts=[('membrane', 'Cell membrane'), ('nucleus', 'Bilobed nucleus'), ('granules', 'Basophilic granules')],
     parent='blood', children=['antibody'], anim='spin')
 S['lymphocyte'] = dict(id='lymphocyte', level='cell', title='Lymphocyte', size='~7–10 µm across (small lymphocyte)', scale_m=8e-6,
-    summary='Lymphocytes are the cells of adaptive immunity: B cells make antibodies, T cells kill infected cells and coordinate the response, and NK cells destroy virus-infected and tumour cells. '
+    summary='B and T lymphocytes are the cells of adaptive immunity: B cells become plasma cells that make antibodies, and T cells kill infected cells and coordinate the response. NK cells are innate lymphocytes that destroy virus-infected and tumour cells. '
             'A small lymphocyte is mostly nucleus with only a thin rim of cytoplasm. Memory lymphocytes can survive for years and remember past infections.',
     facts=[['~20–40%', 'of all white blood cells'], ['B, T and NK', 'the three main kinds'],
            ['years to decades', 'possible lifespan of memory cells'], ['~7–10 µm', 'diameter, about the size of a red cell']],
@@ -1650,7 +1650,7 @@ S['monocyte'] = dict(id='monocyte', level='cell', title='Monocyte', size='~15–
     parent='blood', children=['antibody'], anim='spin')
 S['platelet'] = dict(id='platelet', level='cell', title='Platelet (thrombocyte)', size='~2–3 µm wide resting disc', scale_m=3e-6,
     summary='Platelets are tiny cell fragments pinched off from huge bone-marrow cells called megakaryocytes. '
-            'At rest they are smooth discs held in shape by a ring of microtubules. When a vessel is damaged they become activated: they grow spiky filopodia, stick to the wound and to each other, and release granules that start the clotting cascade.',
+            'At rest they are smooth discs held in shape by a ring of microtubules. When a vessel is damaged they become activated: they grow spiky filopodia, stick to the wound and to each other, and release granules that call in more platelets; their surface is where the clotting cascade builds a fibrin mesh.',
     facts=[['150,000–400,000', 'platelets per microlitre of blood'], ['~7–10 days', 'lifespan in the circulation'],
            ['~100 billion', 'platelets made every day'], ['no nucleus', 'they are fragments of megakaryocytes']],
     parts=[('membrane', 'Plasma membrane'), ('alpha_granules', 'Alpha granules'), ('dense_granules', 'Dense granules'),
@@ -1683,8 +1683,8 @@ S['cell'] = dict(id='cell', level='cell', title='Animal cell (cut-away)', size='
            ('microtubules', 'Microtubules'), ('actin_filaments', 'Actin filaments'), ('intermediate_filaments', 'Intermediate filaments')],
     parent='skin', children=['mitochondrion', 'dna', 'nucleosome', 'atp', 'aquaporin', 'k_channel', 'na_k_pump'], anim='spin')
 S['mitochondrion'] = dict(id='mitochondrion', level='cell', title='Mitochondrion (cut open)', size='~0.5–1 µm wide, ~1–2 µm long', scale_m=2e-6,
-    summary='Mitochondria are the power stations of the cell. Enzymes in the matrix break down fuel from food, and the electron transport chain in the '
-            'folded inner membrane pumps protons; as they flow back through ATP synthase, the enzyme spins and makes ATP. '
+    summary='Mitochondria are the power stations of the cell. Enzymes in the matrix break down fuel from food, and that energy is used to pump protons (H⁺) across the '
+            'folded inner membrane (the electron transport chain); as they flow back through ATP synthase, the enzyme spins and makes ATP. '
             'The cristae folds pack far more inner membrane, and so more ATP synthase, into a small space. Mitochondria have their own small circular DNA, inherited from the mother.',
     facts=[['16,569 base pairs', 'in human mitochondrial DNA, coding 37 genes'], ['3 ATP', 'made per full turn of ATP synthase'],
            ['about your body weight', 'in ATP is made and recycled every day'], ['hundreds to thousands', 'mitochondria in a liver or heart muscle cell']],
@@ -1695,7 +1695,7 @@ S['mitochondrion'] = dict(id='mitochondrion', level='cell', title='Mitochondrion
 
 S['neuron'] = dict(id='neuron', level='cell', title='Motor neuron', size='cell body ~50–70 µm; axon up to ~1 m long (shown shortened)', scale_m=250e-6,
     summary='A motor neuron carries commands from the spinal cord to a muscle. Dendrites and the cell body collect signals from other neurons; '
-            'if they add up past threshold at the axon hillock, an action potential races down the axon. Myelin made by Schwann cells insulates the axon, '
+            'if enough input adds up where the axon starts (the axon hillock), the cell fires an electrical pulse, an action potential, down the axon. Myelin made by Schwann cells insulates the axon, '
             'so the impulse jumps from one node of Ranvier to the next, and the synaptic terminals release neurotransmitter onto the muscle.',
     facts=[['~86 billion', 'neurons in the human brain'], ['up to ~120 m/s', 'conduction speed in large myelinated motor axons'],
            ['~1 metre', 'length of the longest axons, from spinal cord to the toes'], ['~ -70 mV', 'typical resting membrane potential']],

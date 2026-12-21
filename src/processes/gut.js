@@ -11,13 +11,14 @@
 // Liver lobule: blood from the portal veins and hepatic arteries flows inward along the sinusoids to the
 //   central vein (about 10 s); bile flows outward in the canaliculi to the bile ductules.
 import { smooth, keys, centroid, clamp01 } from './kit.js';
+import { N_, t } from '../i18n/index.js';
 
 const PINK = '#ff6b9d';
 
 // ---------------------------------------------------------------- small intestine: segmentation
 const SEG = { duodenum: 6, jejunum: 5, ileum: 4 };   // contractions per 30 s cycle
 const small = {
-  title: 'Segmentation: mixing the meal', rate: 1, period: 30,
+  title: N_('Segmentation: mixing the meal'), rate: 1, period: 30,
   setup(k) {
     const segs = k.find(/duodenum|jejunum|ileum|ileocecal/i), R = k.rng(9);
     const parts = segs.map(m => {
@@ -38,13 +39,13 @@ const small = {
         }
       },
       readout: {
-        note: '12 a minute in the duodenum, 8 in the ileum',
-        xLabel: '30 seconds',
+        note: N_('12 a minute in the duodenum, 8 in the ileum'),
+        xLabel: N_('30 seconds'),
         series: [
-          { label: 'Duodenum', color: '#ff6b9d', fn: p => Math.abs(Math.sin(2 * Math.PI * p * 6)), min: -0.1, max: 1.1 },
-          { label: 'Ileum', color: '#9d8fff', fn: p => Math.abs(Math.sin(2 * Math.PI * p * 4)), min: -0.1, max: 1.1 },
+          { label: N_('Duodenum'), color: '#ff6b9d', fn: p => Math.abs(Math.sin(2 * Math.PI * p * 6)), min: -0.1, max: 1.1 },
+          { label: N_('Ileum'), color: '#9d8fff', fn: p => Math.abs(Math.sin(2 * Math.PI * p * 4)), min: -0.1, max: 1.1 },
         ],
-        status: () => 'Rings of muscle squeeze in place, then the bands between them take a turn, mixing food with enzymes. The faster rhythm near the stomach nudges food slowly onward.',
+        status: () => N_('Rings of muscle squeeze in place, then the bands between them take a turn, mixing food with enzymes. The faster rhythm near the stomach nudges food slowly onward.'),
       },
     };
   },
@@ -53,7 +54,7 @@ const small = {
 // ---------------------------------------------------------------- large intestine: haustra and a mass movement
 const MASS = p => smooth((p - 0.42) / 0.46);
 const large = {
-  title: 'Churning and a mass movement', rate: 1, period: 12, timeText: 'Not to time',
+  title: N_('Churning and a mass movement'), rate: 1, period: 12, timeText: N_('Not to time'),
   setup(k) {
     const { THREE } = k;
     const order = [/ascending colon/i, /transverse colon/i, /descending colon/i, /rectum/i].map(rx => k.find(rx).find(m => !/meso/i.test(m.userData.label || ''))).filter(Boolean);
@@ -96,10 +97,10 @@ const large = {
         sw.commit();
       },
       readout: {
-        series: [{ label: 'Mass movement', color: '#ff6b9d', fn: p => (MASS(p) > 0 && MASS(p) < 1 ? 1 : 0), min: -0.1, max: 1.2 }],
+        series: [{ label: N_('Mass movement'), color: '#ff6b9d', fn: p => (MASS(p) > 0 && MASS(p) < 1 ? 1 : 0), min: -0.1, max: 1.2 }],
         status: p => (MASS(p) > 0 && MASS(p) < 1
-          ? 'A mass movement: a long, strong contraction sweeps the contents from the transverse colon toward the rectum. It happens only a few times a day, often after a meal.'
-          : 'The pouches (haustra) churn slowly, about once a minute, while the colon draws water out, so the contents firm up.'),
+          ? N_('A mass movement: a long, strong contraction sweeps the contents from the transverse colon toward the rectum. It happens only a few times a day, often after a meal.')
+          : N_('The pouches (haustra) churn slowly, about once a minute, while the colon draws water out, so the contents firm up.')),
       },
     };
   },
@@ -107,7 +108,7 @@ const large = {
 
 // ---------------------------------------------------------------- villus: absorption
 const villus = {
-  title: 'Absorbing a meal', rate: 1, period: 8, timeText: 'Not to time',
+  title: N_('Absorbing a meal'), rate: 1, period: 8, timeText: N_('Not to time'),
   setup(k) {
     const { V, THREE } = k;
     const lact = k.one(/lacteal/), ven = k.one(/venule/), capN = k.one(/capillary network/), ent = k.find(/enterocytes/);
@@ -151,8 +152,8 @@ const villus = {
         for (const r of rigs) r.set(M);
       },
       readout: {
-        status: p => (p > 0.4 && p < 0.62 ? 'The villus shortens, squeezing the lacteal and pushing fat along toward the lymph.'
-          : 'Sugars and amino acids (yellow) cross the cells into the blood capillaries; fats (white, as chylomicrons) go into the central lacteal.'),
+        status: p => (p > 0.4 && p < 0.62 ? N_('The villus shortens, squeezing the lacteal and pushing fat along toward the lymph.')
+          : N_('Sugars and amino acids (yellow) cross the cells into the blood capillaries; fats (white, as chylomicrons) go into the central lacteal.')),
       },
     };
   },
@@ -162,7 +163,7 @@ const villus = {
 const ACID = keys([[0, 0.12], [0.05, 0.5], [0.25, 1], [0.5, 0.7], [0.8, 0.25], [1, 0.12]]);
 const PH = keys([[0, 1.8], [0.06, 4.6], [0.3, 3], [0.55, 2.1], [0.85, 1.8], [1, 1.8]]);
 const gastricPit = {
-  title: 'Acid, enzyme and mucus', rate: 600, period: 14400,
+  title: N_('Acid, enzyme and mucus'), rate: 600, period: 14400,
   setup(k) {
     const { V, THREE } = k;
     const comps = ms => ms.flatMap(m => k.components(m).map(q => q.center.clone().applyMatrix4(k.rel(m))));
@@ -208,15 +209,15 @@ const gastricPit = {
         for (const u of uP) u.uFlat.value.setRGB(0.45 * a, 0.08 * a, 0.08 * a);
       },
       readout: {
-        note: '4 hours after a meal',
-        xLabel: 'meal → 4 hours',
+        note: N_('4 hours after a meal'),
+        xLabel: N_('meal → 4 hours'),
         series: [
-          { label: 'Stomach pH', color: '#7cc6ff', fn: PH, min: 1, max: 5.5 },
-          { label: 'Acid output', color: '#ff4d4d', fn: ACID, min: 0, max: 1.1 },
+          { label: N_('Stomach pH'), color: '#7cc6ff', fn: PH, min: 1, max: 5.5 },
+          { label: N_('Acid output'), color: '#ff4d4d', fn: ACID, min: 0, max: 1.1 },
         ],
-        status: p => (p < 0.06 ? 'Food arrives and buffers the acid: the pH rises. Seeing and tasting the food has already switched on acid secretion.'
-          : p < 0.55 ? 'Parietal cells (glowing) pour acid (red) up the glands; chief cells add pepsinogen (orange), which acid turns into pepsin. Mucus (blue) protects the surface.'
-          : 'As the stomach empties, acid output falls back to a trickle and the pH settles near 2.'),
+        status: p => (p < 0.06 ? N_('Food arrives and buffers the acid: the pH rises. Seeing and tasting the food has already switched on acid secretion.')
+          : p < 0.55 ? N_('Parietal cells (glowing) pour acid (red) up the glands; chief cells add pepsinogen (orange), which acid turns into pepsin. Mucus (blue) protects the surface.')
+          : N_('As the stomach empties, acid output falls back to a trickle and the pH settles near 2.')),
       },
     };
   },
@@ -224,7 +225,7 @@ const gastricPit = {
 
 // ---------------------------------------------------------------- liver lobule: blood in, bile out
 const lobule = {
-  title: 'Blood in, bile out', rate: 1, period: 10,
+  title: N_('Blood in, bile out'), rate: 1, period: 10,
   setup(k) {
     const { V } = k;
     const cv = k.find(/central vein/), rbcM = k.one(/red blood cells/), bile = k.one(/bile canaliculi/);
@@ -257,8 +258,8 @@ const lobule = {
         sb.commit();
       },
       readout: {
-        note: 'blood crosses in about 10 s',
-        status: () => 'Blood from the portal vein and hepatic artery (at the corners) flows inward along the sinusoids to the central vein, while the liver cells clean it and store or release glucose. Bile (green) flows the other way, out to the bile ductules (shown much faster than real).',
+        note: N_('blood crosses in about 10 s'),
+        status: () => N_('Blood from the portal vein and hepatic artery (at the corners) flows inward along the sinusoids to the central vein, while the liver cells clean it and store or release glucose. Bile (green) flows the other way, out to the bile ductules (shown much faster than real).'),
       },
     };
   },

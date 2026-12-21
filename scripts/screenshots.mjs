@@ -21,17 +21,17 @@ const desktop = { w: 1440, h: 900, scale: 1.5 };
 const phone = { w: 390, h: 844, scale: 3, mobile: true };
 
 const SHOTS = [
-  { name: 'home', url: '#home', ...desktop, wait: 4000, run: finish },
-  { name: 'heart-steps', url: '#explore-heart', ...desktop, wait: 7000, run: click('#playSteps') + nextStep, after: 3500 },
-  { name: 'body', url: '#explore-body', ...desktop, wait: 9000, run: click('#tab-systems') },
-  { name: 'hepatocyte', url: '#explore-hepatocyte', ...desktop, wait: 7000, run: click('#tab-closer') },
-  { name: 'tour-alveolus', url: '#explore-alveolus', ...desktop, wait: 7000, run: click('#playSteps') + nextStep + nextStep, after: 3500 },
-  { name: 'hemoglobin', url: '#explore-hemoglobin', ...desktop, wait: 7000, run: click('#playSteps'), after: 3000 },
-  { name: 'atom', url: '#explore-atom-Fe', ...desktop, wait: 5000 },
-  { name: 'library', url: '#library', ...desktop, wait: 4000, run: finish, after: 1500 },
-  { name: 'phone-home', url: '#home', ...phone, wait: 4000, run: finish },
-  { name: 'phone-liver', url: '#explore-liver', ...phone, wait: 7000, run: click('#playSteps'), after: 3500 },
-  { name: 'phone-sheet', url: '#explore-stomach', ...phone, wait: 7000, run: click('#grab') + click('#tab-steps'), after: 1500 },
+  { name: 'home', url: '', ...desktop, wait: 4000, run: finish },
+  { name: 'heart-steps', url: 'explore/heart/', ...desktop, wait: 7000, run: click('#playSteps') + nextStep, after: 3500 },
+  { name: 'body', url: 'explore/body/', ...desktop, wait: 9000, run: click('#tab-systems') },
+  { name: 'hepatocyte', url: 'explore/hepatocyte/', ...desktop, wait: 7000, run: click('#tab-closer') },
+  { name: 'tour-alveolus', url: 'explore/alveolus/', ...desktop, wait: 7000, run: click('#playSteps') + nextStep + nextStep, after: 3500 },
+  { name: 'hemoglobin', url: 'explore/hemoglobin/', ...desktop, wait: 7000, run: click('#playSteps'), after: 3000 },
+  { name: 'atom', url: 'explore/atom-Fe/', ...desktop, wait: 5000 },
+  { name: 'library', url: 'library/', ...desktop, wait: 4000, run: finish, after: 1500 },
+  { name: 'phone-home', url: '', ...phone, wait: 4000, run: finish },
+  { name: 'phone-liver', url: 'explore/liver/', ...phone, wait: 7000, run: click('#playSteps'), after: 3500 },
+  { name: 'phone-sheet', url: 'explore/stomach/', ...phone, wait: 7000, run: click('#grab') + click('#tab-steps'), after: 1500 },
 ];
 
 async function cdp(wsUrl) {

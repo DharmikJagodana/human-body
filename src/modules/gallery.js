@@ -1,11 +1,13 @@
 // Home: the eyepiece "descent" hero, the guided tours, and the library of every model grouped by scale.
-import { loadCatalog, ELEMENTS, TOURS, sizeText } from '../data.js';
+import { loadCatalog, ELEMENTS, TOURS, sizeText, tr, shortTitle } from '../data.js';
+import { t, N_, num } from '../i18n/index.js';
+import { href, parse } from '../router.js';
 
-const GROUPS = [['body', 'Whole body', '×1'], ['organ', 'Organs', '×10'], ['tissue', 'Tissues', '×10³'], ['cell', 'Cells', '×10⁵'],
-  ['organelle', 'Organelles', '×10⁶'], ['molecule', 'Molecules', '×10⁸'], ['atom', 'Atoms', '×10¹⁰']];
+const GROUPS = [['body', N_('Whole body'), '×1'], ['organ', N_('Organs'), '×10'], ['tissue', N_('Tissues'), '×10³'], ['cell', N_('Cells'), '×10⁵'],
+  ['organelle', N_('Organelles'), '×10⁶'], ['molecule', N_('Molecules'), '×10⁸'], ['atom', N_('Atoms'), '×10¹⁰']];
 const MAG = Object.fromEntries(GROUPS.map(g => [g[0], g[2]]));
 const HERO = ['body', 'lungs', 'alveolus', 'rbc', 'hemoglobin', 'heme', 'atom_Fe'];
-const hashOf = id => '#explore-' + id.replace(/_/g, '-');
+const hashOf = id => href('explore', id);
 let view = null;
 
 function el(tag, cls = '', text = '') { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
@@ -30,11 +32,10 @@ const img = (it, thumbs) => {
   im.src = thumbs[it.id] || (it.level === 'atom' ? atomThumb(it.elem) : '');
   return im;
 };
-const shortTitle = t => t === 'The whole human body' ? 'Whole body' : t.replace(/^The /, '').replace(/ \(.*\)$/, '').replace(/:.*$/, '');
-const sizeOf = it => it.scale_m ? sizeText(it.scale_m).replace(/^~/, '') : (it.size || '').replace(/^~/, '');
+const sizeOf = it => it.scale_m ? sizeText(it.scale_m).replace(/^~/, '') : tr(it, 'size').replace(/^~/, '');
 
 function scrollTo(target) {
-  const h = location.hash.slice(1);
+  const h = parse().kind;
   const sec = h === 'tours' || h === 'library' ? view?.querySelector('#' + h) : null;
   if (sec) sec.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   else window.scrollTo(0, 0);
@@ -46,25 +47,25 @@ const module = {
     const { items, thumbs } = await loadCatalog();
     if (!ctx.alive()) return;
     document.body.classList.add('home-mode');
-    document.title = 'Human body explorer: from the whole body to a single atom';
+    document.title = t('Human body explorer: from the whole body to a single atom');
     view = el('div', 'home'); view.id = 'homeView';
     document.querySelector('main.app').after(view);
 
     // ---- hero: the descent
     const hero = el('header', 'hero');
     const text = el('div', 'hero-text');
-    text.append(el('h1', '', 'Zoom from your whole body down to a single atom.'),
-      el('p', 'hero-lead', 'Real scanned organs, tissues and cells built from measurements, and molecules from their actual atomic coordinates. Every one in 3D, and every one explained step by step.'));
+    text.append(el('h1', '', t('Zoom from your whole body down to a single atom.')),
+      el('p', 'hero-lead', t('Real scanned organs, tissues and cells built from measurements, and molecules from their actual atomic coordinates. Every one in 3D, and every one explained step by step.')));
     const cta = el('div', 'cta');
-    const go = el('a', 'btn primary', 'Take the oxygen tour'); go.href = '#tour-oxygen'; go.prepend(el('span', 'ico', '▶'));
-    const ex = el('a', 'btn ghost', 'Explore the body'); ex.href = '#explore-body';
+    const go = el('a', 'btn primary', t('Take the oxygen tour')); go.href = href('tour', 'oxygen'); go.prepend(el('span', 'ico', '▶'));
+    const ex = el('a', 'btn ghost', t('Explore the body')); ex.href = href('explore', 'body');
     cta.append(go, ex);
     text.append(cta);
-    const descent = el('ol', 'descent'); descent.setAttribute('aria-label', 'From the body to an iron atom');
+    const descent = el('ol', 'descent'); descent.setAttribute('aria-label', t('From the body to an iron atom'));
     for (const k of HERO.filter(k => items[k])) {
       const it = items[k], li = el('li'), a = el('a'); a.href = hashOf(k);
       const eye = el('span', 'eye'); eye.append(img(it, thumbs));
-      a.append(eye, el('span', 'mag', MAG[it.level] || ''), el('b', '', shortTitle(it.title)), el('span', 'len', sizeOf(it)));
+      a.append(eye, el('span', 'mag', MAG[it.level] || ''), el('b', '', shortTitle(it)), el('span', 'len', sizeOf(it)));
       li.append(a); descent.append(li);
     }
     hero.append(text, descent);
@@ -73,17 +74,17 @@ const module = {
     // ---- tours
     const tsec = el('section', 'hsec'); tsec.id = 'tours';
     const th = el('div', 'hsec-head');
-    th.append(el('h2', '', 'Guided tours'), el('p', '', 'Each tour starts with the whole body and ends at an atom. At every stop it plays the steps, highlighting the parts as it goes.'));
+    th.append(el('h2', '', t('Guided tours')), el('p', '', t('Each tour starts with the whole body and ends at an atom. At every stop it plays the steps, highlighting the parts as it goes.')));
     const tgrid = el('div', 'tourgrid');
     for (const T of TOURS) {
       const chain = T.chain.filter(k => items[k]);
       if (chain.length < 3) continue;
-      const a = el('a', 'tourcard'); a.href = '#tour-' + T.id;
+      const a = el('a', 'tourcard'); a.href = href('tour', T.id);
       const strip = el('span', 'tstrip');
       for (const k of chain.slice(1)) { const e = el('span', 'eye sm'); e.append(img(items[k], thumbs)); strip.append(e); }
-      const t = el('span', 'tc-text');
-      t.append(el('b', '', T.title), el('small', '', T.blurb), el('span', 'tc-n', `${chain.length} stops · ${chain.slice(1).map(k => shortTitle(items[k].title)).join(' → ')}`));
-      a.append(strip, t);
+      const tx = el('span', 'tc-text');
+      tx.append(el('b', '', t(T.title)), el('small', '', t(T.blurb)), el('span', 'tc-n', t('{n} stops', { n: chain.length }) + ' · ' + chain.slice(1).map(k => shortTitle(items[k])).join(' → ')));
+      a.append(strip, tx);
       tgrid.append(a);
     }
     tsec.append(th, tgrid);
@@ -92,44 +93,45 @@ const module = {
     // ---- library
     const lsec = el('section', 'hsec'); lsec.id = 'library';
     const lh = el('div', 'hsec-head');
-    lh.append(el('h2', '', 'Library'), el('p', '', `All ${Object.keys(items).length} models, from the largest to the smallest. Open any one on its own.`));
+    lh.append(el('h2', '', t('Library')), el('p', '', t('All {n} models, from the largest to the smallest. Open any one on its own.', { n: num(Object.keys(items).length) })));
     const tools = el('div', 'ltools');
-    const search = el('input'); search.type = 'search'; search.placeholder = 'Search: liver, neuron, insulin…'; search.setAttribute('aria-label', 'Search the library');
-    const chips = el('div', 'chips'); chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', 'Filter by scale');
+    const search = el('input'); search.type = 'search'; search.placeholder = t('Search: liver, neuron, insulin…'); search.setAttribute('aria-label', t('Search the library'));
+    const chips = el('div', 'chips'); chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', t('Filter by scale'));
     let level = 'all';
-    for (const [k, t] of [['all', 'All'], ...GROUPS.filter(([k]) => Object.values(items).some(i => i.level === k))]) {
-      const b = el('button', 'chip', t); b.type = 'button'; b.setAttribute('aria-pressed', String(k === 'all'));
+    for (const [k, name] of [['all', N_('All')], ...GROUPS.filter(([k]) => Object.values(items).some(i => i.level === k))]) {
+      const b = el('button', 'chip', t(name)); b.type = 'button'; b.setAttribute('aria-pressed', String(k === 'all'));
       b.addEventListener('click', () => { level = k; for (const x of chips.children) x.setAttribute('aria-pressed', String(x === b)); filter(); });
       chips.append(b);
     }
     tools.append(search, chips);
     lsec.append(lh, tools);
     const cards = [];
-    for (const [k, t, mag] of GROUPS) {
+    for (const [k, name, mag] of GROUPS) {
       const list = Object.values(items).filter(i => i.level === k);
       if (!list.length) continue;
       const sec = el('section', 'lgroup'); sec.dataset.level = k;
-      const h = el('h3', 'lhead'); h.append(el('span', 'mag', mag), el('span', '', t), el('span', 'cnt', String(list.length)));
+      const h = el('h3', 'lhead'); h.append(el('span', 'mag', mag), el('span', '', t(name)), el('span', 'cnt', num(list.length)));
       const grid = el('div', 'lgrid');
       for (const it of list) {
         const a = el('a', 'lcard'); a.href = hashOf(it.id);
         const body = el('span', 'lbody');
-        body.append(el('b', '', it.title), el('small', '', sizeOf(it)));
-        if (it.steps?.length) body.append(el('span', 'badge', `${it.steps.length} steps`));
+        body.append(el('b', '', tr(it, 'title')), el('small', '', sizeOf(it)));
+        if (it.steps?.length) body.append(el('span', 'badge', t('{n} steps', { n: num(it.steps.length) })));
         a.append(el('span', 'lpic'), body);
         a.firstChild.append(img(it, thumbs));
-        a.dataset.text = (it.title + ' ' + (it.summary || '') + ' ' + it.id).toLowerCase();
+        a.dataset.text = [it.title, it.summary, tr(it, 'title'), tr(it, 'summary'), it.id].join(' ').toLowerCase();   // search in both languages
         grid.append(a); cards.push(a);
       }
       sec.append(h, grid); lsec.append(sec);
     }
-    const empty = el('p', 'empty', 'Nothing matches that. Try a broader word, such as "cell" or "heart".'); empty.hidden = true;
+    const empty = el('p', 'empty', t('Nothing matches that. Try a broader word, such as "cell" or "heart".')); empty.hidden = true;
     lsec.append(empty);
     view.append(lsec);
 
     const foot = el('footer', 'credits');
-    foot.append(el('p', '', 'Anatomy: BodyParts3D, © The Database Center for Life Science, licensed under CC Attribution 4.0 International (rescaled and regrouped; lungs, liver and thyroid reconstructed). Molecules: atomic coordinates from the RCSB Protein Data Bank (CC0). Cells and tissues: procedural Blender models built from published measurements. A teaching tool, not medical advice.'));
-    const gh = el('a', '', 'Open source on GitHub'); gh.href = 'https://github.com/DharmikJagodana/human-body'; gh.rel = 'noopener';
+    foot.append(el('p', 'disclaimer', t('For learning only, not medical advice. Numbers are typical adult values; normal ranges vary with age, sex and laboratory, so don’t use them to interpret your own results. If you have symptoms or questions about your health, see a qualified clinician.')),
+      el('p', '', t('Anatomy: BodyParts3D, © The Database Center for Life Science, licensed under CC Attribution 4.0 International (rescaled and regrouped; lungs, liver and thyroid reconstructed). Molecules: atomic coordinates from the RCSB Protein Data Bank (CC0). Cells and tissues: procedural Blender models built from published measurements.')));
+    const gh = el('a', '', t('Open source on GitHub')); gh.href = 'https://github.com/DharmikJagodana/human-body'; gh.rel = 'noopener';
     foot.append(gh);
     view.append(foot);
 

@@ -2,11 +2,12 @@
 // downward and forward, and air moves down the trachea into the bronchial tree and back out.
 // About 15 breaths a minute; breathing in takes about 40% of each breath, breathing out (passive) the rest.
 import { keys, centroid } from './kit.js';
+import { N_, t } from '../i18n/index.js';
 
 const VOL = keys([[0, 0], [0.4, 1], [0.6, 0.42], [0.8, 0.1], [1, 0]]);   // fraction of a 500 mL breath
 
 export default {
-  title: 'Breathing', rate: 1, period: 4,
+  title: N_('Breathing'), rate: 1, period: 4,
   setup(k) {
     const { V } = k;
     const lungs = k.find(/\blung\b/i).filter(m => !/bronch|segment/i.test(k.item.id + m.userData.label));
@@ -71,10 +72,10 @@ export default {
         sw.commit();
       },
       readout: {
-        note: '15 breaths a minute',
-        series: [{ label: 'Air breathed in (0–500 mL)', color: '#9d8fff', fn: VOL, min: -0.05, max: 1.1 }],
-        status: p => (p < 0.4 ? 'Breathing in: the diaphragm contracts and moves down, the lungs expand and air flows in.'
-          : 'Breathing out: the diaphragm relaxes and the stretched lungs spring back, pushing air out.'),
+        note: N_('15 breaths a minute'),
+        series: [{ label: N_('Air breathed in (0–500 mL)'), color: '#9d8fff', fn: VOL, min: -0.05, max: 1.1 }],
+        status: p => (p < 0.4 ? N_('Breathing in: the diaphragm contracts and moves down, the lungs expand and air flows in.')
+          : N_('Breathing out: the diaphragm relaxes and the stretched lungs spring back, pushing air out.')),
         windows: { 0: [0, 0.4], 1: [0, 0.4], 2: [0, 0.4], 4: [0, 1], 5: [0.4, 1] },
       },
     };

@@ -384,7 +384,7 @@ ORGAN_INFO = {
     'spleen': ('Spleen', 'A fist-sized organ under the left ribs that filters blood: red pulp removes old and damaged red cells, white pulp is lymphoid tissue that starts immune responses to blood-borne germs.',
                [['~150 g', 'adult spleen mass'], ['~12 cm', 'length'], ['~120 days', 'red cell life before removal'], ['~5%', 'of cardiac output flows through it']]),
     'small_intestine': ('Small intestine', 'Duodenum, jejunum and ileum: a coiled tube where almost all digestion finishes and nutrients are absorbed. Folds, villi and microvilli multiply its inner surface.',
-                        [['~6–7 m', 'length (in the living body, shorter in tone)'], ['~30 m²', 'absorptive surface'], ['~3–5 h', 'transit time'], ['~90%', 'of nutrient absorption happens here']]),
+                        [['~6–7 m', 'length measured after death; about 3–5 m in the living body, where muscle tone shortens it'], ['~30 m²', 'absorptive surface'], ['~3–5 h', 'transit time'], ['~90%', 'of nutrient absorption happens here']]),
     'large_intestine': ('Large intestine', 'Caecum with appendix, ascending, transverse, descending and sigmoid colon, and rectum. It absorbs water and salts, and houses trillions of bacteria that ferment fibre.',
                         [['~1.5 m', 'length'], ['~1.5 L', 'fluid entering a day, most reabsorbed'], ['~38 trillion', 'bacteria in the gut, mostly here'], ['~12–48 h', 'transit time']]),
     'kidneys': ('Kidneys and urinary tract', 'Two bean-shaped kidneys high at the back of the abdomen. Renal arteries straight off the aorta bring ~20% of cardiac output; ureters carry urine to the bladder.',

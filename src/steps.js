@@ -26,7 +26,7 @@ export const STEPS = {
   ],
   liver: [
     ['Two blood supplies', 'About 75% of the liver\'s blood arrives through the portal vein, straight from the gut and full of absorbed nutrients; about 25% comes through the hepatic artery, rich in oxygen.', /portal|hepatic artery/i],
-    ['Processing the blood', 'The blood trickles past plates of hepatocytes. They store glucose as glycogen, make proteins such as albumin and clotting factors, and break down drugs, alcohol and ammonia.', /^liver/i],
+    ['Processing the blood', 'The blood trickles past plates of hepatocytes. They store glucose as glycogen, make proteins such as albumin and clotting factors, and break down drugs and alcohol, and turn toxic ammonia into urea.', /^liver/i],
     ['Out to the heart', 'Cleaned blood collects in the hepatic veins and empties into the inferior vena cava just below the heart.', /hepatic vein|vena cava/i],
     ['Making bile', 'Hepatocytes also secrete bile into tiny canaliculi, which merge into the biliary tree and the right and left hepatic ducts.', /biliary|hepatic duct/i],
     ['Storing bile', 'The gallbladder stores and concentrates bile. After a fatty meal the hormone CCK makes it squeeze bile down the cystic and common bile ducts into the duodenum, where it emulsifies fat.', /gallbladder|cystic duct|bile duct/i],
@@ -48,7 +48,7 @@ export const STEPS = {
   ],
   spleen: [
     ['Blood in', 'The tortuous splenic artery, a branch of the coeliac trunk, brings about 5% of the heart\'s output.', /splenic artery/i],
-    ['Red pulp: quality control', 'Red cells must squeeze through slits only 1–2 µm wide. Old, stiff cells get stuck and are eaten by macrophages.', /^spleen$/i],
+    ['Red pulp: quality control', 'Red cells must squeeze through slits only about 0.5–1 µm wide. Old, stiff cells get stuck and are eaten by macrophages.', /^spleen$/i],
     ['Recycling iron', 'Iron from the broken-down haemoglobin leaves in the splenic vein for the liver and bone marrow to reuse.', /splenic vein/i],
     ['White pulp: immune watch', 'Lymphocytes clustered around arterioles check the blood for germs and start antibody responses.', /^spleen$/i],
   ],
@@ -72,7 +72,7 @@ export const STEPS = {
     ['Filtering', 'About 1 million glomeruli in each kidney filter ~180 L of plasma a day, letting water and small molecules through but holding back cells and proteins.', /kidney/i],
     ['Taking back what matters', 'The tubules return about 99% of the filtered water plus nearly all the glucose, amino acids and salt. Hormones fine-tune what stays.', /kidney/i],
     ['Blood out', 'Cleaned blood leaves through the renal veins into the inferior vena cava.', /renal vein|vena cava/i],
-    ['Urine down the ureters', 'About 1.5 L of urine a day is pushed down each ureter by waves of muscle, not just gravity.', /ureter/i],
+    ['Urine down the ureters', 'About 1.5 L of urine a day in total, roughly half down each ureter, pushed by waves of muscle, not just gravity.', /ureter/i],
     ['Bladder and urethra', 'The bladder stretches to hold about 400–500 mL before you feel a strong urge; the urethra carries urine out.', /bladder|urethra/i],
     ['Adrenal glands', 'On top of each kidney: they make adrenaline (fight or flight), cortisol (stress, sugar) and aldosterone (keeps salt and blood pressure up).', /adrenal/i],
   ],
@@ -82,7 +82,7 @@ export const STEPS = {
     ['Deep relay stations', 'The thalamus relays senses to the cortex, the basal ganglia (caudate, putamen) pick which movements to make, the hippocampus stores new memories.', /thalam|caudate|putamen|globus|hippocamp|amygdal/i],
     ['Wiring between regions', 'White matter is bundles of insulated axons; the corpus callosum alone links the two hemispheres with ~200 million fibres.', /white matter|corpus callosum|fornix|capsule/i],
     ['Cerebellum and brainstem', 'The cerebellum fine-tunes movement and balance. The brainstem (midbrain, pons, medulla) runs breathing, heart rate and consciousness.', /cerebellum|pons|medulla|midbrain/i],
-    ['Its blood supply', 'Two carotid and two vertebral arteries join in a ring (circle of Willis) under the brain, so a blockage in one can be bypassed.', /artery/i],
+    ['Its blood supply', 'Two carotid and two vertebral arteries join in a ring (circle of Willis) under the brain, so blood can sometimes reroute around a blockage. In many people the ring is incomplete, and strokes still happen.', /artery/i],
   ],
   eye: [
     ['The clear front', 'The cornea does about two-thirds of the focusing. Behind it, the anterior chamber is filled with watery aqueous humour.', /cornea|anterior chamber/i],
@@ -127,7 +127,7 @@ export const STEPS = {
   liver_lobule: [
     ['A hexagon of liver', 'The liver is built from about a million lobules like this, each about 1 mm across, with a central vein in the middle.', /central_vein/i],
     ['Blood comes in at the corners', 'At each corner a portal triad brings a portal venule (gut blood), a hepatic arteriole (oxygen) and carries a bile ductule out.', /portal|arteriole|ductule/i],
-    ['Flowing past the plates', 'Blood mixes in sinusoids and trickles toward the centre, past plates of hepatocytes one or two cells thick.', /sinusoid|red_blood/i],
+    ['Flowing past the plates', 'Blood mixes in sinusoids and trickles toward the centre, past plates of hepatocytes one cell thick.', /sinusoid|red_blood/i],
     ['Working cells', 'Hepatocytes take up glucose, fats and toxins and send proteins back out. Kupffer cells (macrophages) catch bacteria and old red cells.', /hepatocyte|kupffer/i],
     ['Bile flows the other way', 'Bile runs in tiny canaliculi between hepatocytes outward to the bile ductules: the opposite direction to blood.', /bile/i],
   ],
@@ -180,7 +180,7 @@ export const STEPS = {
   ],
   glomerulus: [
     ['Blood in', 'The afferent arteriole brings blood into a knot of capillaries.', /afferent/i],
-    ['High-pressure filter', 'The capillary wall has pores (fenestrae); plasma is pushed out at ~55 mmHg.', /glomerular_capillar/i],
+    ['High-pressure filter', 'The capillary wall has pores (fenestrae); the pressure inside is about 55 mmHg, but after the pressures pushing back, the net push outward is only about 10–15 mmHg.', /glomerular_capillar/i],
     ['The final sieve', 'Podocyte foot processes interlock with slits ~40 nm wide, holding back albumin and cells.', /podocyte/i],
     ['Filtrate collects', 'Bowman\'s capsule catches the filtrate and sends it into the proximal tubule.', /bowman|proximal/i],
     ['Blood out, and sensing', 'The narrower efferent arteriole keeps the pressure up; juxtaglomerular cells release renin when pressure drops.', /efferent|juxtaglomerular|macula/i],
@@ -196,7 +196,7 @@ export const STEPS = {
     ['Inputs', 'Dendrites, studded with spines, receive signals from thousands of other neurons.', /dendrit/i],
     ['Adding up', 'The cell body integrates them; its Nissl bodies (rough ER) make the proteins the cell needs.', /soma|nissl|nucleus/i],
     ['The trigger zone', 'If the axon hillock reaches about −55 mV, an action potential fires.', /hillock/i],
-    ['Fast conduction', 'Myelin from Schwann cells insulates the axon, so the signal jumps from node to node at up to ~100 m/s.', /myelin|node|schwann|axon$/i],
+    ['Fast conduction', 'Myelin from Schwann cells insulates the axon, so the signal jumps from node to node at up to ~120 m/s.', /myelin|node|schwann|axon$/i],
     ['Passing it on', 'At the terminals, vesicles release neurotransmitter onto the next cell.', /terminal|vesicle/i],
   ],
   synapse: [
@@ -213,7 +213,7 @@ export const STEPS = {
     ['Renewal', 'Stem cells in the crypts replace the whole lining every 3–5 days.', /crypt|paneth/i],
   ],
   rbc: [
-    ['The shape', 'A biconcave disc ~7.8 µm wide gives a big surface for gas exchange and lets it fold through 3 µm capillaries.', /membrane/i],
+    ['The shape', 'A biconcave disc ~7.8 µm wide gives a big surface for gas exchange and lets it fold through capillaries as narrow as ~3 µm.', /membrane/i],
     ['Packed with haemoglobin', 'About 270 million haemoglobin molecules fill each cell; there is no nucleus or mitochondria to make room.', /hemoglobin/i],
     ['Flexible skeleton', 'A spectrin net under the membrane lets it bend and spring back about 100,000 times in its 120-day life.', /spectrin/i],
   ],
@@ -230,11 +230,11 @@ export const STEPS = {
   ],
   dna: [
     ['Two strands', 'Sugar–phosphate backbones twist into a right-handed double helix, one turn every ~3.4 nm.', /backbone/i],
-    ['Base pairs', 'A pairs with T (2 hydrogen bonds), G with C (3). The order of bases is the genetic code.', /base/i],
+    ['Base pairs', 'A pairs with T (2 hydrogen bonds), G with C (3). The order of bases carries the genetic information.', /base/i],
   ],
   k_channel: [
     ['In the membrane', 'Four identical subunits make a pore through the cell membrane.', /subunit|membrane/i],
-    ['The selectivity filter', 'Backbone oxygens mimic the water shell around a K⁺ ion, so K⁺ slips through ~10,000× more easily than smaller Na⁺.', /k_ions|subunit/i],
+    ['The selectivity filter', 'Backbone oxygens mimic the water shell around a K⁺ ion, so K⁺ slips through over 1,000× more easily than smaller Na⁺ (some estimates ~10,000×).', /k_ions|subunit/i],
   ],
 };
 

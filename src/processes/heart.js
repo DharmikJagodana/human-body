@@ -2,22 +2,23 @@
 // from their own geometry, the chambers fill and empty, and blood flows through both sides in order.
 // Timing follows Wiggers' diagram for a resting heart at 72 beats a minute (0.83 s a beat).
 import { smooth, keys, gauss, centroid, pca } from './kit.js';
+import { N_, t } from '../i18n/index.js';
 
 const AV = p => (p < 0.35 ? 1 - smooth((p - 0.15) / 0.025) : smooth((p - 0.55) / 0.025));   // tricuspid, mitral
 const SL = p => smooth((p - 0.2) / 0.025) * (1 - smooth((p - 0.47) / 0.025));             // pulmonary, aortic
 const VENT = keys([[0, 0.85], [0.15, 1], [0.2, 1], [0.47, 0], [0.55, 0], [0.72, 0.8], [1, 0.85]]);   // 0 = end-systolic, 1 = end-diastolic
 const ATR = keys([[0, 0.75], [0.15, 0.3], [0.2, 0.32], [0.55, 1], [0.72, 0.62], [1, 0.75]]);
 const ECG = p => 0.15 * gauss(p, 0.045, 0.02) - 0.1 * gauss(p, 0.128, 0.006) + 1.05 * gauss(p, 0.142, 0.008) - 0.25 * gauss(p, 0.157, 0.007) + 0.3 * gauss(p, 0.38, 0.035);
-const STATE = p => p < 0.15 ? 'The atria squeeze the last blood into the ventricles. Tricuspid and mitral valves open.'
-  : p < 0.2 ? 'The ventricles start to squeeze. All four valves are shut: the “lub”.'
-  : p < 0.47 ? 'The ventricles push blood out. Pulmonary and aortic valves open.'
-  : p < 0.55 ? 'The ventricles relax. All four valves are shut: the “dub”.'
-  : 'The ventricles fill from the atria. Tricuspid and mitral valves open.';
+const STATE = p => p < 0.15 ? N_('The atria squeeze the last blood into the ventricles. Tricuspid and mitral valves open.')
+  : p < 0.2 ? N_('The ventricles start to squeeze. All four valves are shut: the “lub”.')
+  : p < 0.47 ? N_('The ventricles push blood out. Pulmonary and aortic valves open.')
+  : p < 0.55 ? N_('The ventricles relax. All four valves are shut: the “dub”.')
+  : N_('The ventricles fill from the atria. Tricuspid and mitral valves open.');
 
 const quant = (a, q) => [...a].sort((x, y) => x - y)[Math.floor(q * (a.length - 1))];
 
 export default {
-  title: 'Cardiac cycle', rate: 1 / 3, period: 0.83,
+  title: N_('Cardiac cycle'), rate: 1 / 3, period: 0.83,
   setup(k) {
     const { V } = k;
     const one = rx => k.one(rx), C = m => k.center(m);
@@ -120,10 +121,10 @@ export default {
         sw.blue.commit(); sw.red.commit();
       },
       readout: {
-        note: '72 beats a minute',
+        note: N_('72 beats a minute'),
         series: [
-          { label: 'ECG', color: '#ff6b9d', fn: ECG, min: -0.35, max: 1.12 },
-          { label: 'Left ventricle volume', color: '#9d8fff', fn: p => 50 + 70 * VENT(p), min: 40, max: 130 },
+          { label: N_('ECG'), color: '#ff6b9d', fn: ECG, min: -0.35, max: 1.12 },
+          { label: N_('Left ventricle volume'), color: '#9d8fff', fn: p => 50 + 70 * VENT(p), min: 40, max: 130 },
         ],
         status: STATE,
         windows: { 0: [0.55, 1], 1: [0.2, 0.47], 2: [0.55, 1], 3: [0.2, 0.47], 4: [0.47, 1], 5: [0, 1] },

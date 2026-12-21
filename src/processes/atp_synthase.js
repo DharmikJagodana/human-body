@@ -3,6 +3,7 @@
 // into 80° and 40° substeps (Yasuda et al.); at each step one β subunit releases a new ATP. Mammalian c-rings
 // have 8 subunits: about 8 protons per turn, 3 ATP per turn. Real speed is about 130 turns a second.
 import { centroid, smooth } from './kit.js';
+import { N_, t } from '../i18n/index.js';
 
 const third = f => (f < 0.3 ? 0 : f < 0.45 ? 80 * smooth((f - 0.3) / 0.15) : f < 0.75 ? 80 : f < 0.85 ? 80 + 40 * smooth((f - 0.75) / 0.1) : 120);
 const ANGLE = x => { const t = (((x % 1) + 1) % 1) * 3, i = Math.floor(t); return i * 120 + third(t - i); };   // degrees over one turn
@@ -10,7 +11,7 @@ const ANGLE = x => { const t = (((x % 1) + 1) % 1) * 3, i = Math.floor(t); retur
 const PERIOD = 1 / 130;
 
 export default {
-  title: 'Rotary motor', rate: 1 / 520, period: PERIOD,
+  title: N_('Rotary motor'), rate: 1 / 520, period: PERIOD,
   setup(k) {
     const { V, THREE } = k;
     const rotor = k.find(/c ring|gamma|epsilon/);
@@ -75,11 +76,11 @@ export default {
         as.commit();
       },
       readout: {
-        note: 'about 130 turns a second',
-        xLabel: 'one full turn →',
-        series: [{ label: 'Rotor angle (0–360°)', color: '#ffc94d', fn: x => ANGLE(x), min: -10, max: 370 }],
+        note: N_('about 130 turns a second'),
+        xLabel: N_('one full turn →'),
+        series: [{ label: N_('Rotor angle (0–360°)'), color: '#ffc94d', fn: x => ANGLE(x), min: -10, max: 370 }],
         guides: [{ y: 120 }, { y: 240 }],
-        status: () => `${made} ATP made so far. Each 120° step releases one ATP; about 8 protons pass per turn.`,
+        status: () => t('{n} ATP made so far. Each 120° step releases one ATP; about 8 protons pass per turn.', { n: made }),
         windows: { 1: [0, 1], 2: [0, 1] },
       },
     };

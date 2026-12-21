@@ -4,6 +4,7 @@
 // adult gait data (sagittal plane, after Winter); muscles light up when they are usually active (EMG timing).
 // The pelvis is held still, as on a treadmill seen from the side.
 import { centroid, spline, smooth, keys } from './kit.js';
+import { N_, t } from '../i18n/index.js';
 
 const HIP = spline([[0, 30], [0.1, 25], [0.3, 8], [0.5, -10], [0.6, -2], [0.75, 22], [0.87, 33], [1, 30]]);
 const KNEE = spline([[0, 4], [0.15, 18], [0.4, 4], [0.6, 38], [0.72, 62], [0.85, 32], [0.97, 2], [1, 4]]);
@@ -11,17 +12,17 @@ const ANKLE = spline([[0, 0], [0.07, -7], [0.3, 5], [0.48, 10], [0.62, -18], [0.
 const TOES = spline([[0, 0], [0.4, 5], [0.55, 25], [0.62, 35], [0.7, 8], [0.8, 0], [1, 0]]);
 const bump = (p, a, b) => { const w = (b - a + 1) % 1 || 1, x = ((p - a + 1) % 1) / w; return x <= 1 ? Math.sin(Math.PI * x) : 0; };
 const MUSCLES = [
-  { rx: /gluteus maximus/i, on: p => bump(p, 0.93, 0.18), name: 'gluteus maximus' },
-  { rx: /vastus|rectus femoris/i, on: p => Math.max(bump(p, 0.93, 0.18), 0.5 * bump(p, 0.5, 0.65)), name: 'quadriceps' },
-  { rx: /biceps femoris|semitendinosus|semimembranosus/i, on: p => bump(p, 0.78, 0.06), name: 'hamstrings' },
-  { rx: /tibialis anterior/i, on: p => Math.max(bump(p, 0.92, 0.12), 0.7 * bump(p, 0.58, 0.95)), name: 'tibialis anterior' },
-  { rx: /gastrocnemius|soleus/i, on: keys([[0, 0], [0.1, 0.15], [0.3, 0.55], [0.48, 1], [0.6, 0], [1, 0]]), name: 'calf' },   // peaks just before push-off
+  { rx: /gluteus maximus/i, on: p => bump(p, 0.93, 0.18), name: N_('gluteus maximus') },
+  { rx: /vastus|rectus femoris/i, on: p => Math.max(bump(p, 0.93, 0.18), 0.5 * bump(p, 0.5, 0.65)), name: N_('quadriceps') },
+  { rx: /biceps femoris|semitendinosus|semimembranosus/i, on: p => bump(p, 0.78, 0.06), name: N_('hamstrings') },
+  { rx: /tibialis anterior/i, on: p => Math.max(bump(p, 0.92, 0.12), 0.7 * bump(p, 0.58, 0.95)), name: N_('tibialis anterior') },
+  { rx: /gastrocnemius|soleus/i, on: keys([[0, 0], [0.1, 0.15], [0.3, 0.55], [0.48, 1], [0.6, 0], [1, 0]]), name: N_('calf') },   // peaks just before push-off
 ];
-const PHASE = p => p < 0.02 ? 'Heel strike' : p < 0.12 ? 'Loading the leg' : p < 0.31 ? 'Mid-stance' : p < 0.5 ? 'Late stance'
-  : p < 0.62 ? 'Push-off' : p < 0.75 ? 'Early swing' : p < 0.87 ? 'Mid-swing' : 'Late swing';
+const PHASE = p => p < 0.02 ? N_('Heel strike') : p < 0.12 ? N_('Loading the leg') : p < 0.31 ? N_('Mid-stance') : p < 0.5 ? N_('Late stance')
+  : p < 0.62 ? N_('Push-off') : p < 0.75 ? N_('Early swing') : p < 0.87 ? N_('Mid-swing') : N_('Late swing');
 
 export default {
-  title: 'Walking: one stride', rate: 0.5, period: 1.1,
+  title: N_('Walking: one stride'), rate: 0.5, period: 1.1,
   setup(k) {
     const { V, THREE } = k;
     const femur = k.byLabel('Right femur'), talus = k.byLabel('Right talus'), metas = k.find(/metatarsal bone of right foot|right .*metatarsal/i);
@@ -85,19 +86,19 @@ export default {
       update(p) {
         B[1].rotation.x = -deg(HIP(p)); B[2].rotation.x = deg(KNEE(p)); B[3].rotation.x = -deg(ANKLE(p)); B[4].rotation.x = -deg(TOES(p));
         const on = [];
-        for (const G of groups) { const a = G.on(p); for (const u of G.u) u.uFlat.value.copy(pink).multiplyScalar(0.55 * a); if (a > 0.35) on.push(G.name); }
+        for (const G of groups) { const a = G.on(p); for (const u of G.u) u.uFlat.value.copy(pink).multiplyScalar(0.55 * a); if (a > 0.35) on.push(t(G.name)); }
         active = on.join(', ');
       },
       readout: {
-        note: 'one stride ≈ 1.1 s',
-        xLabel: 'one stride, heel strike to heel strike',
+        note: N_('one stride ≈ 1.1 s'),
+        xLabel: N_('one stride, heel strike to heel strike'),
         series: [
-          { label: 'Hip', color: '#9d8fff', fn: HIP, min: -25, max: 70 },
-          { label: 'Knee', color: '#ff6b9d', fn: KNEE, min: -25, max: 70 },
-          { label: 'Ankle', color: '#ffc94d', fn: ANKLE, min: -25, max: 70 },
+          { label: N_('Hip'), color: '#9d8fff', fn: HIP, min: -25, max: 70 },
+          { label: N_('Knee'), color: '#ff6b9d', fn: KNEE, min: -25, max: 70 },
+          { label: N_('Ankle'), color: '#ffc94d', fn: ANKLE, min: -25, max: 70 },
         ],
         guides: [{ y: 0 }],
-        status: p => `${PHASE(p)}${active ? ' · working: ' + active : ''}`,
+        status: p => (active ? t('{phase} · working: {muscles}', { phase: t(PHASE(p)), muscles: active }) : t(PHASE(p))),
         windows: { 0: [0, 0.5], 1: [0.55, 0.85], 2: [0.45, 0.62], 3: [0, 0.62] },
       },
     };

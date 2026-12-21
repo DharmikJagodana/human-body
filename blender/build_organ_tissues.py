@@ -1513,7 +1513,7 @@ def build_spleen_pulp():
 O = {}
 O['liver_lobule'] = dict(id='liver_lobule', level='tissue', title='Liver lobule', size='~0.7–1 mm across (hexagon), shown as a ~0.1 mm thick slice', scale_m=0.8e-3,
     summary='The liver is built from about a million hexagonal lobules. At every corner sits a portal triad: a branch of the portal vein bringing nutrient-rich blood from the gut, a branch of the hepatic artery bringing oxygen, and a bile ductule. '
-            'Blood from both trickles inward through sinusoids between plates of hepatocytes, one cell thick, and drains into the central vein. Bile flows the opposite way, outward through tiny canaliculi between the hepatocytes to the bile ductules.',
+            'Blood from both trickles inward through sinusoids between plates of hepatocytes, one cell thick in adults, and drains into the central vein. Bile flows the opposite way, outward through tiny canaliculi between the hepatocytes to the bile ductules.',
     facts=[['~1 million', 'lobules in an adult liver'], ['~75% / ~25%', 'of the liver\'s blood comes from the portal vein / hepatic artery'],
            ['~1.5 litres', 'of blood flow through the liver every minute'], ['opposite directions', 'blood flows to the centre, bile flows out to the triads']],
     parts=[('hepatocyte_plates', 'Hepatocyte plates'), ('hepatocyte_nuclei', 'Hepatocyte nuclei'), ('sinusoids', 'Sinusoids'),
@@ -1522,7 +1522,7 @@ O['liver_lobule'] = dict(id='liver_lobule', level='tissue', title='Liver lobule'
            ('hepatic_arterioles', 'Hepatic arterioles'), ('bile_ductules', 'Bile ductules')],
     parent='liver', children=['hepatocyte', 'rbc', 'glucose'], anim='spin')
 O['hepatocyte'] = dict(id='hepatocyte', level='cell', title='Hepatocyte (liver cell)', size='~20–30 µm across', scale_m=32e-6,
-    summary='Hepatocytes do most of the liver\'s chemistry. Their sinusoidal faces carry microvilli that reach into the space of Disse, behind a sieve-like endothelium, to take up and release nutrients, proteins and toxins. '
+    summary='Hepatocytes do most of the liver\'s chemistry. One side of each liver cell faces the blood: tiny finger-like folds (microvilli) reach through a leaky, sieve-like vessel lining (into the space of Disse) to pick up and release nutrients, proteins and toxins. '
             'Their lateral faces form grooves that join with the neighbouring cell\'s grooves to make bile canaliculi, sealed by tight junctions. Inside are huge numbers of mitochondria, rough ER making plasma proteins such as albumin, '
             'and smooth ER that detoxifies drugs and sits among rosettes of stored glycogen. Many hepatocytes have two nuclei.',
     facts=[['~1,000–2,000', 'mitochondria in one hepatocyte'], ['~25–30%', 'of adult hepatocytes have two nuclei'],
@@ -1549,7 +1549,7 @@ O['gastric_pit'] = dict(id='gastric_pit', level='tissue', title='Gastric pits an
     parent='stomach', children=['parietal_cell', 'cell'], anim='spin')
 O['parietal_cell'] = dict(id='parietal_cell', level='cell', title='Parietal cell (acid-making cell)', size='~20–25 µm across', scale_m=25e-6,
     summary='Parietal cells pump hydrochloric acid into the stomach. Each has a deep, branching intracellular canaliculus that opens into the gland lumen. When the cell is stimulated by histamine, gastrin or acetylcholine, '
-            'tubulovesicles packed with H+/K+-ATPase proton pumps fuse with the canaliculus. Its surface then bristles with long microvilli covered in pumps. '
+            'stored bubbles (tubulovesicles) full of acid pumps (H⁺/K⁺-ATPase) merge into the cell's deep channel (the canaliculus), so the pumps can start working. Its surface then bristles with long microvilli covered in pumps. '
             'The pumps swap hydrogen ions for potassium using ATP made by the cell\'s very many mitochondria. Parietal cells also secrete intrinsic factor, needed to absorb vitamin B12.',
     facts=[['~1 million-fold', 'H+ concentration gradient the proton pump works against (pH ~7 vs <1)'], ['~30–40%', 'of the cell volume is mitochondria'],
            ['~1 billion', 'parietal cells in the human stomach'], ['1 ATP', 'swaps 1 H+ out for 1 K+ in at each pump cycle']],
@@ -1584,10 +1584,10 @@ O['colon_crypt'] = dict(id='colon_crypt', level='tissue', title='Colon mucosa an
     parent='large_intestine', children=['cell', 'lymphocyte'], anim='spin')
 O['spleen_pulp'] = dict(id='spleen_pulp', level='tissue', title='Spleen: white pulp and red pulp', size='~0.65 mm wide block', scale_m=0.66e-3,
     summary='The spleen filters the blood. In the white pulp, lymphocytes gather around the central arterioles: T cells form a sheath (the PALS), and B cells form follicles that develop germinal centres when fighting an infection. '
-            'A marginal zone rich in B cells and macrophages surrounds the white pulp and samples the blood flowing past. In the red pulp, blood flows openly through the cords of Billroth and must squeeze between the rod-like stave cells of the venous sinusoids. '
+            'A marginal zone rich in B cells and macrophages surrounds the white pulp and samples the blood flowing past. In the red pulp, blood leaves its vessels (into the cords of Billroth) and has to squeeze back in through narrow slits between the rod-like stave cells; old, stiff red cells get stuck and are eaten. '
             'Old or stiff red cells cannot get through and are eaten by macrophages.',
     facts=[['~120 days', 'red-cell lifespan before splenic macrophages recycle the cell'], ['~5%', 'of the cardiac output flows through the spleen'],
-           ['<1 µm', 'width of the slits between stave cells that a ~7.5 µm red cell must squeeze through'], ['~150 g', 'weight of an adult spleen, about fist-sized']],
+           ['<1 µm', 'width (~0.5–1 µm) of the slits between stave cells that a ~7.5 µm red cell must squeeze through'], ['~150 g', 'weight of an adult spleen, about fist-sized']],
     parts=[('central_arteriole', 'Central arteriole'), ('arteriole_lumen', 'Arteriole lumen'), ('pals', 'PALS (T-cell zone)'), ('t_cells', 'T cells'),
            ('follicle', 'Follicle (B-cell zone)'), ('b_cells', 'B cells'), ('germinal_centre', 'Germinal centre'), ('germinal_centre_cells', 'Germinal-centre B cells'),
            ('marginal_zone', 'Marginal zone'), ('marginal_zone_cells', 'Marginal-zone cells'), ('sinusoids', 'Venous sinusoids (stave cells)'),

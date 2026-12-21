@@ -2,12 +2,13 @@
 // binds the iron moves into the plane. In haemoglobin that small shift pulls on the protein and starts the T→R
 // switch. (The shift is about 0.4 Å; it is drawn larger here so you can see it.)
 import { centroid, pca, smooth, keys } from './kit.js';
+import { N_, t } from '../i18n/index.js';
 import { dioxygen } from './hemoglobin.js';
 
 const BOUND = keys([[0, 0], [0.25, 0], [0.4, 1], [0.7, 1], [0.85, 0], [1, 0]]);
 
 export default {
-  title: 'O₂ binding to iron', rate: 1, period: 8, timeText: 'Not to time',
+  title: N_('O₂ binding to iron'), rate: 1, period: 8, timeText: N_('Not to time'),
   setup(k) {
     const ring = k.one(/porphyrin/), iron = k.one(/iron/);
     const pts = k.pts([ring], 3000), c = centroid(pts), n = pca(pts).axes[2].dir, size = k.size([ring]);
@@ -26,8 +27,8 @@ export default {
         ring.material.userData.proc.uFlat.value.setRGB(0.35 * b, 0.02 * b, 0.03 * b);
       },
       readout: {
-        status: p => (BOUND(p) > 0.5 ? 'O₂ bound: the iron has moved into the plane of the ring, and the ring glows bright red (oxygenated).'
-          : 'No O₂: the iron sits just out of the ring’s plane, and the heme is a darker red.'),
+        status: p => (BOUND(p) > 0.5 ? N_('O₂ bound: the iron has moved into the plane of the ring, and the ring glows bright red (oxygenated).')
+          : N_('No O₂: the iron sits just out of the ring’s plane, and the heme is a darker red.')),
       },
     };
   },

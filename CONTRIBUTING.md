@@ -24,6 +24,9 @@ Node 20 or newer. No backend: the site is static files.
 | `src/processes/` | Processes (a heartbeat, a breath…) that move a model's real parts |
 | `src/modules/explore.js` | The zoom explorer, steps and tours |
 | `src/modules/gallery.js` | The home page, tours and library |
+| `src/i18n/` | `t()`, the language list and one strings file per language |
+| `src/router.js` | Page addresses, with a language prefix for languages other than English |
+| `scripts/prerender.mjs` | Static pages, sitemap, `robots.txt`, `llms.txt` (runs after `vite build`) |
 | `public/models/` | Finished `.glb` models, catalogs and `thumbs.json` previews |
 | `blender/` | Blender scripts that build every model |
 | `tools/` | Data download, indexing and packing scripts |
@@ -41,6 +44,15 @@ Node 20 or newer. No backend: the site is static files.
 - **Add a guided tour:** add an entry to `TOURS` in `src/steps.js` with a chain of item ids from large to small.
 - **Change or add a model:** see "Rebuilding the models" in `README.md`. Commit the rebuilt `.glb`, the catalog
   and `thumbs.json`. Keep each model under about 5 MB (Draco-compressed).
+
+## Text and translation
+
+All text a reader sees is written in English and passes through `t()` from `src/i18n/index.js`, so it can be
+translated. Write `t('Loading {name}…', { name })` where text is shown; where text is defined in a table and shown
+elsewhere, mark it with `N_('…')` and call `t()` where it is shown. Build sentences with `{placeholders}`, never by
+joining pieces, since word order differs between languages. Catalog text, steps and tours are picked up
+automatically. Run `npm run i18n` to check; open any page with `?pseudo` in development to see untranslated text
+(everything translated shows in ⟦brackets⟧). To add or correct a language, see "Languages" in `README.md`.
 
 ## Science
 
