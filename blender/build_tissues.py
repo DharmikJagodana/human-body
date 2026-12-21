@@ -1417,10 +1417,144 @@ T['nmj'] = dict(id='nmj', level='tissue', title='Neuromuscular junction', size='
            ('terminal_schwann_cell', 'Terminal Schwann cell'), ('muscle_fibre', 'Muscle fibre'), ('myofibrils', 'Myofibrils'), ('fibre_nuclei', 'Fibre nuclei')],
     parent='muscle', children=['skeletal_fiber', 'synapse', 'k_channel', 'atp'], anim='spin')
 
+# =====================================================================================================
+# RETINA  (µm) — a block cut across the retina, light arriving from the top (the vitreous side)
+# =====================================================================================================
+def slab(mb, x0, x1, y0, y1, z0, z1):
+    res = bmesh.ops.create_cube(mb.bm, size=1.0)
+    bmesh.ops.transform(mb.bm, matrix=Matrix.Translation(((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)) @ Matrix.Diagonal((x1 - x0, y1 - y0, z1 - z0, 1)), verts=res['verts'])
+    mb._faces_of(res['verts'])
+
+
+def build_retina():
+    """Layers, bottom to top: choriocapillaris, Bruch's membrane, pigment epithelium, rods and cones (outer then
+    inner segments), outer nuclear layer, outer plexiform layer, inner nuclear layer (horizontal, bipolar and amacrine
+    cells), inner plexiform layer, ganglion cells, nerve fibre layer, inner limiting membrane. ~210 µm thick."""
+    rng = random.Random(41)
+    X, Y = 100.0, 36.0
+    M = dict(cap=mat('choriocapillaris', '#c8323e', 0.4), bruch=mat('bruchs_membrane', '#e9d9a6', 0.5),
+             rpe=mat('pigment_epithelium', '#5a3a2a', 0.55), ros=mat('rod_outer_segments', '#b36ad6', 0.35),
+             cos=mat('cone_outer_segments', '#3f8fe0', 0.35), ris=mat('rod_inner_segments', '#e3c7ef', 0.45),
+             cis=mat('cone_inner_segments', '#b9d8f5', 0.45), onl=mat('photoreceptor_nuclei', '#4a3c8c', 0.5),
+             fib=mat('photoreceptor_fibres', '#d9cfee', 0.5), term=mat('photoreceptor_terminals', '#f2b25c', 0.45),
+             hor=mat('horizontal_cells', '#58b8a0', 0.45), bip=mat('bipolar_cells', '#e8708a', 0.45),
+             ama=mat('amacrine_cells', '#9bc25a', 0.45), gan=mat('ganglion_cells', '#f08a3c', 0.45),
+             nfl=mat('nerve_fibres', '#f3d36b', 0.45), mul=mat('muller_cells', '#cfe8f0', 0.5, alpha=0.55),
+             ilm=mat('inner_limiting_membrane', '#dfe9f2', 0.5, alpha=0.35))
+    mb = MB(); [mb.sweep([V((-2, y, -8)), V((X + 2, y, -8))], 3.6, seg=14) for y in (6, 18, 30)]; mb.obj('choriocapillaris', M['cap'])
+    mb = MB(); slab(mb, 0, X, 0, Y, -3.4, -2.6); mb.obj('bruchs_membrane', M['bruch'], smooth=False)
+    mb = MB()
+    for j in range(4):
+        for i in range(9):
+            x = 6 + i * 12 + (6 if j % 2 else 0); y = 2 + j * 10.5
+            if x > X - 4:
+                continue
+            mb.cyl((x, y, -2.4), (x, y, 9.5), 6.3, 6.3, seg=6)
+    mb.obj('pigment_epithelium', M['rpe'], smooth=False)
+    rods_os, cones_os, rods_is, cones_is, nuc, fibs, terms = MB(), MB(), MB(), MB(), MB(), MB(), MB()
+    cols = []
+    for i in range(25):
+        for j in range(9):
+            x = 2 + i * 4 + rng.uniform(-0.4, 0.4); y = 2 + j * 4 + rng.uniform(-0.4, 0.4)
+            cone = (i * 7 + j * 3) % 8 == 0
+            cols.append((x, y, cone))
+            if cone:
+                cones_os.cyl((x, y, 16), (x, y, 34), 0.6, 1.8, seg=10)
+                cones_is.sphere((x, y, 44), (2.3, 2.3, 9.5), seg=12, ring=8)
+                nuc.sphere((x, y, 61), (2.6, 2.6, 3.0), seg=10, ring=6)
+                fibs.cyl((x, y, 63), (x, y, 100), 0.45, 0.45, seg=5)
+                terms.sphere((x, y, 101.5), (2.6, 2.6, 1.6), seg=10, ring=6)   # cone pedicle
+            else:
+                rods_os.cyl((x, y, 10.5), (x, y, 38), 0.9, 0.9, seg=8)
+                rods_is.cyl((x, y, 38), (x, y, 57), 1.0, 0.8, seg=8)
+                z = rng.uniform(64, 93)
+                nuc.sphere((x, y, z), (2.0, 2.0, 2.6), seg=8, ring=6)
+                fibs.cyl((x, y, 57), (x, y, 100), 0.35, 0.35, seg=4)
+                terms.sphere((x, y, 101), 1.2, seg=8, ring=6)   # rod spherule
+    rods_os.obj('rod_outer_segments', M['ros']); cones_os.obj('cone_outer_segments', M['cos'])
+    rods_is.obj('rod_inner_segments', M['ris']); cones_is.obj('cone_inner_segments', M['cis'])
+    nuc.obj('photoreceptor_nuclei', M['onl']); fibs.obj('photoreceptor_fibres', M['fib']); terms.obj('photoreceptor_terminals', M['term'])
+    hb = MB()
+    for x, y in ((20, 10), (62, 26), (88, 8)):
+        hb.sphere((x, y, 112), (5, 5, 2.4), seg=14, ring=8)
+        for a in range(5):
+            ang = a * 2 * math.pi / 5 + rng.uniform(-0.3, 0.3)
+            hb.sweep(catmull([V((x, y, 112)), V((x + 9 * math.cos(ang), y + 6 * math.sin(ang), 108)), V((x + 16 * math.cos(ang), y + 10 * math.sin(ang), 104))], 4), 0.5, seg=5)
+    hb.obj('horizontal_cells', M['hor'])
+    bb = MB(); bip_pts = []
+    for i in range(12):
+        for j in range(3):
+            x = 5 + i * 8.2 + rng.uniform(-1, 1); y = 6 + j * 12 + rng.uniform(-1, 1)
+            z = 122 + rng.uniform(-4, 4)
+            bip_pts.append((x, y, z))
+            bb.sphere((x, y, z), (2.4, 2.4, 3.8), seg=10, ring=6)
+            for d in range(3):
+                bb.sweep([V((x, y, z + 3)), V((x + rng.uniform(-3, 3), y + rng.uniform(-3, 3), 103))], 0.35, seg=4)
+            zt = 150 + rng.uniform(-6, 14)
+            bb.sweep([V((x, y, z - 3)), V((x + rng.uniform(-1, 1), y, zt))], 0.45, seg=4)
+            bb.sphere((x, y, zt), 1.3, seg=8, ring=6)
+    bb.obj('bipolar_cells', M['bip'])
+    ab = MB()
+    for x, y in ((14, 28), (44, 8), (74, 20), (96, 30)):
+        ab.sphere((x, y, 136), (3.2, 3.2, 3.0), seg=12, ring=8)
+        for a in range(4):
+            ang = a * math.pi / 2 + 0.4
+            ab.sweep(catmull([V((x, y, 138)), V((x + 7 * math.cos(ang), y + 5 * math.sin(ang), 148)), V((x + 13 * math.cos(ang), y + 8 * math.sin(ang), 158))], 4), 0.35, seg=4)
+    ab.obj('amacrine_cells', M['ama'])
+    gb = MB(); gpts = []
+    for i in range(5):
+        for j in range(2):
+            x = 10 + i * 20 + rng.uniform(-2, 2); y = 9 + j * 18 + rng.uniform(-2, 2)
+            gpts.append((x, y))
+            gb.sphere((x, y, 180), (6.5, 6.5, 5.5), seg=16, ring=10, rough=0.3, seed=i + j)
+            for d in range(4):
+                ang = d * math.pi / 2 + rng.uniform(-0.4, 0.4)
+                gb.sweep(catmull([V((x, y, 176)), V((x + 5 * math.cos(ang), y + 5 * math.sin(ang), 166)), V((x + 9 * math.cos(ang), y + 8 * math.sin(ang), 152))], 4), 0.55, seg=5)
+            gb.sweep(catmull([V((x, y, 185)), V((x + 2, y, 192)), V((x + 8, y, 196))], 4), 0.8, seg=6)   # axon up into the fibre layer
+    gb.obj('ganglion_cells', M['gan'])
+    nb = MB()
+    for j in range(11):
+        y = 2 + j * 3.3
+        for z in (195.5, 199):
+            nb.sweep([V((-1, y, z + rng.uniform(-0.6, 0.6))), V((X + 1, y, z + rng.uniform(-0.6, 0.6)))], 0.75, seg=6)
+    nb.obj('nerve_fibres', M['nfl'])
+    mu = MB()
+    for x, y in ((30, 18), (70, 6), (52, 32)):
+        mu.sweep([V((x, y, 60)), V((x, y, 130)), V((x, y, 200))], lambda t: 0.9 + 2.0 * t ** 6, seg=6)
+    mu.obj('muller_cells', M['mul'])
+    ib = MB(); slab(ib, 0, X, 0, Y, 203, 204); ib.obj('inner_limiting_membrane', M['ilm'], smooth=False)
+    return [Lab('Light arrives from the vitreous, on this side', 'inner_limiting_membrane', dir=(0, -0.3, 1)),
+            Lab('Nerve fibre layer (to the optic nerve)', 'nerve_fibres', near=(X, -2, 197)),
+            Lab('Ganglion cells (send the spikes)', 'ganglion_cells', near=(30, -4, 180)),
+            Lab('Amacrine cell', 'amacrine_cells', near=(44, -2, 136)),
+            Lab('Bipolar cells', 'bipolar_cells', near=(60, -4, 122)),
+            Lab('Horizontal cell', 'horizontal_cells', near=(88, -2, 112)),
+            Lab('Rod and cone nuclei', 'photoreceptor_nuclei', near=(10, -4, 80)),
+            Lab('Rods: outer segments full of rhodopsin', 'rod_outer_segments', near=(50, -2, 25)),
+            Lab('Cones: colour and sharp detail', 'cone_outer_segments', near=(X, 4, 25)),
+            Lab('Pigment epithelium', 'pigment_epithelium', near=(20, -6, 4)),
+            Lab('Choriocapillaris (feeds the rods and cones)', 'choriocapillaris', near=(80, -4, -8)),
+            Lab('Müller glial cell', 'muller_cells', near=(52, 34, 150))]
+
+
+T['retina'] = dict(id='retina', level='tissue', title='Retina', size='~0.2 mm thick (block ~0.1 mm wide)', scale_m=250e-6,
+    summary='The retina is a thin sheet of nerve tissue lining the back of the eye. Oddly, it is built back to front: light passes through the nerve cells first and is caught by the rods and cones at the very back, '
+            'next to the pigment epithelium that feeds them and soaks up stray light. Rods and cones turn light into electrical signals, bipolar cells pass them on, and ganglion cells send spikes along their axons, which gather into the optic nerve. '
+            'Horizontal and amacrine cells link neighbours sideways, sharpening edges and contrast before anything reaches the brain.',
+    facts=[['~92 million', 'rods (dim light, black and white)'], ['~4.6 million', 'cones (colour, sharp detail; packed in the fovea)'],
+           ['~1.2 million', 'ganglion-cell axons in each optic nerve'], ['~0.2 mm', 'thickness of the retina']],
+    parts=[('rod_outer_segments', 'Rod outer segments'), ('cone_outer_segments', 'Cone outer segments'), ('rod_inner_segments', 'Rod inner segments'),
+           ('cone_inner_segments', 'Cone inner segments'), ('photoreceptor_nuclei', 'Rod and cone nuclei'), ('photoreceptor_fibres', 'Photoreceptor fibres'),
+           ('photoreceptor_terminals', 'Photoreceptor terminals'), ('horizontal_cells', 'Horizontal cells'), ('bipolar_cells', 'Bipolar cells'),
+           ('amacrine_cells', 'Amacrine cells'), ('ganglion_cells', 'Ganglion cells'), ('nerve_fibres', 'Nerve fibre layer'), ('muller_cells', 'Müller glial cells'),
+           ('inner_limiting_membrane', 'Inner limiting membrane'), ('pigment_epithelium', 'Pigment epithelium'), ('bruchs_membrane', "Bruch's membrane"),
+           ('choriocapillaris', 'Choriocapillaris')],
+    parent='eye', children=['neuron'], anim='spin')
+
 REGISTRY = [
     (T['alveolus'], build_alveolus), (T['villus'], build_villus), (T['enterocyte'], build_enterocyte), (T['artery_wall'], build_artery_wall),
     (T['capillary'], build_capillary), (T['glomerulus'], build_glomerulus), (T['podocyte'], build_podocyte), (T['bone'], build_bone),
-    (T['skin'], build_skin), (T['nmj'], build_nmj),
+    (T['skin'], build_skin), (T['nmj'], build_nmj), (T['retina'], build_retina),
 ]
 
 if __name__ == '__main__':

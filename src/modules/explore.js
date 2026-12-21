@@ -1,7 +1,7 @@
 // Explore: one continuous zoom from the real whole body (BodyParts3D) down through organs, tissues,
 // cells and molecules (PDB coordinates) to single atoms with their electron clouds.
 import { smooth } from '../lib.js';
-import { loadCatalog, LEVEL_NAME, ELEMENTS, TOURS, sizeText, tr, trFacts, shortTitle, DEFAULT_SYSTEMS } from '../data.js';
+import { loadCatalog, LEVEL_NAME, ELEMENTS, TOURS, sizeText, tr, trFacts, shortTitle, DEFAULT_SYSTEMS, VIEWS } from '../data.js';
 import { t, tx, N_, num } from '../i18n/index.js';
 import { href, parse, record } from '../router.js';
 import { hasProcess, startProcess, stopProcess, updateProcess, processStep } from '../processes/index.js';
@@ -224,8 +224,10 @@ function bodySpace(obj, it) {
 function frame(ctx, it, wrap) {
   if (it.level === 'atom') { ctx.view([0.5, 0.35, 1], [0, 0, 0], false, [1.5, 1.5]); return; }
   const b = new THREE.Box3().setFromObject(wrap), s = new THREE.Vector3(); b.getSize(s);
+  const vw = VIEWS[it.id];   // a model whose animation needs another angle, or room in front (the eye's light path)
+  if (vw?.grow) { b.max.x += s.x * vw.grow[0]; b.max.y += s.y * vw.grow[1]; b.max.z += s.z * vw.grow[2]; b.getSize(s); }
   const c = new THREE.Vector3(); b.getCenter(c);
-  const dirv = it.level === 'body' ? [0, 0.05, 1] : it.level === 'organ' ? [0.45, 0.25, 1] : [0.3, 0.3, 1];
+  const dirv = vw?.dir || (it.level === 'body' ? [0, 0.05, 1] : it.level === 'organ' ? [0.45, 0.25, 1] : [0.3, 0.3, 1]);
   const len = Math.hypot(...dirv);
   ctx.view([c.x + dirv[0] / len, c.y + dirv[1] / len, c.z + dirv[2] / len], c.toArray(), false, it.level === 'body' ? [Math.max(s.x, s.z) * 1.05, s.y * 1.05] : [Math.max(s.x, s.z, s.length() * 0.62) * 1.1, Math.max(s.y, s.length() * 0.62) * 1.1]);
 }
@@ -363,7 +365,7 @@ export function startTour(ctx, id) {
   const T = TOURS.find(t => t.id === id); if (!T) return;
   const chain = T.chain.filter(k => items[k]);
   tour = { ...T, chain, i: 0 };
-  go(ctx, chain[0], 0, [chain[0]], true).then(() => startSteps(ctx, 0));
+  go(ctx, chain[0], 0, [chain[0]], true).then(() => tourStop(ctx));
 }
 function nextTourStop(ctx, back = false) {
   if (!tour) return;
@@ -374,7 +376,18 @@ function nextTourStop(ctx, back = false) {
     ctx.caption({ kicker: t('explore.tour_complete'), title: tx(done.title), text: t('explore.you_went_whole_body_down'), close: () => ctx.caption(null) });
     return;
   }
-  go(ctx, tour.chain[tour.i], back ? -1 : 1, tour.chain.slice(0, tour.i + 1), true).then(() => startSteps(ctx, 0));
+  go(ctx, tour.chain[tour.i], back ? -1 : 1, tour.chain.slice(0, tour.i + 1), true).then(() => tourStop(ctx));
+}
+/** A story tour tells what happens at each stop (the model's own animation plays meanwhile); other tours walk its steps. */
+const STORY_SEC = 14;
+function tourStop(ctx) {
+  const s = tour?.story?.[cur.id];
+  if (!s) return startSteps(ctx, 0);
+  stepPlay = { i: 0, t: 0, n: 0, dur: STORY_SEC };
+  ctx.openSheet(false);
+  ctx.caption({ kicker: t('explore.tour_stop_i_n', { tour: tx(tour.title), i: tour.i + 1, n: tour.chain.length }), title: tr(cur, 'title'), text: tx(s),
+    nav: { i: tour.i, n: tour.chain.length, prev: () => nextTourStop(ctx, true), next: () => nextTourStop(ctx), lastLabel: t('explore.finish') },
+    close: () => { tour = null; stopSteps(ctx); panel(ctx, cur); }, closeLabel: t('explore.end_tour') });
 }
 function startSteps(ctx, i, manual = false) {
   if (manual && tour) { tour = null; panel(ctx, cur); }
@@ -571,7 +584,7 @@ const module = {
     }
     if (stepPlay && tween >= 1) {
       stepPlay.t += dt;
-      const dur = stepPlay.n ? STEP_SEC : 6;
+      const dur = stepPlay.dur || (stepPlay.n ? STEP_SEC : 6);
       if (stepPlay.t > dur) {
         stepPlay.t = 0;
         if (stepPlay.n && stepPlay.i < stepPlay.n - 1) showStep(ctx, ++stepPlay.i);

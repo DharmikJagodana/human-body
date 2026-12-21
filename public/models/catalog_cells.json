@@ -3111,6 +3111,206 @@
    "anim": "spin"
   },
   {
+   "id": "retina",
+   "file": "tissue_retina.glb",
+   "level": "tissue",
+   "title": "Retina",
+   "size": "~0.2 mm thick (block ~0.1 mm wide)",
+   "scale_m": 0.00025,
+   "summary": "The retina is a thin sheet of nerve tissue lining the back of the eye. Oddly, it is built back to front: light passes through the nerve cells first and is caught by the rods and cones at the very back, next to the pigment epithelium that feeds them and soaks up stray light. Rods and cones turn light into electrical signals, bipolar cells pass them on, and ganglion cells send spikes along their axons, which gather into the optic nerve. Horizontal and amacrine cells link neighbours sideways, sharpening edges and contrast before anything reaches the brain.",
+   "facts": [
+    [
+     "~92 million",
+     "rods (dim light, black and white)"
+    ],
+    [
+     "~4.6 million",
+     "cones (colour, sharp detail; packed in the fovea)"
+    ],
+    [
+     "~1.2 million",
+     "ganglion-cell axons in each optic nerve"
+    ],
+    [
+     "~0.2 mm",
+     "thickness of the retina"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Light arrives from the vitreous, on this side",
+     "pos": [
+      -0.0288,
+      1.0,
+      0.1647
+     ]
+    },
+    {
+     "text": "Nerve fibre layer (to the optic nerve)",
+     "pos": [
+      0.4351,
+      0.9198,
+      0.1528
+     ]
+    },
+    {
+     "text": "Ganglion cells (send the spikes)",
+     "pos": [
+      -0.2042,
+      0.7773,
+      0.1381
+     ]
+    },
+    {
+     "text": "Amacrine cell",
+     "pos": [
+      -0.0844,
+      0.3691,
+      0.1201
+     ]
+    },
+    {
+     "text": "Bipolar cells",
+     "pos": [
+      0.0853,
+      0.2477,
+      0.1363
+     ]
+    },
+    {
+     "text": "Horizontal cell",
+     "pos": [
+      0.3238,
+      0.1465,
+      0.1368
+     ]
+    },
+    {
+     "text": "Rod and cone nuclei",
+     "pos": [
+      -0.3728,
+      -0.1657,
+      0.1581
+     ]
+    },
+    {
+     "text": "Rods: outer segments full of rhodopsin",
+     "pos": [
+      -0.0305,
+      -0.6607,
+      0.1562
+     ]
+    },
+    {
+     "text": "Cones: colour and sharp detail",
+     "pos": [
+      0.4256,
+      -0.6598,
+      0.1359
+     ]
+    },
+    {
+     "text": "Pigment epithelium",
+     "pos": [
+      -0.3186,
+      -0.8555,
+      0.2005
+     ]
+    },
+    {
+     "text": "Choriocapillaris (feeds the rods and cones)",
+     "pos": [
+      0.2495,
+      -0.9631,
+      0.1422
+     ]
+    },
+    {
+     "text": "Müller glial cell",
+     "pos": [
+      -0.0118,
+      0.4992,
+      -0.145
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "rod_outer_segments",
+     "text": "Rod outer segments"
+    },
+    {
+     "name": "cone_outer_segments",
+     "text": "Cone outer segments"
+    },
+    {
+     "name": "rod_inner_segments",
+     "text": "Rod inner segments"
+    },
+    {
+     "name": "cone_inner_segments",
+     "text": "Cone inner segments"
+    },
+    {
+     "name": "photoreceptor_nuclei",
+     "text": "Rod and cone nuclei"
+    },
+    {
+     "name": "photoreceptor_fibres",
+     "text": "Photoreceptor fibres"
+    },
+    {
+     "name": "photoreceptor_terminals",
+     "text": "Photoreceptor terminals"
+    },
+    {
+     "name": "horizontal_cells",
+     "text": "Horizontal cells"
+    },
+    {
+     "name": "bipolar_cells",
+     "text": "Bipolar cells"
+    },
+    {
+     "name": "amacrine_cells",
+     "text": "Amacrine cells"
+    },
+    {
+     "name": "ganglion_cells",
+     "text": "Ganglion cells"
+    },
+    {
+     "name": "nerve_fibres",
+     "text": "Nerve fibre layer"
+    },
+    {
+     "name": "muller_cells",
+     "text": "Müller glial cells"
+    },
+    {
+     "name": "inner_limiting_membrane",
+     "text": "Inner limiting membrane"
+    },
+    {
+     "name": "pigment_epithelium",
+     "text": "Pigment epithelium"
+    },
+    {
+     "name": "bruchs_membrane",
+     "text": "Bruch's membrane"
+    },
+    {
+     "name": "choriocapillaris",
+     "text": "Choriocapillaris"
+    }
+   ],
+   "parent": "eye",
+   "children": [
+    "neuron"
+   ],
+   "anim": "spin"
+  },
+  {
    "id": "liver_lobule",
    "file": "tissue_liver_lobule.glb",
    "level": "tissue",

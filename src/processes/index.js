@@ -43,6 +43,8 @@ const REG = {
   parietal_cell: pick(() => import('./cells.js'), 'parietal'),
   enterocyte: pick(() => import('./cells.js'), 'enterocyte'),
   myoglobin: pick(() => import('./cells.js'), 'myoglobin'),
+  retina: pick(() => import('./vision.js'), 'retina'),
+  brain: pick(() => import('./vision.js'), 'visualPath'),
   arm: () => import('./arm.js'),
 };
 export const hasProcess = id => id in REG;

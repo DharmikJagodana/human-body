@@ -158,10 +158,14 @@ function itemPage(it, lang) {
 function tourPage(T, lang) {
   const name = tx(T.title), blurb = tx(T.blurb);
   const trail = [[t('seo.home'), href('home')], [t('common.guided_tours'), href('tours')], [name, href('tour', T.id)]];
-  const b = crumbsHtml(trail) + `<h1>${esc(name)}</h1><p>${esc(blurb)}</p><h2>${esc(t('seo.stops_on_tour'))}</h2><ol>`
-    + T.chain.filter(k => items[k]).map((k, i) => `<li><a href="${href('explore', k)}">${esc(tr(items[k], 'title'))}</a> (${esc(sizeOf(items[k]))})${i === 0 ? '' : ': ' + esc(clip(tr(items[k], 'summary'), 200))}</li>`).join('')
+  // a story tour reads as an article: what happens at each stop, in order; other tours list their stops
+  const story = T.story || {};
+  const b = crumbsHtml(trail) + `<h1>${esc(name)}</h1><p>${esc(blurb)}</p>` + (T.intro ? `<p>${esc(tx(T.intro))}</p>` : '') + `<h2>${esc(t('seo.stops_on_tour'))}</h2><ol>`
+    + T.chain.filter(k => items[k]).map((k, i) => story[k]
+      ? `<li><h3><a href="${href('explore', k)}">${esc(tr(items[k], 'title'))}</a></h3><p>${esc(tx(story[k]))}</p></li>`
+      : `<li><a href="${href('explore', k)}">${esc(tr(items[k], 'title'))}</a> (${esc(sizeOf(items[k]))})${i === 0 ? '' : ': ' + esc(clip(tr(items[k], 'summary'), 200))}</li>`).join('')
     + '</ol>' + disclaimer();
-  const description = blurb + ' ' + t('seo.guided_tour_in_n_stops', { n: T.chain.length });
+  const description = T.intro ? clip(tx(T.intro), 158) : blurb + ' ' + t('seo.guided_tour_in_n_stops', { n: T.chain.length });
   const url = SITE + href('tour', T.id), img = image(T.chain[1]), title = t('common.name_human_body_explorer', { name }), stops = T.chain.filter(k => items[k]);
   return page({ kind: 'tour', id: T.id, lang, title, description, img, alt: name, body: b,
     ld: { '@context': 'https://schema.org', '@graph': [site(lang), webPage(url, title, { img, alt: name }, { breadcrumb: { '@id': url + '#trail' } }),

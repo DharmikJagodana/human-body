@@ -20,6 +20,9 @@ export function contentKeys({ catalogs = [], steps = {}, tours = [] }) {
     for (const s of cat.systems || []) { add(`system.${s.id}.title`, s.title); add(`system.${s.id}.summary`, s.summary); }
   }
   for (const [id, list] of Object.entries(steps)) list.forEach(([title, text], i) => { add(`step.${id}.${i}.title`, title); add(`step.${id}.${i}.text`, text); });
-  for (const T of tours) { add(`tour.${T.id}.title`, T.title); add(`tour.${T.id}.blurb`, T.blurb); }
+  for (const T of tours) {
+    add(`tour.${T.id}.title`, T.title); add(`tour.${T.id}.blurb`, T.blurb); add(`tour.${T.id}.intro`, T.intro);
+    for (const [id, s] of Object.entries(T.story || {})) add(`tour.${T.id}.story.${id}`, s);   // what happens at each stop, by model id
+  }
   return out;
 }

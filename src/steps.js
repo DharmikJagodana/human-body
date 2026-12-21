@@ -145,6 +145,13 @@ export const STEPS = {
     ['Enzyme makers', 'Chief cells at the base store pepsinogen in zymogen granules.', /chief|zymogen/i],
     ['Hormone cells and blood', 'Enteroendocrine cells release hormones into capillaries in the lamina propria.', /enteroendocrine|capillar|lamina/i],
   ],
+  retina: [
+    ['Built back to front', 'Light crosses the clear inner layers first; the light-catching rods and cones sit at the very back, against the pigment epithelium.', /inner_limiting|nerve_fibres|ganglion/i],
+    ['Rods and cones', 'Rhodopsin in the rod outer segments catches single photons in dim light; cones need more light but give colour and sharp detail.', /outer_segments/i],
+    ['Passing it on', 'Light makes a rod release less glutamate, which switches ON bipolar cells on; horizontal cells sharpen edges by comparing neighbours.', /bipolar|horizontal|terminals/i],
+    ['Spikes', 'Ganglion cells, helped by amacrine cells, turn the result into action potentials.', /ganglion|amacrine/i],
+    ['To the brain', 'Their axons run across the surface to the optic disc and leave the eye as the optic nerve.', /nerve_fibres/i],
+  ],
   parietal_cell: [
     ['Switched on', 'When stimulated (by histamine, gastrin, acetylcholine) tubulovesicles fuse with the canaliculus membrane.', /tubulovesicle/i],
     ['A deep channel', 'The intracellular canaliculus, lined with microvilli, multiplies the surface for secreting acid.', /canalic/i],
@@ -239,6 +246,15 @@ export const STEPS = {
 };
 
 export const TOURS = [
+  { id: 'seeing', title: 'How we see', blurb: 'Light, lens, retina, optic nerve and the visual cortex: one look, step by step.',
+    intro: 'Seeing takes about a tenth of a second. The cornea and lens focus light from an object into a small, upside-down image on the retina; rods and cones turn it into electrical signals; the retina\'s own nerve cells sharpen it; and the optic nerves carry it to the back of the brain, where the visual cortex starts to make sense of it.',
+    chain: ['body', 'eye', 'retina', 'brain'],
+    story: {
+      body: 'Your eyes sit in bony sockets at the front of the skull, about 6 cm apart, so each sees the world from a slightly different angle. The brain uses that difference to judge depth.',
+      eye: 'Light from the arrow is bent by the cornea and then by the lens, crosses inside the eye and lands upside down on the retina. In bright light the iris narrows the pupil; for something close the lens rounds up to keep the image sharp.',
+      retina: 'At the back of the eye the light passes through clear nerve layers to the rods and cones. Rhodopsin catches it, the cells signal by releasing less glutamate, bipolar cells pass the change on and ganglion cells turn it into spikes.',
+      brain: 'The optic nerves meet at the chiasm, where half the fibres cross, so the left side of the brain gets the right half of the view. After a relay in the thalamus the signals reach the visual cortex at the back of the head, about a tenth of a second after the light reached the eye.',
+    } },
   { id: 'oxygen', title: 'A breath of oxygen', blurb: 'From the lungs to the iron atom that carries O₂.', chain: ['body', 'lungs', 'alveolus', 'rbc', 'hemoglobin', 'heme', 'atom_Fe'] },
   { id: 'heartbeat', title: 'One heartbeat', blurb: 'Heart → muscle cell → sarcomere → myosin → ATP.', chain: ['body', 'heart', 'cardiomyocyte', 'sarcomere', 'myosin', 'atp', 'atom_P'] },
   { id: 'meal', title: 'Digesting a meal', blurb: 'Stomach acid, intestinal villi and a glucose molecule.', chain: ['body', 'stomach', 'gastric_pit', 'small_intestine', 'villus', 'enterocyte', 'glucose', 'atom_C'] },

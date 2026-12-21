@@ -6,6 +6,9 @@ export { STEPS, TOURS };
 let items = {}, order = [], anatomy = null, thumbs = {};
 export const LEVELS = ['body', 'organ', 'tissue', 'cell', 'organelle', 'molecule', 'atom'];
 /** Body systems shown when the whole body opens (the rest download when switched on). */
+/** Camera direction (and extra room, as fractions of the model's size) for models whose animation needs it:
+ *  the eye is seen from its right side, with space in front for the object it looks at. */
+export const VIEWS = { eye: { dir: [-1, 0.18, 0.12], grow: [0, 0, 0.75] }, brain: { dir: [0.55, -0.55, -0.65] } };
 export const DEFAULT_SYSTEMS = ['skeleton', 'heart', 'respiratory', 'digestive', 'urinary', 'nervous', 'arteries', 'veins', 'lymphoid', 'reproductive'];
 /** The model files an item's view downloads first: for the whole body, its systems that start switched on. */
 export const modelFiles = it => (it.level === 'body' ? (anatomy?.systems || []).filter(s => DEFAULT_SYSTEMS.includes(s.id)).map(s => s.file)
@@ -17,7 +20,7 @@ const ORGAN_KIDS = {
   heart: ['cardiomyocyte', 'artery_wall', 'capillary', 'blood'], lungs: ['alveolus', 'capillary', 'blood'],
   kidneys: ['glomerulus', 'podocyte'], liver: ['liver_lobule', 'hepatocyte'], stomach: ['gastric_pit', 'parietal_cell'],
   pancreas: ['pancreatic_islet'], spleen: ['spleen_pulp', 'blood'], small_intestine: ['villus', 'enterocyte'],
-  large_intestine: ['colon_crypt'], brain: ['neuron', 'synapse'], eye: ['neuron'], larynx: ['skeletal_fiber'],
+  large_intestine: ['colon_crypt'], brain: ['neuron', 'synapse'], eye: ['retina', 'neuron'], larynx: ['skeletal_fiber'],
   leg: ['skeletal_fiber', 'bone', 'nmj', 'artery_wall'], arm: ['skeletal_fiber', 'bone', 'nmj'], skull: ['bone'], mouth: ['bone'],
   body: ['skin', 'blood', 'cell'],
 };
