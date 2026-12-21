@@ -7,6 +7,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import './style.css';
 import { t, N_, num, initI18n, LANGS, getLang } from './i18n/index.js';
 import { parse, langFromPath, upgradeHash, interceptLinks, navigate, inLanguage, href } from './router.js';
+import { isStale, reloadForNewBuild } from './stale.js';
 
 {
 const $ = id => document.getElementById(id);
@@ -370,7 +371,12 @@ async function route() {
   current = null;
   state.xray = false; $('xray').setAttribute('aria-pressed', 'false');
   caption(null); facts([]); phases([]); sheet(); openSheet(false);
-  const m = (await MODULES[mod]()).default;
+  let m;
+  try { m = (await MODULES[mod]()).default; }
+  catch (err) {   // most often: the site was redeployed since this page loaded
+    if (isStale(err) && reloadForNewBuild()) return;
+    console.error(err); loading({ error: t('app.view_could_not_load_error', { error: err.message }) }); return;
+  }
   if (token !== loadToken) return;
   const root = new THREE.Group(); scene.add(root);
   ctx = {

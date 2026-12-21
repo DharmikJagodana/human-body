@@ -4,6 +4,7 @@
 //   period  length of one cycle in real seconds; p is the fraction of the current cycle
 import { makeKit, drawChart, ink } from './kit.js';
 import { t, num } from '../i18n/index.js';
+import { isStale, reloadForNewBuild } from '../stale.js';
 // Text: modules mark their words with N_() (titles, labels, notes, status lines); they are translated here,
 // where they are shown. Status lines built from numbers use t('… {n} …', { n }) in the module itself.
 
@@ -62,7 +63,7 @@ export async function startProcess(it, space, alive, variant = null) {
   stopProcess();
   const imp = (variant && REG[it.id + ':' + variant]) || REG[it.id]; if (!imp) return;
   let mod;
-  try { mod = (await imp()).default; } catch (e) { console.error(e); return; }
+  try { mod = (await imp()).default; } catch (e) { if (isStale(e) && reloadForNewBuild()) return; console.error(e); return; }
   if (!alive()) return;
   const kit = makeKit(space, it);
   let inst;

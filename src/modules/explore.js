@@ -4,6 +4,7 @@ import { smooth } from '../lib.js';
 import { loadCatalog, LEVEL_NAME, ELEMENTS, TOURS, sizeText, tr, trFacts, shortTitle, DEFAULT_SYSTEMS, VIEWS } from '../data.js';
 import { t, tx, N_, num } from '../i18n/index.js';
 import { href, parse, record } from '../router.js';
+import { rememberPlace, takePlace } from '../stale.js';
 import { hasProcess, startProcess, stopProcess, updateProcess, processStep } from '../processes/index.js';
 
 let THREE;
@@ -170,7 +171,7 @@ function psi2(o, x, y, z, m) {
 // ------------------------------------------------------------ navigation & UI
 async function go(ctx, id, dir = 0, newStack = null, fromTour = false) {
   const it = items[id]; if (!it) return;
-  if (!fromTour) tour = null;
+  if (!fromTour) { tour = null; rememberPlace(null); }
   stepPlay = null; dimmed = false;
   const token = ++goToken;
   ctx.root.userData.busy = true;
@@ -370,8 +371,12 @@ function tourCards(ctx) {
 export function startTour(ctx, id) {
   const T = TOURS.find(t => t.id === id); if (!T) return;
   const chain = T.chain.filter(k => items[k]);
-  tour = { ...T, chain, i: 0 };
-  go(ctx, chain[0], 0, [chain[0]], true).then(() => tourStop(ctx));
+  record(href('tour', id));   // started from the panel: show (and let people share) the tour's own address
+  const back = takePlace();     // reloaded for a new build mid-tour: carry on at the same stop
+  const i = Number.isInteger(back?.tourStop) && back.tourStop < chain.length ? back.tourStop : 0;
+  tour = { ...T, chain, i };
+  rememberPlace({ tourStop: i });
+  go(ctx, chain[i], 0, chain.slice(0, i + 1), true).then(() => tourStop(ctx));
 }
 function nextTourStop(ctx, back = false) {
   if (!tour) return;
@@ -382,6 +387,7 @@ function nextTourStop(ctx, back = false) {
     ctx.caption({ kicker: t('explore.tour_complete'), title: tx(done.title), text: t('explore.you_went_whole_body_down'), close: () => ctx.caption(null) });
     return;
   }
+  rememberPlace({ tourStop: tour.i });
   go(ctx, tour.chain[tour.i], back ? -1 : 1, tour.chain.slice(0, tour.i + 1), true).then(() => tourStop(ctx));
 }
 /** A story tour tells what happens at each stop (the model's own animation plays meanwhile); other tours walk its steps. */
