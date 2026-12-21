@@ -16,7 +16,8 @@
     "prebuild": "npm run draco",
     "build": "vite build",
     "preview": "vite preview",
-    "check": "node scripts/check-models.mjs"
+    "check": "node scripts/check-models.mjs",
+    "screenshots": "node scripts/screenshots.mjs"
   },
   "engines": {
     "node": ">=20"

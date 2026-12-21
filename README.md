@@ -1,14 +1,114 @@
 # Human body explorer
 
-**Live site: https://human-body-bd0.pages.dev/**
+**Zoom from your whole body down to a single atom, in 3D, with every step explained.**
 
-An interactive 3D teaching app that zooms from the whole human body down to single atoms, using real
-data wherever it exists: the BodyParts3D scanned anatomy (2,221 parts, 16 organs shown separately),
-procedural Blender cells and tissues built from published measurements, molecules from Protein Data Bank
-coordinates, and atoms drawn from their orbitals. Organs, tissues, cells and molecules come with
-step-by-step walkthroughs; guided tours fly from an organ to an atom.
+[**Open the live site →**](https://human-body-bd0.pages.dev/)
 
-## Run it
+[![CI](https://github.com/DharmikJagodana/human-body/actions/workflows/ci.yml/badge.svg)](https://github.com/DharmikJagodana/human-body/actions/workflows/ci.yml)
+[![Code: MIT](https://img.shields.io/badge/code-MIT-9d8fff)](LICENSE)
+[![Models: CC BY 4.0](https://img.shields.io/badge/models-CC%20BY%204.0-ff6b9d)](LICENSE-ASSETS.md)
+
+[![The home page: seven eyepiece views from the whole body down to an iron atom](docs/screenshots/home.webp)](https://human-body-bd0.pages.dev/)
+
+A free, open-source teaching app for students, teachers and anyone curious about how the body works. It uses
+real data wherever it exists:
+- a real scanned human body (2,221 parts);
+- cells and tissues built in Blender from published measurements;
+- molecules placed atom by atom from the Protein Data Bank;
+- atoms drawn from their electron orbitals.
+
+It runs in any modern browser, on a phone or a classroom projector, with nothing to install.
+
+| | |
+| --- | --- |
+| **73** 3D models | 1 body · 16 organs · 14 tissues · 18 cells · 17 molecules · 7 atoms |
+| **2,221** anatomical parts | every bone, muscle, vessel and nerve, each one tappable and named |
+| **8** guided tours | each starts with the whole body and ends at an atom |
+| **10 orders of magnitude** | from ×1 (1.7 m) down to ×10¹⁰ (about 0.1 nm) |
+
+## What you can do
+
+### Zoom through seven levels of scale
+
+Start with the whole body and go down level by level: organ, tissue, cell, organelle, molecule, atom. The
+magnification rail on the left of the 3D view always shows where you are; tap any level to jump up or down. Turn whole
+systems on and off, or search for any of the 2,221 parts by name.
+
+![The whole body with the systems list: skeleton, arteries, veins and nerves switched on](docs/screenshots/body.webp)
+
+### Watch how it works, step by step
+
+Each organ and many tissues, cells and molecules have a short walkthrough. Press **Play the steps** and each step
+lights up the parts it describes and dims everything else. You can follow along in the caption, or go back and forward
+yourself.
+
+![The heart, step 2 of 6: the pulmonary trunk lights up as blood leaves the right ventricle for the lungs](docs/screenshots/heart-steps.webp)
+
+### Look inside tissues and cells
+
+The tissues and cells are cut open so you can see inside, with labels for the parts that matter: here, the air sacs of
+the lung and a liver cell with its two nuclei, about 1,000 to 2,000 mitochondria, and the bile channel it shares with its
+neighbours.
+
+![Alveoli in the lung, step 3 of 5: surfactant](docs/screenshots/tour-alveolus.webp)
+
+![A liver cell cut open, with labelled mitochondria, nuclei, bile canaliculus and glycogen](docs/screenshots/hepatocyte.webp)
+
+### Down to real molecules and atoms
+
+Proteins are built from their actual atomic coordinates; haemoglobin has its four chains and four hemes. At the bottom,
+each atom is an electron cloud drawn from its orbitals, with every shell labelled.
+
+| Haemoglobin, from PDB entry 4HHB | The iron atom at the centre of each heme |
+| --- | --- |
+| ![Haemoglobin, step 1 of 3: its four chains](docs/screenshots/hemoglobin.webp) | ![An iron atom: nucleus and four electron shells](docs/screenshots/atom.webp) |
+
+### Guided tours
+
+Each tour flies through one process from the whole body down to an atom, playing the steps at every stop:
+
+| Tour | The route it takes |
+| --- | --- |
+| [A breath of oxygen](https://human-body-bd0.pages.dev/#tour-oxygen) | lungs → alveoli → red blood cell → haemoglobin → heme → iron |
+| [One heartbeat](https://human-body-bd0.pages.dev/#tour-heartbeat) | heart → heart muscle cell → sarcomere → myosin → ATP → phosphorus |
+| [Digesting a meal](https://human-body-bd0.pages.dev/#tour-meal) | stomach → gastric pits → small intestine → villi → enterocyte → glucose → carbon |
+| [Making energy](https://human-body-bd0.pages.dev/#tour-energy) | liver → lobule → liver cell → mitochondrion → ATP synthase → ATP → phosphorus |
+| [Cleaning the blood](https://human-body-bd0.pages.dev/#tour-kidney) | kidneys → glomerulus → podocyte → aquaporin → water → oxygen |
+| [A thought](https://human-body-bd0.pages.dev/#tour-thought) | brain → neuron → synapse → potassium channel → oxygen |
+| [Blood sugar control](https://human-body-bd0.pages.dev/#tour-sugar) | pancreas → islet → insulin → sulfur |
+| [Taking a step](https://human-body-bd0.pages.dev/#tour-walk) | leg → muscle fibre → sarcomere → actin → nitrogen |
+
+### Browse everything in the library
+
+All 73 models, grouped by scale, with search and filters.
+
+![The library: every model as a card, grouped from whole body to atoms](docs/screenshots/library.webp)
+
+### Made for phones too
+
+On a phone the 3D model fills the screen. The details slide up from a bottom sheet, and the step caption sits right
+above it.
+
+<p align="center">
+  <img src="docs/screenshots/phone-home.webp" width="31%" alt="Home page on a phone">
+  &nbsp;
+  <img src="docs/screenshots/phone-liver.webp" width="31%" alt="The liver on a phone, playing step 1: its two blood supplies">
+  &nbsp;
+  <img src="docs/screenshots/phone-sheet.webp" width="31%" alt="The stomach's step-by-step list in the bottom sheet on a phone">
+</p>
+
+## Where the data comes from
+
+| Level | Source |
+| --- | --- |
+| Body and organs | [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html): a real adult male body built from medical scans. The lungs, liver and thyroid are reconstructed around their real airway and vessel trees, because the dataset doesn't include those surfaces |
+| Tissues and cells | Procedural Blender models built from measurements in the published literature (cell sizes, organelle counts, layer thicknesses) |
+| Molecules | Atomic coordinates from the [RCSB Protein Data Bank](https://www.rcsb.org/) |
+| Atoms | Electron clouds sampled from hydrogen-like orbitals with Slater screening |
+
+Every 3D model is built by a script in `blender/`, so anyone can rebuild them or improve them.
+
+## Run it locally
 
 ```bash
 npm install
@@ -17,43 +117,41 @@ npm run dev
 
 Then open http://localhost:5173. `npm run build` writes the static site to `dist/`; any static host can serve it.
 
-## Deploy (Cloudflare Pages)
+Pages are addressed by hash, so you can link straight to anything:
 
-The live site is on Cloudflare Pages, connected to this repository: build command `npm run build`, output
-directory `dist`, Node 22 (from `.node-version`). Every push to `main` deploys it and pull requests get preview
-links. Cache headers are in `public/_headers`. `wrangler.jsonc` also lets you deploy the same build as a
-Worker with static assets: `npm run build && npx wrangler deploy`.
-
-## Views
-
-| Hash | What it shows |
+| Address | Opens |
 | --- | --- |
-| `#explore-<id>` | **Body → atoms**: the real scanned body (2,221 parts) → 16 separate organs → tissues → cells → molecules (real PDB structures) → atoms with electron clouds. Click any part to name it, search parts, toggle systems. Items with a walkthrough have **Play the steps**: each step highlights the parts it describes |
-| `#gallery` | Every model as a preview card, by scale, with search and filters; plus the guided tours |
-| `#tour-<id>` | A guided tour that zooms from the body to an atom, playing each stop's steps (`oxygen`, `heartbeat`, `meal`, `energy`, `kidney`, `thought`, `sugar`, `walk`) |
+| `#home`, `#tours`, `#library` | The home page, or its tours or library section |
+| `#explore-<id>` | One model, e.g. `#explore-heart`, `#explore-hepatocyte`, `#explore-atom-Fe` |
+| `#tour-<id>` | A guided tour, e.g. `#tour-oxygen` |
 
-Step-by-step walkthroughs and tours are defined in `src/steps.js`; the catalog loading shared by the
-explorer and gallery is in `src/data.js`.
+## Deploy
+
+The live site is on Cloudflare Pages, connected to this repository, with build command `npm run build`, output
+directory `dist`, and Node 22 (from `.node-version`). Every push to `main` deploys it and pull requests get preview
+links. Cache headers are in `public/_headers`. `wrangler.jsonc` also lets you deploy the same build as a Worker with
+static assets: `npm run build && npx wrangler deploy`.
 
 ## Rebuilding the 3D models
 
-### Real anatomy (BodyParts3D)
+You need Blender 4.2 or newer. `blender` below is its command-line binary; on macOS it is
+`/Applications/Blender.app/Contents/MacOS/Blender`. The raw data is not in the repository: `tools/fetch_data.sh`
+downloads it into `data/` (about 600 MB).
 
-The raw data is not in the repository. `tools/fetch_data.sh` downloads it into `data/` (BodyParts3D from
-https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html and the PDB files). You need Blender 4.2 or newer (`blender` below is its command-line binary; on macOS
-`/Applications/Blender.app/Contents/MacOS/Blender`). Then:
+### Real anatomy (BodyParts3D)
 
 ```bash
 python3 -I tools/index_bodyparts.py && python3 -I tools/classify_bodyparts.py
 blender -b --factory-startup --python blender/build_anatomy.py
 ```
 
-This writes `blender/output/human_body_full.blend` (every part at full resolution, one collection per
-system), `public/models/anat_<system>.glb` (decimated, Draco-compressed), `public/models/organ_<organ>.glb` and
-`public/models/catalog_anatomy.json`. Lungs, liver and thyroid are not in the BodyParts3D 4.0 IS-A set, so
-they are reconstructed as volumes around the real airway and hepatic vessel trees.
+This writes:
+- `blender/output/human_body_full.blend`: every part at full resolution, one collection per system;
+- `public/models/anat_<system>.glb`: decimated and Draco-compressed;
+- `public/models/organ_<organ>.glb`;
+- `public/models/catalog_anatomy.json`.
 
-### Molecules (PDB), cells and tissues
+### Molecules, cells and tissues
 
 ```bash
 blender -b --factory-startup --python blender/build_molecules.py
@@ -62,22 +160,35 @@ blender -b --factory-startup --python blender/build_tissues.py
 blender -b --factory-startup --python blender/build_organ_tissues.py
 ```
 
-Molecules read mmCIF/SDF files in `data/pdb/` (4HHB, 1MBN, 1BNA, 1AOI, 1BKV, 1ATN, 2MYS, 4INS, 1J4N,
-1BL8, 3WGU, 5ARA, 1IGT, and the ATP/glucose/heme ideal ligands from rcsb.org). Each builder also writes
-a catalog (`catalog_molecules.json`, `catalog_cells.json`) that the explorer reads for titles, facts,
-labels and the parent/child links of the zoom.
+Molecules are read from the mmCIF and SDF files in `data/pdb/`. Each builder also writes a catalog
+(`catalog_molecules.json`, `catalog_cells.json`) that the explorer reads for titles, facts, labels and the zoom's
+parent and child links.
 
-### Previews and compression
+### Previews, compression and screenshots
 
 ```bash
-blender -b --factory-startup --python blender/draco_compress.py   # mol_/cell_/tissue_ GLBs
-blender -b --factory-startup --python blender/render_thumbs.py    # public/models/thumbs.json
-npm run check
+blender -b --factory-startup --python blender/draco_compress.py   # compress mol_/cell_/tissue_ models
+blender -b --factory-startup --python blender/render_thumbs.py    # preview images in public/models/thumbs.json
+npm run check                                                      # every catalog entry has its model file
+npm run screenshots                                                # README images (needs Chrome; dev server running)
 ```
+
+## Project layout
+
+| Path | What |
+| --- | --- |
+| `src/app.js` | Renderer, model loading, labels, the details sheet, routing, frame loop |
+| `src/data.js` | Loads the catalogs and links each model to its parent and children |
+| `src/steps.js` | Step-by-step walkthroughs and guided tours |
+| `src/modules/explore.js` | The zoom explorer, magnification rail, steps and tours |
+| `src/modules/gallery.js` | The home page, tours and library |
+| `public/models/` | Finished `.glb` models, catalogs and preview images |
+| `blender/`, `tools/` | Scripts that build every model, and the data tools |
 
 ## Contributing
 
-See `CONTRIBUTING.md` for where the code lives and how to add walkthroughs, tours and models.
+Corrections to the science, new walkthroughs and new models are all welcome. See [CONTRIBUTING.md](CONTRIBUTING.md)
+for how to add steps, tours and models. For a science correction, please open an issue with a source.
 
 ## Credits
 
@@ -85,10 +196,11 @@ See `CONTRIBUTING.md` for where the code lives and how to add walkthroughs, tour
 - Molecular structures: RCSB Protein Data Bank (CC0 1.0): 4HHB (Fermi et al.), 1MBN (Watson), 1BNA (Drew et al.),
   1AOI (Luger et al.), 1BKV, 1ATN (Kabsch et al.), 2MYS (Rayment et al.), 4INS (Baker et al.), 1J4N (Sui et al.),
   1BL8 (Doyle et al.), 3WGU (Kanai et al.), 5ARA (Zhou et al.), 1IGT (Harris et al.).
+- Typefaces: Young Serif, Atkinson Hyperlegible Next and IBM Plex Mono (SIL Open Font License).
 
-Figures are typical adult values, rounded; cells and tissues are procedural teaching models. Not medical advice.
+Figures are typical adult values, rounded. Cells and tissues are simplified teaching models. Not medical advice.
 
 ## Licence
 
-Code: MIT (`LICENSE`). Models, previews and teaching text: CC BY 4.0, with the upstream credits above
-(`LICENSE-ASSETS.md`).
+Code is under MIT (`LICENSE`). The models, preview images and teaching text are under CC BY 4.0, with the upstream credits
+above (`LICENSE-ASSETS.md`).

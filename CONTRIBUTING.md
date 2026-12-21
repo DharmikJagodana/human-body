@@ -9,6 +9,7 @@ npm install
 npm run dev        # http://localhost:5173
 npm run build      # static site in dist/
 npm run check      # every catalog entry has its model file
+npm run screenshots   # refresh the README images (needs Chrome, with the dev server running)
 ```
 
 Node 20 or newer. No backend: the site is static files.
@@ -21,7 +22,7 @@ Node 20 or newer. No backend: the site is static files.
 | `src/data.js` | Loads the catalogs and links each item to its parent and children |
 | `src/steps.js` | Step-by-step walkthroughs (per item) and guided tours |
 | `src/modules/explore.js` | The zoom explorer, steps and tours |
-| `src/modules/gallery.js` | The gallery |
+| `src/modules/gallery.js` | The home page, tours and library |
 | `public/models/` | Finished `.glb` models, catalogs and `thumbs.json` previews |
 | `blender/` | Blender scripts that build every model |
 | `tools/` | Data download, indexing and packing scripts |
@@ -41,6 +42,7 @@ Keep values typical for an adult and say "about" where they vary.
 
 ## Pull requests
 
-Keep them focused, run `npm run build` and `npm run check`, and include a screenshot for visual changes.
+Keep them focused, run `npm run build` and `npm run check`, and include a screenshot for visual changes. If the
+change is visible in the README images, refresh them with `npm run screenshots`.
 By contributing you agree that your code is released under MIT and your models and text under CC BY 4.0
 (see `LICENSE` and `LICENSE-ASSETS.md`).

@@ -2,7 +2,7 @@
 
 The code in this repository (`src/`, `scripts/`, `tools/`, `blender/`) is under the MIT licence in `LICENSE`.
 
-Everything in `public/models/` (3D models, catalogs, preview images) and the teaching text in `src/steps.js`
+Everything in `public/models/` (3D models, catalogs, preview images), the screenshots in `docs/screenshots/`, and the teaching text in `src/steps.js`
 and the catalogs is licensed under the
 [Creative Commons Attribution 4.0 International licence (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
 When you reuse it, credit **"Human body explorer contributors"**, link to this repository, and keep the
