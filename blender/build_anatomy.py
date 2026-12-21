@@ -334,7 +334,7 @@ def organ_groups():
     cer_art = [o for o in objs if S(o) == 'arteries' and re.search(r'cerebr|basilar|vertebral|communicating|cerebellar|callosomarginal|pericallosal|insular|choroidal|carotid', L(o)) and centroid(o).z > 1.42]
     R = lambda rx, systems=None: [o for o in objs if re.search(rx, L(o)) and (systems is None or S(o) in systems)]
     lungs = [o for o in objs if S(o) == 'respiratory' and not re.search(r'arytenoid|crico|thyro|epiglott|hyo|diaphragm', L(o))] + \
-            R(r'pulmonary') + R(r'^trachea$')
+            R(r'pulmonary') + R(r'^trachea$') + R(r'^diaphragm$')
     larynx = R(r'arytenoid|crico|thyro|epiglott|vocal|aryepiglott|hyoid bone|thyrohyoid|conus elasticus') + R(r'thyroid gland') + \
              [o for o in R(r'^trachea$')]
     liver = R(r'^liver|hepatic|caudate lobe|biliary|gallbladder|cystic duct|bile duct|portal vein') 
@@ -348,8 +348,17 @@ def organ_groups():
     large = R(r'colon|cecum|caecum|^appendix$|mesoappendix|rectum|anal sphincter|taenia|mesocolon|ileocecal|sigmoid', ('digestive',))
     kid = [o for o in objs if S(o) == 'urinary'] + [o for o in objs if S(o) in ('arteries', 'veins') and re.search(r'renal|suprarenal|abdominal aorta|inferior vena cava|common iliac', L(o))]
     eye = [o for o in objs if re.search(r'^right .*(eye|retina|iris|vitreous|choroid|ciliaris|lacrimal|sclera|lens|cornea)|anterior chamber of right eyeball|right optic|right (superior|inferior|medial|lateral) rectus|right (superior|inferior) oblique$|trochlea of right', L(o)) and centroid(o).z > 1.45]
-    leg = [o for o in objs if centroid(o).z < 1.0 and centroid(o).x < -0.02 and S(o) in ('skeleton', 'muscles', 'arteries', 'veins', 'nervous')]
-    arm = [o for o in objs if L(o).startswith('right') and centroid(o).x < -0.16 and 0.6 < centroid(o).z < 1.45 and S(o) in ('skeleton', 'muscles', 'arteries', 'veins', 'nervous')] + R(r'^right (clavicle|scapula)$')
+    # Limbs are chosen by name as well as position: the hand hangs at hip height, and muscle names often read
+    # "Long head of right biceps brachii" rather than starting with "Right".
+    HAND = r'finger|thumb|pollicis|of right hand|carp|metacarp|palmar|hamate|capitate|lunate|pisiform|scaphoid|trapezi|triquetral|forearm|brachi|ulna|radius|humer|cubital|elbow|wrist'
+    limb_sys = ('skeleton', 'muscles', 'arteries', 'veins', 'nervous')
+    side_r = lambda o: re.search(r'\bright\b', L(o)) or not re.search(r'\bleft\b', L(o))
+    arm = [o for o in objs if re.search(r'\bright\b', L(o)) and S(o) in limb_sys and centroid(o).x < -0.1
+           and (0.6 < centroid(o).z < 1.45 and centroid(o).x < -0.16 or re.search(HAND + r'|deltoid|biceps brachii|triceps brachii|coracobrachialis|teres|supraspinatus|infraspinatus|subscapularis', L(o)))] + R(r'^right (clavicle|scapula)$')
+    in_arm = set(id(o) for o in arm)
+    PELVIC = r'cecal|appendic|internal iliac|rectal|vesical|uterine|prostat|ovarian|testicular|sacral|^set of dorsal digital arteries$'
+    leg = [o for o in objs if centroid(o).z < 1.0 and centroid(o).x < -0.02 and S(o) in limb_sys
+           and side_r(o) and id(o) not in in_arm and not re.search(HAND + '|' + PELVIC, L(o))]
     mouth = R(r'tooth|tongue|gingiva|mandible|maxilla|palatine bone|hyoid bone')
     skull = R(r'^(frontal|occipital|sphenoid|ethmoid)( bone)?$|^(left|right) (parietal|temporal|zygomatic|nasal|maxilla|lacrimal|palatine|inferior nasal concha)( bone)?|^mandible$|^vomer$|tooth')
     u = lambda x: list(dict.fromkeys(x))

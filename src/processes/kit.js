@@ -1,0 +1,321 @@
+// The process tool kit: everything the process modules use to move the real model parts.
+// All geometry work happens in the "space" of the loaded model (the glTF scene), so the zoom transition and
+// the view's own scaling never get in the way.
+import * as THREE from 'three';
+
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+export const clamp01 = x => Math.max(0, Math.min(1, x));
+export const smooth = x => { x = clamp01(x); return x * x * (3 - 2 * x); };
+/** 0 → 1 over [a, a+r], 1 until b, 1 → 0 over [b, b+r] (all in cycle fraction). */
+export const window01 = (p, a, b, r = 0.03) => smooth((p - a) / r) * (1 - smooth((p - b) / r));
+export const gauss = (x, mu, w) => Math.exp(-(((x - mu) / w) ** 2));
+/** Piecewise-linear (smoothed) curve through [x, y] keys, x in [0, 1]; wraps for cyclic data. */
+export function keys(pts, cyclic = true) {
+  return x => {
+    if (cyclic) x = ((x % 1) + 1) % 1;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [x0, y0] = pts[i], [x1, y1] = pts[i + 1];
+      if (x >= x0 && x <= x1) return y0 + (y1 - y0) * smooth((x - x0) / (x1 - x0 || 1));
+    }
+    return pts.at(-1)[1];
+  };
+}
+/** Catmull-Rom through cyclic keys: smoother, used for joint angles. */
+export function spline(pts) {
+  const n = pts.length;
+  return x => {
+    x = ((x % 1) + 1) % 1;
+    let i = pts.findIndex((p, k) => k < n - 1 && x >= p[0] && x <= pts[k + 1][0]);
+    if (i < 0) i = n - 2;
+    const P = k => pts[((k % (n - 1)) + (n - 1)) % (n - 1)][1];
+    const [x0] = pts[i], [x1] = pts[i + 1], t = (x - x0) / (x1 - x0 || 1);
+    const p0 = P(i - 1), p1 = pts[i][1], p2 = pts[i + 1][1], p3 = P(i + 2);
+    return 0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t * t * t);
+  };
+}
+/** Deterministic random numbers, so a process looks the same every visit. */
+export function rng(seed = 1) { let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+
+// ------------------------------------------------------------------ matrices and points in model space
+/** The matrix that takes an object's local coordinates into `space`. */
+export function rel(o, space) {
+  const m = new THREE.Matrix4();
+  for (let x = o; x && x !== space; x = x.parent) { if (x.matrixAutoUpdate) x.updateMatrix(); m.premultiply(x.matrix); }
+  return m;
+}
+/** Up to `max` vertex positions of a mesh, in model space. */
+export function pointsOf(mesh, space, max = 4000) {
+  const pos = mesh.geometry.attributes.position, m = rel(mesh, space), out = [];
+  const step = Math.max(1, Math.floor(pos.count / max));
+  for (let i = 0; i < pos.count; i += step) out.push(V().fromBufferAttribute(pos, i).applyMatrix4(m));
+  return out;
+}
+export const centroid = pts => pts.reduce((a, p) => a.add(p), V()).multiplyScalar(1 / Math.max(1, pts.length));
+export function bbox(pts) { const b = new THREE.Box3(); for (const p of pts) b.expandByPoint(p); return b; }
+/** Principal axes: [{dir, var}] sorted by variance, largest first. */
+export function pca(pts) {
+  const c = centroid(pts); let xx = 0, xy = 0, xz = 0, yy = 0, yz = 0, zz = 0;
+  for (const p of pts) { const x = p.x - c.x, y = p.y - c.y, z = p.z - c.z; xx += x * x; xy += x * y; xz += x * z; yy += y * y; yz += y * z; zz += z * z; }
+  const M = [[xx, xy, xz], [xy, yy, yz], [xz, yz, zz]];
+  // power iteration with deflation (3×3: plenty)
+  const axes = []; let A = M.map(r => r.slice());
+  for (let k = 0; k < 3; k++) {
+    let v = V(1, 0.7 + k, 0.3 - k).normalize();
+    for (let it = 0; it < 60; it++) {
+      const w = V(A[0][0] * v.x + A[0][1] * v.y + A[0][2] * v.z, A[1][0] * v.x + A[1][1] * v.y + A[1][2] * v.z, A[2][0] * v.x + A[2][1] * v.y + A[2][2] * v.z);
+      if (w.lengthSq() < 1e-30) break; v = w.normalize();
+    }
+    const lam = v.x * (M[0][0] * v.x + M[0][1] * v.y + M[0][2] * v.z) + v.y * (M[1][0] * v.x + M[1][1] * v.y + M[1][2] * v.z) + v.z * (M[2][0] * v.x + M[2][1] * v.y + M[2][2] * v.z);
+    axes.push({ dir: v.clone(), var: lam / pts.length });
+    A = A.map((r, i) => r.map((a, j) => a - lam * v.getComponent(i) * v.getComponent(j)));
+  }
+  if (axes.length === 3) axes[2].dir = axes[0].dir.clone().cross(axes[1].dir).normalize();
+  return { center: c, axes };
+}
+
+// ------------------------------------------------------------------ polylines (paths and centrelines)
+export class Path {
+  constructor(pts) {
+    this.pts = pts.map(p => p.clone()); this.cum = [0];
+    for (let i = 1; i < this.pts.length; i++) this.cum.push(this.cum[i - 1] + this.pts[i].distanceTo(this.pts[i - 1]));
+    this.len = this.cum.at(-1) || 1e-9;
+  }
+  seg(u) {
+    const d = clamp01(u) * this.len; let i = 1;
+    while (i < this.cum.length - 1 && this.cum[i] < d) i++;
+    return [i, (d - this.cum[i - 1]) / (this.cum[i] - this.cum[i - 1] || 1)];
+  }
+  at(u, out = V()) { const [i, t] = this.seg(u); return out.copy(this.pts[i - 1]).lerp(this.pts[i], t); }
+  tangent(u, out = V()) { const [i] = this.seg(u); return out.copy(this.pts[i]).sub(this.pts[i - 1]).normalize(); }
+  /** Fraction along the path of the nearest point to p (and that point in `near`). */
+  project(p, near = null) {
+    let best = Infinity, bu = 0; const a = V(), ab = V(), q = V();
+    for (let i = 1; i < this.pts.length; i++) {
+      a.copy(this.pts[i - 1]); ab.copy(this.pts[i]).sub(a);
+      const t = clamp01(q.copy(p).sub(a).dot(ab) / (ab.lengthSq() || 1));
+      q.copy(a).addScaledVector(ab, t);
+      const d = q.distanceToSquared(p);
+      if (d < best) { best = d; bu = (this.cum[i - 1] + t * (this.cum[i] - this.cum[i - 1])) / this.len; if (near) near.copy(q); }
+    }
+    return bu;
+  }
+  /** Fraction along the path where the u-th fraction of `other` sits: join two paths. */
+  concat(other) { return new Path([...this.pts, ...other.pts]); }
+  reversed() { return new Path([...this.pts].reverse()); }
+}
+/** A centreline through a tube-like set of points: k-means cluster centres chained nearest-neighbour first.
+ *  `start` (a point) picks which end comes first. */
+export function centreline(pts, k = 10, start = null) {
+  if (pts.length < k) return new Path(pts.length ? pts : [V(), V(0, 1e-6, 0)]);
+  const { axes, center } = pca(pts), ax = axes[0].dir;
+  const sorted = [...pts].sort((a, b) => a.clone().sub(center).dot(ax) - b.clone().sub(center).dot(ax));
+  let C = Array.from({ length: k }, (_, i) => sorted[Math.floor((i + 0.5) / k * sorted.length)].clone());
+  const asg = new Int32Array(pts.length);
+  for (let it = 0; it < 18; it++) {
+    for (let i = 0; i < pts.length; i++) { let b = 0, bd = Infinity; for (let j = 0; j < k; j++) { const d = pts[i].distanceToSquared(C[j]); if (d < bd) { bd = d; b = j; } } asg[i] = b; }
+    const S = C.map(() => V()), N = new Array(k).fill(0);
+    for (let i = 0; i < pts.length; i++) { S[asg[i]].add(pts[i]); N[asg[i]]++; }
+    C = C.map((c, j) => (N[j] ? S[j].multiplyScalar(1 / N[j]) : c));
+  }
+  // chain: begin at the cluster farthest from the others' mean (an end), or nearest `start`
+  const mean = centroid(C);
+  let cur = start ? C.reduce((b, c) => (c.distanceToSquared(start) < b.distanceToSquared(start) ? c : b))
+    : C.reduce((b, c) => (c.distanceToSquared(mean) > b.distanceToSquared(mean) ? c : b));
+  const left = C.filter(c => c !== cur), chain = [cur];
+  while (left.length) { let bi = 0; left.forEach((c, i) => { if (c.distanceToSquared(cur) < left[bi].distanceToSquared(cur)) bi = i; }); cur = left.splice(bi, 1)[0]; chain.push(cur); }
+  return new Path(chain);
+}
+
+// ------------------------------------------------------------------ splitting merged copies
+/** Split a mesh whose geometry holds many separate pieces (all the red cells, all the vesicles) into one
+ *  geometry per connected piece. Returns [{geometry, center}] in the mesh's own coordinates. */
+export function components(mesh, minVerts = 12) {
+  const g = mesh.geometry, pos = g.attributes.position, n = pos.count;
+  const idx = g.index ? g.index.array : Array.from({ length: n }, (_, i) => i);
+  const par = new Int32Array(n).map((_, i) => i);
+  const find = i => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; };
+  const join = (a, b) => { a = find(a); b = find(b); if (a !== b) par[a] = b; };
+  // weld vertices that share a position (seams)
+  const key = new Map(), q = 1e5 / Math.max(1e-9, (g.boundingSphere || (g.computeBoundingSphere(), g.boundingSphere)).radius);
+  for (let i = 0; i < n; i++) {
+    const kk = Math.round(pos.getX(i) * q) + ',' + Math.round(pos.getY(i) * q) + ',' + Math.round(pos.getZ(i) * q);
+    const j = key.get(kk); if (j === undefined) key.set(kk, i); else join(i, j);
+  }
+  for (let t = 0; t < idx.length; t += 3) { join(idx[t], idx[t + 1]); join(idx[t + 1], idx[t + 2]); }
+  const groups = new Map();
+  for (let t = 0; t < idx.length; t += 3) { const r = find(idx[t]); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(idx[t], idx[t + 1], idx[t + 2]); }
+  const out = [];
+  for (const tri of groups.values()) {
+    const map = new Map(), order = [];
+    for (const v of tri) if (!map.has(v)) { map.set(v, order.length); order.push(v); }
+    if (order.length < minVerts) continue;
+    const ng = new THREE.BufferGeometry();
+    for (const [name, a] of Object.entries(g.attributes)) {
+      const arr = new a.array.constructor(order.length * a.itemSize);
+      order.forEach((v, i) => { for (let c = 0; c < a.itemSize; c++) arr[i * a.itemSize + c] = a.array[v * a.itemSize + c]; });
+      ng.setAttribute(name, new THREE.BufferAttribute(arr, a.itemSize, a.normalized));
+    }
+    ng.setIndex(tri.map(v => map.get(v)));
+    ng.computeBoundingBox();
+    const center = ng.boundingBox.getCenter(V());
+    ng.translate(-center.x, -center.y, -center.z);   // each piece centred on its own origin, ready to move
+    ng.computeBoundingSphere();
+    out.push({ geometry: ng, center });
+  }
+  return out;
+}
+
+// ------------------------------------------------------------------ shader additions
+/** Adds to a (cloned, per-mesh) material: a flat extra glow, a travelling glow along the vertex attribute aS,
+ *  and optionally a squeeze toward the per-vertex centreline point aC (peristalsis, constriction). */
+export function inject(mat, { wave = false, squeeze = false } = {}) {
+  const u = {
+    uFlat: { value: new THREE.Color(0, 0, 0) }, uGlowCol: { value: new THREE.Color(1, 1, 1) }, uGlow: { value: 0 },
+    uFront: { value: -9 }, uFront2: { value: -9 }, uWidth: { value: 0.04 }, uSq: { value: 0 },
+  };
+  mat.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, u);
+    const decl = 'uniform float uFront, uFront2, uWidth, uSq, uGlow; uniform vec3 uFlat, uGlowCol;\n';
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + decl +
+      (wave || squeeze ? 'attribute float aS; varying float vS;\n' : '') + (squeeze ? 'attribute vec3 aC;\n' : ''))
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (wave || squeeze ? 'vS = aS;\n' : '') +
+        (squeeze ? 'float sqb = exp(-pow((aS - uFront) / uWidth, 2.0)) + exp(-pow((aS - uFront2) / uWidth, 2.0));\ntransformed = mix(transformed, aC, clamp(uSq * sqb, 0.0, 0.9));\n' : ''));
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + decl + (wave || squeeze ? 'varying float vS;\n' : ''))
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uFlat;\n' +
+        (wave ? 'totalEmissiveRadiance += uGlowCol * uGlow * (exp(-pow((vS - uFront) / uWidth, 2.0)) + exp(-pow((vS - uFront2) / uWidth, 2.0)));\n' : ''));
+  };
+  mat.customProgramCacheKey = () => 'hbproc' + (wave ? 'w' : '') + (squeeze ? 's' : '');
+  mat.needsUpdate = true;
+  return u;
+}
+/** Per-vertex arc fraction (aS) and nearest centreline point (aC, model space → mesh space) for a mesh. */
+export function bindPath(mesh, space, path, { squeeze = false } = {}) {
+  const g = mesh.geometry, pos = g.attributes.position, m = rel(mesh, space), inv = m.clone().invert();
+  const tag = 'aS:' + path.len.toFixed(6) + path.pts[0].x.toFixed(6);
+  if (g.userData.pathTag === tag && (!squeeze || g.attributes.aC)) return;
+  const s = new Float32Array(pos.count), c = squeeze ? new Float32Array(pos.count * 3) : null, p = V(), near = V();
+  for (let i = 0; i < pos.count; i++) {
+    p.fromBufferAttribute(pos, i).applyMatrix4(m);
+    s[i] = path.project(p, near);
+    if (c) { near.applyMatrix4(inv); c[i * 3] = near.x; c[i * 3 + 1] = near.y; c[i * 3 + 2] = near.z; }
+  }
+  g.setAttribute('aS', new THREE.BufferAttribute(s, 1));
+  if (c) g.setAttribute('aC', new THREE.BufferAttribute(c, 3));
+  g.userData.pathTag = tag;
+}
+
+// ------------------------------------------------------------------ the kit handed to each process
+export function makeKit(space, item) {
+  space.updateMatrixWorld(true);
+  const all = [];
+  space.traverse(o => { if (o.isMesh) all.push(o); });
+  const text = o => [o.userData.label, o.name, o.parent?.name].filter(Boolean).join(' ').replace(/_/g, ' ');
+  const cleanups = [];
+  const k = {
+    THREE, space, item, all,
+    rel: o => rel(o, space),
+    /** Meshes whose label or name matches. */
+    find: rx => all.filter(o => rx.test(text(o))),
+    one: rx => all.find(o => rx.test(text(o))) || null,
+    /** The mesh with exactly this anatomical label. */
+    byLabel: l => all.find(o => o.userData.label === l) || null,
+    pts: (meshes, max = 4000) => [].concat(...[].concat(meshes).filter(Boolean).map(m => pointsOf(m, space, Math.ceil(max / [].concat(meshes).length)))),
+    center: meshes => centroid(k.pts(meshes, 3000)),
+    size: meshes => bbox(k.pts(meshes, 3000)).getSize(V()).length(),
+    /** Take over a mesh's transform: set(D) applies D (model space) on top of its rest pose. */
+    rig(mesh) {
+      const P = rel(mesh.parent, space), Pi = P.clone().invert(), base = mesh.matrix.clone();
+      mesh.matrixAutoUpdate = false;
+      const r = {
+        mesh, set(D) { mesh.matrix.copy(Pi).multiply(D).multiply(P).multiply(base); mesh.matrixWorldNeedsUpdate = true; },
+      };
+      cleanups.push(() => { mesh.matrixAutoUpdate = true; });
+      return r;
+    },
+    rotAbout(p, axis, ang, out = new THREE.Matrix4()) {
+      return out.makeTranslation(p.x, p.y, p.z).multiply(new THREE.Matrix4().makeRotationAxis(axis, ang)).multiply(new THREE.Matrix4().makeTranslation(-p.x, -p.y, -p.z));
+    },
+    scaleAbout(p, sx, sy = sx, sz = sx, out = new THREE.Matrix4()) {
+      return out.makeTranslation(p.x, p.y, p.z).multiply(new THREE.Matrix4().makeScale(sx, sy, sz)).multiply(new THREE.Matrix4().makeTranslation(-p.x, -p.y, -p.z));
+    },
+    /** Scale along an arbitrary axis (and evenly across it) about a point. */
+    stretchAbout(p, axis, along, across, out = new THREE.Matrix4()) {
+      const q = new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), axis.clone().normalize());
+      const R = new THREE.Matrix4().makeRotationFromQuaternion(q), Ri = R.clone().invert();
+      return out.makeTranslation(p.x, p.y, p.z).multiply(R).multiply(new THREE.Matrix4().makeScale(across, across, along)).multiply(Ri).multiply(new THREE.Matrix4().makeTranslation(-p.x, -p.y, -p.z));
+    },
+    /** Change a mesh's resting opacity (survives the zoom fade and the x-ray toggle). */
+    opacity(mesh, op) {
+      const m = mesh.material; m.opacity = op; m.transparent = op < 1; m.depthWrite = op >= 1;
+      m.userData.op0 = op; m.userData.tr0 = op < 1; mesh.userData.baseOpacity = op;
+      if (op < 1) mesh.renderOrder = 2;
+    },
+    color(mesh, hex) { mesh.material.color.set(hex); mesh.userData.baseColor = mesh.material.color.clone(); },
+    glow: (mesh, opts) => mesh.material.userData.proc || (mesh.material.userData.proc = inject(mesh.material, opts)),
+    centreline, bindPath: (mesh, path, opts) => bindPath(mesh, space, path, opts), Path, pca, components,
+    /** Swap a merged mesh for one moveable mesh per piece; the original is hidden. */
+    split(mesh) {
+      const parts = components(mesh), m = rel(mesh, space), out = [];
+      for (const { geometry, center } of parts) {
+        const c = center.clone().applyMatrix4(m);
+        geometry.applyMatrix4(new THREE.Matrix4().extractRotation(m));
+        const s = new THREE.Vector3().setFromMatrixScale(m); geometry.scale(s.x, s.y, s.z);
+        const piece = new THREE.Mesh(geometry, mesh.material);
+        piece.name = mesh.name; piece.userData = { ...mesh.userData, piece: true };
+        piece.position.copy(c); space.add(piece); out.push(piece);
+      }
+      mesh.visible = false;
+      cleanups.push(() => { for (const p of out) p.removeFromParent(); mesh.visible = true; });
+      return out;
+    },
+    /** A swarm of small instanced shapes (blood, air, ions, transmitter) living in model space. */
+    swarm(n, geometry, color, { emissive = 0.5, opacity = 1 } = {}) {
+      const mat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: emissive, roughness: 0.45, transparent: opacity < 1, opacity });
+      const im = new THREE.InstancedMesh(geometry, mat, n);
+      im.userData.keep = true; im.name = 'process'; im.frustumCulled = false; im.raycast = () => {};
+      im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      const hide = new THREE.Matrix4().makeScale(0, 0, 0);
+      for (let i = 0; i < n; i++) im.setMatrixAt(i, hide);
+      space.add(im);
+      cleanups.push(() => { im.removeFromParent(); im.dispose(); mat.dispose(); });
+      const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = V();
+      return {
+        mesh: im, count: n,
+        set(i, p, scale = 1, quat = null) { M.compose(p, quat || Q.identity(), S.setScalar(scale)); im.setMatrixAt(i, M); },
+        setM(i, m) { im.setMatrixAt(i, m); },
+        hide(i) { im.setMatrixAt(i, hide); },
+        commit() { im.instanceMatrix.needsUpdate = true; },
+      };
+    },
+    add(obj) { obj.userData.keep = true; space.add(obj); cleanups.push(() => obj.removeFromParent()); return obj; },
+    onDispose(fn) { cleanups.push(fn); },
+    dispose() { while (cleanups.length) cleanups.pop()(); },
+    rng, V,
+  };
+  return k;
+}
+
+// ------------------------------------------------------------------ readout chart
+/** Draw series over x ∈ [0, 1] with a cursor and an optional shaded window. */
+export function drawChart(cv, { series = [], cursor = 0, window: win = null, guides = [] }) {
+  const dpr = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return;
+  if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  const pad = 3, X = x => pad + x * (w - 2 * pad);
+  if (win) { g.fillStyle = 'rgba(157,143,255,.14)'; g.fillRect(X(win[0]), 0, X(win[1]) - X(win[0]), h); }
+  for (const gd of guides) {
+    const s = series[gd.series || 0]; const Y = y => h - pad - (y - s.min) / (s.max - s.min) * (h - 2 * pad);
+    g.strokeStyle = 'rgba(177,172,207,.35)'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(0, Y(gd.y)); g.lineTo(w, Y(gd.y)); g.stroke(); g.setLineDash([]);
+    if (gd.label) { g.fillStyle = 'rgba(177,172,207,.8)'; g.font = '10px "IBM Plex Mono", monospace'; g.fillText(gd.label, 4, Y(gd.y) - 3); }
+  }
+  for (const s of series) {
+    const Y = y => h - pad - (y - s.min) / (s.max - s.min) * (h - 2 * pad);
+    g.strokeStyle = s.color; g.lineWidth = s.width || 1.6; g.globalAlpha = s.alpha ?? 1; g.beginPath();
+    const N = Math.max(60, Math.round(w));
+    for (let i = 0; i <= N; i++) { const x = i / N, y = Y(s.fn(x)); i ? g.lineTo(X(x), y) : g.moveTo(X(x), y); }
+    g.stroke(); g.globalAlpha = 1;
+    if (s.dot !== false) { const y = Y(s.fn(cursor)); g.fillStyle = s.color; g.beginPath(); g.arc(X(cursor), y, 3.2, 0, 7); g.fill(); }
+  }
+  g.strokeStyle = 'rgba(243,241,255,.55)'; g.lineWidth = 1; g.beginPath(); g.moveTo(X(cursor), 0); g.lineTo(X(cursor), h); g.stroke();
+}

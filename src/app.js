@@ -249,6 +249,7 @@ function setPlaying(on) {
   b.setAttribute('aria-label', on ? 'Pause motion' : 'Play motion'); b.title = b.getAttribute('aria-label');
 }
 $('play').addEventListener('click', () => setPlaying(!state.playing));
+if (reduced) setPlaying(false);   // motion waits for the play button
 const SPEEDS = [0.5, 1, 2];
 function setSpeed(v) { state.speed = v; const b = $('speed'); b.textContent = (v === 0.5 ? '½' : v) + '×'; b.setAttribute('aria-label', `Speed ${b.textContent}`); }
 $('speed').addEventListener('click', () => setSpeed(SPEEDS[(SPEEDS.indexOf(state.speed) + 1) % SPEEDS.length]));

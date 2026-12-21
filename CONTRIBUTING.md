@@ -21,6 +21,7 @@ Node 20 or newer. No backend: the site is static files.
 | `src/app.js` | Renderer, model loading, labels, panel, routing, frame loop |
 | `src/data.js` | Loads the catalogs and links each item to its parent and children |
 | `src/steps.js` | Step-by-step walkthroughs (per item) and guided tours |
+| `src/processes/` | Processes (a heartbeat, a breath…) that move a model's real parts |
 | `src/modules/explore.js` | The zoom explorer, steps and tours |
 | `src/modules/gallery.js` | The home page, tours and library |
 | `public/models/` | Finished `.glb` models, catalogs and `thumbs.json` previews |
@@ -31,6 +32,12 @@ Node 20 or newer. No backend: the site is static files.
 
 - **Fix or add a walkthrough:** edit `src/steps.js`. Each step is `[title, text, regex]`; the regex picks the
   parts to highlight (matched against part names and labels), or `null` to highlight nothing.
+- **Animate a model's real process:** add a module in `src/processes/` and register it in `src/processes/index.js`.
+  It exports `{ title, rate, period, setup(kit) }`: `rate` is real seconds per second on screen, `period` the length
+  of one cycle in real seconds. `setup` finds parts with `kit.find(/regex/)` or `kit.byLabel('Right femur')`, takes
+  them over with `kit.rig(mesh).set(matrix)`, and returns `{ update(p, T, dt), readout }`, where `p` is the fraction
+  of the cycle. The kit also does centrelines, splitting merged copies (`kit.split`), particle swarms, and glows and
+  squeezes in the shader. State the source of the timing in a comment at the top of the module.
 - **Add a guided tour:** add an entry to `TOURS` in `src/steps.js` with a chain of item ids from large to small.
 - **Change or add a model:** see "Rebuilding the models" in `README.md`. Commit the rebuilt `.glb`, the catalog
   and `thumbs.json`. Keep each model under about 5 MB (Draco-compressed).

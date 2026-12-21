@@ -44,6 +44,27 @@ yourself.
 
 ![The heart, step 2 of 6: the pulmonary trunk lights up as blood leaves the right ventricle for the lungs](docs/screenshots/heart-steps.webp)
 
+### Watch the real process happen
+
+Fifteen models run what they actually do, on their own parts:
+
+| Model | What moves |
+| --- | --- |
+| Heart | All 11 valve cusps and leaflets open and shut on cue, the chambers fill and empty, and blood flows through both sides, with a live ECG |
+| Lungs | The diaphragm drops, the lungs expand and air flows down the airways |
+| Alveoli | Red cells file through the capillaries and turn bright red as oxygen crosses in |
+| Blood vessel, capillary | Cells flow fastest in the middle and tumble; white cells roll along the wall; red cells squeeze through single file |
+| Haemoglobin, heme | O₂ lands on each iron and the molecule switches shape, following the real oxygen binding curve |
+| ATP synthase | Protons turn the rotor in 120° steps, and each step releases an ATP |
+| Myosin, sarcomere | The lever arm cocks and swings, and the filaments slide as calcium rises and falls |
+| Neuron, synapse, nerve–muscle junction | A spike jumps node to node, vesicles fuse, transmitter crosses and the muscle fibre fires |
+| Leg | A full walking stride from gait-lab joint angles, with each muscle lighting up when it works |
+| Stomach | A swallow travels down the oesophagus, and waves churn toward the pylorus |
+
+A readout on the view says what is happening now, how much it is slowed down or sped up (the heart is shown 3× slower,
+a nerve impulse about 300× slower), and traces the cycle. When you play the steps, it shades the part of the
+cycle that each step describes. How it works, and what comes next: [docs/animation-plan.md](docs/animation-plan.md).
+
 ### Look inside tissues and cells
 
 The tissues and cells are cut open so you can see inside, with labels for the parts that matter: here, the air sacs of
@@ -180,6 +201,7 @@ npm run screenshots                                                # README imag
 | `src/app.js` | Renderer, model loading, labels, the details sheet, routing, frame loop |
 | `src/data.js` | Loads the catalogs and links each model to its parent and children |
 | `src/steps.js` | Step-by-step walkthroughs and guided tours |
+| `src/processes/` | The real processes: one module per model, plus the shared tool kit (`kit.js`) |
 | `src/modules/explore.js` | The zoom explorer, magnification rail, steps and tours |
 | `src/modules/gallery.js` | The home page, tours and library |
 | `public/models/` | Finished `.glb` models, catalogs and preview images |

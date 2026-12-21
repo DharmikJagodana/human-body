@@ -2,6 +2,7 @@
 // cells and molecules (PDB coordinates) to single atoms with their electron clouds.
 import { smooth } from '../lib.js';
 import { loadCatalog, LEVEL_NAME, ELEMENTS, TOURS, sizeText } from '../data.js';
+import { hasProcess, startProcess, stopProcess, updateProcess, processStep } from '../processes/index.js';
 
 let THREE;
 const $ = id => document.getElementById(id);
@@ -165,18 +166,21 @@ async function go(ctx, id, dir = 0, newStack = null, fromTour = false) {
   prepMaterials(obj);
   const { wrap, size } = it.level === 'body' || it.level === 'organ' ? { wrap: bodySpace(obj, it), size: null } : normalise(obj);
   // transition: old model swells (zoom in) or shrinks (zoom out) and fades; new one grows from the opposite size
+  stopProcess();
   if (outgoing) { ctx.root.remove(outgoing.g); outgoing = null; }   // a jump during a transition: drop the older model
   if (model) { if (dir) outgoing = { g: model, dir }; else ctx.root.remove(model); }
   model = new THREE.Group(); model.add(wrap); ctx.root.add(model);
   model.userData.dir = dir; tween = dir ? 0 : 1;
   setFade(model, dir ? 0 : 1);
-  cur = it; anim = it.anim || (it.level === 'atom' ? 'spin' : it.level === 'body' || it.level === 'organ' ? 'none' : 'spin');
+  cur = it; anim = hasProcess(it.id) ? 'none' : it.anim || (it.level === 'atom' ? 'spin' : it.level === 'body' || it.level === 'organ' ? 'none' : 'spin');
   picked = null; partLabels = [];
   stack = newStack || (dir > 0 && stack.length ? [...stack, id] : path(id));
   if (location.hash !== hashOf(id)) history.pushState(null, '', hashOf(id));
   ctx.openSheet(false);
   panel(ctx, it);
   frame(ctx, it, wrap);
+  // the real process (a heartbeat, a breath…) runs on the model's own parts
+  if (hasProcess(it.id)) startProcess(it, obj, () => token === goToken && ctx.alive() && cur === it);
 }
 let goToken = 0, partLabels = [], tour = null, stepPlay = null, dimmed = false;
 const STEP_SEC = 7;
@@ -358,14 +362,14 @@ function startSteps(ctx, i, manual = false) {
     nav: { i: tour.i, n: tour.chain.length, prev: () => nextTourStop(ctx, true), next: () => nextTourStop(ctx), lastLabel: 'Finish' }, close: () => { tour = null; stopSteps(ctx); panel(ctx, cur); }, closeLabel: 'End tour' });
 }
 function stopSteps(ctx) {
-  stepPlay = null; undim(); ctx.setPhase(-1); ctx.caption(null);
+  stepPlay = null; undim(); ctx.setPhase(-1); ctx.caption(null); processStep(-1);
   for (const L of cur?.labels || []) if (model) ctx.label(L.text, L.pos, model.children[0]);
   const b = $('playSteps'); if (b) { b.lastChild.textContent = `Play the ${cur.steps?.length || ''} steps`; b.firstChild.textContent = '▶'; }
 }
 function showStep(ctx, i) {
   const st = cur.steps[i]; if (!st) return;
   if (stepPlay) { stepPlay.i = i; stepPlay.t = 0; }
-  ctx.setPhase(i);
+  ctx.setPhase(i); processStep(i);
   const n = cur.steps.length;
   ctx.caption({
     kicker: tour ? `${tour.title} · stop ${tour.i + 1} of ${tour.chain.length} · step ${i + 1} of ${n}` : `How it works · step ${i + 1} of ${n}`,
@@ -389,7 +393,7 @@ function dimTo(ctx, rx, title) {
   ctx.clearLabels();
   if (!rx || !model) { for (const L of cur.labels || []) ctx.label(L.text, L.pos, model.children[0]); return; }
   const hits = [], rest = [];
-  model.traverse(o => { if (o.isMesh || o.isPoints) (rx.test(partText(o)) ? hits : rest).push(o); });
+  model.traverse(o => { if ((o.isMesh || o.isPoints) && !o.userData.keep) (rx.test(partText(o)) ? hits : rest).push(o); });
   if (!hits.length) { for (const L of cur.labels || []) ctx.label(L.text, L.pos, model.children[0]); return; }
   dimmed = true;
   for (const o of rest) {
@@ -541,19 +545,11 @@ const module = {
         else stopSteps(ctx);
       }
     }
+    updateProcess(dt, ctx.state.speed);
     const w = model.children[0];
     if (!w) return;
     if (anim === 'spin' && dt && !(stepPlay && dimmed)) w.rotation.y += dt * 0.15;
     if (anim === 'beat') { const k = 1 + 0.04 * Math.max(0, Math.sin(t * 7.5)) ** 3; w.scale.setScalar(w.userData.s0 ??= w.scale.x); w.scale.multiplyScalar(k); }
-    if (anim === 'contract') {
-      const k = 0.5 - 0.5 * Math.cos(t * 1.4);
-      w.traverse(o => {
-        if (/^actin_left/.test(o.name)) { o.userData.x0 ??= o.position.x; o.position.x = o.userData.x0 + k * 0.12; }
-        if (/^actin_right/.test(o.name)) { o.userData.x0 ??= o.position.x; o.position.x = o.userData.x0 - k * 0.12; }
-        if (/^z_disc/.test(o.name)) { o.userData.zx ??= o.scale.x; o.scale.x = o.userData.zx * (1 - k * 0.12); }
-        if (/^titin/.test(o.name)) { o.userData.sx ??= o.scale.x; o.scale.x = o.userData.sx * (1 - k * 0.2); }
-      });
-    }
     if (anim === 'flow' && dt) w.rotation.y += dt * 0.05;
     if (atomPts && cur?.level === 'atom' && tween >= 1) atomPts.material.opacity = 0.55 + 0.08 * Math.sin(t * 2);
   },
@@ -583,6 +579,6 @@ const module = {
       m.opacity = on ? Math.min(m.userData.op0, 0.35) : m.userData.op0; m.transparent = on || m.userData.tr0; m.depthWrite = !on && !m.userData.tr0;
     });
   },
-  dispose(ctx) { tour = null; stepPlay = null; model = null; outgoing = null; atomPts = null; picked = null; },
+  dispose(ctx) { stopProcess(); tour = null; stepPlay = null; model = null; outgoing = null; atomPts = null; picked = null; },
 };
 export default module;

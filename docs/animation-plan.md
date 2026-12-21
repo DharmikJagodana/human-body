@@ -1,5 +1,15 @@
 # Animating the real processes: model audit and plan
 
+> **Status (December 2026): Phase 0 and Phase 1 are built.** Fifteen models now run their real process: heart, lungs,
+> alveoli, blood vessel, capillary, haemoglobin, heme, ATP synthase, myosin, sarcomere, neuron, synapse,
+> nerve–muscle junction, leg and stomach. The code is in `src/processes/`. Two choices differ from the plan below:
+> - Hinges, flow paths and centrelines are worked out in the app from each model's own geometry, rather than exported
+>   from Blender.
+> - Beating, breathing and churning use transforms and shader squeezes rather than shape keys.
+>
+> That avoided the Draco risk, and the Blender work came down to fixing the arm and leg groups and adding the
+> diaphragm to the lungs. Phases 2 and 3 are still to do.
+
 **Goal:** a step should show the actual process happening, not only highlight the parts involved. For example:
 - the valves open and shut;
 - blood moves through the right chambers;

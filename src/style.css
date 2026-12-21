@@ -299,6 +299,22 @@ body.home-mode .app{display:none}
   .tourgrid{grid-template-columns:1fr}
   .lgrid{grid-template-columns:repeat(2,1fr);gap:10px}
 }
+/* live readout of a running process: what is happening now, how fast, and a trace of the cycle */
+.readout{position:absolute;top:14px;right:70px;width:min(290px,calc(100% - 290px));padding:10px 12px 9px;border-radius:12px;background:rgba(25,22,47,.82);backdrop-filter:blur(8px);border:1px solid var(--rule);pointer-events:none}
+.ro-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;margin:0 0 6px;font:11px/1.3 var(--f-mono);letter-spacing:.02em}
+.ro-name{color:var(--glass)}
+.ro-time{color:var(--eosin)}
+.ro-chart{display:block;width:100%;height:58px}
+.ro-legend{display:flex;flex-wrap:wrap;align-items:center;column-gap:4px;margin:4px 0 0;font:10.5px/1.4 var(--f-mono);color:var(--fog)}
+.ro-legend i{display:inline-block;width:10px;height:2px;margin:0 5px 3px 0;background:var(--c);vertical-align:middle}
+.ro-x{margin-left:auto;opacity:.75}
+.ro-state{margin:6px 0 0;font-size:13.5px;line-height:1.35;color:var(--glass);min-height:1.35em}
+@media (max-width:820px){
+  .readout{top:84px;left:10px;right:60px;width:auto;padding:8px 10px 7px}
+  .ro-chart{height:40px}
+  .ro-legend{display:none}
+  .ro-state{font-size:12.5px;margin-top:4px}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .tstrip{overflow:hidden}
 .tstrip .eye{flex:0 1 52px;width:52px;min-width:26px}
