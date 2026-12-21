@@ -69,7 +69,7 @@ for (const name of ['anatomy', 'cells', 'molecules']) {
 
 // ---------- the static page
 const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
-for (const m of html.matchAll(/<(\w+)([^>]*?)\sdata-i18n(?:=""|\s|>)[^>]*>([^<]*)</g)) add(m[3].trim(), 'index.html');
+for (const m of html.matchAll(/<(\w+)([^>]*)>([^<]*)(?=<)/g)) if (/\sdata-i18n(?=[\s=]|$)/.test(m[2])) add(m[3].trim(), 'index.html');
 for (const m of html.matchAll(/<\w+([^>]*)\sdata-i18n-attr="([^"]+)"[^>]*>/g)) {
   const tag = m[0];
   for (const a of m[2].split(',')) { const v = tag.match(new RegExp(`\\s${a}="([^"]*)"`)); if (v) add(v[1], 'index.html'); }

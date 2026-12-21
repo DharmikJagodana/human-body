@@ -1584,7 +1584,7 @@ O['colon_crypt'] = dict(id='colon_crypt', level='tissue', title='Colon mucosa an
     parent='large_intestine', children=['cell', 'lymphocyte'], anim='spin')
 O['spleen_pulp'] = dict(id='spleen_pulp', level='tissue', title='Spleen: white pulp and red pulp', size='~0.65 mm wide block', scale_m=0.66e-3,
     summary='The spleen filters the blood. In the white pulp, lymphocytes gather around the central arterioles: T cells form a sheath (the PALS), and B cells form follicles that develop germinal centres when fighting an infection. '
-            'A marginal zone rich in B cells and macrophages surrounds the white pulp and samples the blood flowing past. In the red pulp, blood leaves its vessels (into the cords of Billroth) and has to squeeze back in through narrow slits between the rod-like stave cells; old, stiff red cells get stuck and are eaten. '
+            'A marginal zone rich in B cells and macrophages surrounds the white pulp and samples the blood flowing past. In the red pulp, blood leaves its vessels (into the cords of Billroth) and has to squeeze back in through narrow slits between the rod-like stave cells. '
             'Old or stiff red cells cannot get through and are eaten by macrophages.',
     facts=[['~120 days', 'red-cell lifespan before splenic macrophages recycle the cell'], ['~5%', 'of the cardiac output flows through the spleen'],
            ['<1 µm', 'width (~0.5–1 µm) of the slits between stave cells that a ~7.5 µm red cell must squeeze through'], ['~150 g', 'weight of an adult spleen, about fist-sized']],

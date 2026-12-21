@@ -251,6 +251,9 @@ for how to add steps, tours and models. For a science correction, please open an
 
 ## Languages
 
+Available: English and हिन्दी (Hindi, at [`/hi/`](https://human-body.dharmikjagodana.com/hi/), machine-translated).
+Native speakers' corrections to `src/i18n/locales/hi.json` are welcome.
+
 Every word a reader sees comes from one list of places, so a new language is one file. Anatomical part names
 (about 2,000 labels from BodyParts3D) stay in English.
 
@@ -262,7 +265,8 @@ npm run i18n -- --sync                          # after text changes: adds new s
 
 Fill in each empty value in the strings file and keep `{placeholders}` as they are. For a language in another
 script, pass a Noto font as the fourth argument (for example `"Noto Sans Devanagari"`), and `rtl` after it for Arabic
-or Hebrew. A language gets its own pages at `/es/…` straight away, and joins the sitemap once 90% of it is
+or Hebrew; a script with marks above and below the letters also goes in the line-height rule at the end of
+`src/style.css`. A language gets its own pages at `/es/…` straight away, and joins the sitemap once 90% of it is
 translated. First translations may be machine-made and are marked so; corrections from native speakers are
 very welcome by pull request.
 

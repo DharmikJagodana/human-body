@@ -1,1 +1,10 @@
-[]
+[
+  {
+    "code": "hi",
+    "name": "हिन्दी",
+    "english": "Hindi",
+    "dir": "ltr",
+    "machine": true,
+    "font": "Noto Sans Devanagari"
+  }
+]

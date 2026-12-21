@@ -22,7 +22,7 @@
   --glass-c:243 241 255; --fog-c:177 172 207; --shade-c:0 0 0;
   --f-display:"Young Serif",var(--lang-font,Georgia),serif;
   --f-body:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",var(--lang-font,system-ui),sans-serif;
-  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --f-mono:"IBM Plex Mono",var(--lang-font,ui-monospace),Menlo,monospace;
   --top:56px;
   --peek:196px;
   --r:16px;
@@ -376,3 +376,8 @@ kbd{font:500 13px var(--f-mono);padding:2px 7px;border-radius:6px;border:1px sol
 :root[data-theme=light] .lbl span{box-shadow:0 1px 3px rgb(var(--shade-c) / .18)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}}
 @media (max-width:760px){.top .tool.keys{display:none}}
+
+/* Scripts with marks above and below the letters (Devanagari, Bengali, Tamil, Thai…) need taller lines than
+   the Latin display type; add a language's code here when it is added to src/i18n/languages.json */
+:root:lang(hi) :is(.brand,.cap-title,.sheet h1,.facts dt,.hero h1,.hsec h2,.tc-text b,.seo h1,.seo h2,.keyhelp h2){line-height:1.38}
+:root:lang(hi) :is(.rail .mag,.rail li.on .len){line-height:1.35}
