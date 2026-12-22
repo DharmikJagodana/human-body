@@ -8,6 +8,7 @@ import './style.css';
 import { t, N_, num, initI18n, LANGS, getLang } from './i18n/index.js';
 import { parse, langFromPath, upgradeHash, interceptLinks, navigate, inLanguage, href } from './router.js';
 import { isStale, reloadForNewBuild } from './stale.js';
+import { createOrient } from './orient.js';
 
 {
 const $ = id => document.getElementById(id);
@@ -204,6 +205,17 @@ function view(pos, target, instant = false, fit = null) {
   camTween = { p0: camera.position.clone(), t0: controls.target.clone(), p1: home.pos.clone(), t1: home.target.clone(), k: 0 };
 }
 
+// which way the body faces; its letters turn the view to look from that side
+const orient = createOrient({
+  stage: canvas.parentElement, camera,
+  look(dir) {
+    const d = camera.position.distanceTo(controls.target);
+    if (Math.abs(dir.y) > 0.98) dir.z += 0.02;   // straight down the body's axis: lean a hair forward so "up" stays defined
+    const p1 = dir.normalize().multiplyScalar(d).add(controls.target);
+    camTween = { p0: camera.position.clone(), t0: controls.target.clone(), p1, t1: controls.target.clone(), k: reduced ? 1 : 0 };
+  },
+});
+
 // ---------- details sheet
 const state = { playing: true, speed: 1, xray: false, t: 0 };
 let current = null, ctx = null, phaseIdx = -1, phasesList = [];
@@ -384,10 +396,12 @@ async function route() {
     load, loading, label, view, info, facts, phases, describe: text => canvas.setAttribute('aria-label', text), setPhase, headline, caption, sheet, openSheet, find, mk,
     el: { phases: olPhases, facts: dlFacts },
     orbit: controls,
+    orient: o => orient.set(o),
     clearLabels: () => { labels.forEach(L => L.el.remove()); labels = []; },
     alive: () => token === loadToken,
   };
   controls.autoRotate = false;
+  orient.set(null);
   state.t = 0;
   if (import.meta.env.DEV) window.__hb = ctx;
   try {
@@ -420,6 +434,7 @@ function frameLoop() {
     if (camTween.k >= 1) camTween = null;
   }
   controls.update();
+  orient.update();
   if (current && ctx) {
     try {
       current.update?.(state.t, sdt, ctx, dt);

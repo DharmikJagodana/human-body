@@ -74,7 +74,7 @@ and a clear line between learning and medical advice.
 - The lungs label patient's right on the viewer's left, as on an anterior view.
 
 **Missing**
-1. **An orientation marker** (anterior/posterior, patient's left/right, superior/inferior). Once a model is turned,
+1. ✅ **An orientation marker** (anterior/posterior, patient's left/right, superior/inferior). Once a model is turned,
    there is nothing to show which way it faces. Clinicians look for this first.
 2. **Sources per number**: facts such as "~5 L/min at rest" have no citation. One reference per fact, shown in the
    Numbers tab, would make the site citable.
@@ -95,7 +95,7 @@ and a clear line between learning and medical advice.
   320 px in all three languages.
 
 **Missing**
-1. **First-visit hint**: "Drag to turn · Pick a part · ▶ to play the steps", shown once. New visitors don't
+1. ✅ **First-visit hint**: "Drag to turn · Pick a part · ▶ to play the steps", shown once. New visitors don't
    know that the model can be clicked.
 2. **The Parts tab is easy to miss** on organs with walkthroughs, because "How it works" opens first. A
    "Parts (51)" count on the tab would help.

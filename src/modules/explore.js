@@ -203,6 +203,8 @@ async function go(ctx, id, dir = 0, newStack = null, fromTour = false) {
   ctx.openSheet(false);
   panel(ctx, it);
   frame(ctx, it, wrap);
+  ctx.orient(scanned(it) ? wrap : null);   // anatomy is in body space; cells and molecules have no front or back
+  firstHint(ctx, it);
   // the real process (a heartbeat, a breath…) runs on the model's own parts
   const started = hasProcess(it.id) ? startProcess(it, obj, () => token === goToken && ctx.alive() && cur === it, tour?.proc?.[it.id]) : null;
   // a shared link to one part: /explore/heart/?part=Anterior_leaflet_of_mitral_valve
@@ -212,6 +214,35 @@ async function go(ctx, id, dir = 0, newStack = null, fromTour = false) {
   if (i >= 0) Promise.resolve(started).then(() => setTimeout(() => { if (token === goToken && cur === it && ctx.alive()) showPart(ctx, i); }, 400));
 }
 let goToken = 0, partLabels = [], tour = null, stepPlay = null, dimmed = false;
+/** Shown once, on the first model a visitor opens: how to turn it, pick a part, play the steps. */
+let hintEl = null;
+function firstHint(ctx, it) {
+  try { if (localStorage.getItem('hb:hint')) return; } catch { return; }
+  if (hintEl) return;
+  const touch = matchMedia('(pointer: coarse)').matches;
+  const box = el('div', 'hint'); box.setAttribute('role', 'region'); box.setAttribute('aria-labelledby', 'hint-title');
+  const h = el('p', 'hint-title', t('explore.hint_title')); h.id = 'hint-title';
+  const ul = el('ul');
+  const tips = [touch ? N_('explore.hint_turn_touch') : N_('explore.hint_turn_mouse'), touch ? N_('explore.hint_pick_touch') : N_('explore.hint_pick_mouse')];
+  if (it.steps?.length) tips.push(N_('explore.hint_play'));
+  if (scanned(it)) tips.push(N_('explore.hint_orient'));
+  if (!touch) tips.push(N_('explore.hint_keys'));
+  for (const k of tips) ul.append(el('li', '', t(k)));
+  const ok = el('button', 'btn primary', t('explore.hint_ok')); ok.type = 'button';
+  box.append(h, ul, ok);
+  const stage = document.getElementById('stage'), canvas = document.getElementById('gl');
+  const close = () => {
+    if (!hintEl) return;
+    try { localStorage.setItem('hb:hint', '1'); } catch { /* private mode */ }
+    hintEl.remove(); hintEl = null;
+    canvas.removeEventListener('pointerdown', close); removeEventListener('keydown', onKey);
+  };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  ok.addEventListener('click', () => { close(); canvas.focus({ preventScroll: true }); });
+  stage.append(box); hintEl = box;
+  setTimeout(() => { if (hintEl === box) canvas.addEventListener('pointerdown', close); }, 800);   // the reader has started: it has done its job
+  addEventListener('keydown', onKey);
+}
 const STEP_SEC = 7;
 const hashOf = id => href('explore', id);
 const idFromHash = () => { const r = parse(); return r.kind === 'explore' && items[r.id] ? r.id : null; };
@@ -823,6 +854,6 @@ const module = {
       m.opacity = on ? Math.min(m.userData.op0, 0.35) : m.userData.op0; m.transparent = on || m.userData.tr0; m.depthWrite = !on && !m.userData.tr0;
     });
   },
-  dispose(ctx) { stopProcess(); solo = null; partList = []; tour = null; stepPlay = null; model = null; outgoing = null; atomPts = null; picked = null; },
+  dispose(ctx) { hintEl?.remove(); hintEl = null; stopProcess(); solo = null; partList = []; tour = null; stepPlay = null; model = null; outgoing = null; atomPts = null; picked = null; },
 };
 export default module;
