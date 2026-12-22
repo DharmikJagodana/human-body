@@ -230,18 +230,18 @@ function firstHint(ctx, it) {
   for (const k of tips) ul.append(el('li', '', t(k)));
   const ok = el('button', 'btn primary', t('explore.hint_ok')); ok.type = 'button';
   box.append(h, ul, ok);
-  const stage = document.getElementById('stage'), canvas = document.getElementById('gl');
+  const canvas = document.getElementById('gl');
   const close = () => {
     if (!hintEl) return;
     try { localStorage.setItem('hb:hint', '1'); } catch { /* private mode */ }
     hintEl.remove(); hintEl = null;
-    canvas.removeEventListener('pointerdown', close); removeEventListener('keydown', onKey);
+    canvas.removeEventListener('pointerdown', close); removeEventListener('keydown', onKey, true);
   };
-  const onKey = e => { if (e.key === 'Escape') close(); };
+  const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(); } };   // only the hint: not the step card behind it
   ok.addEventListener('click', () => { close(); canvas.focus({ preventScroll: true }); });
-  stage.append(box); hintEl = box;
+  document.getElementById('labels').after(box); hintEl = box;   // straight after the 3D view in keyboard order
   setTimeout(() => { if (hintEl === box) canvas.addEventListener('pointerdown', close); }, 800);   // the reader has started: it has done its job
-  addEventListener('keydown', onKey);
+  addEventListener('keydown', onKey, true);
 }
 const STEP_SEC = 7;
 const hashOf = id => href('explore', id);
@@ -355,7 +355,7 @@ function tourBar(ctx) {
   const bar = el('div', 'tourbar');
   const txt = el('p', 'tb-text'); txt.append(el('span', 'tb-k', t('common.guided_tour')), el('b', '', tx(tour.title)), el('span', 'tb-n', t('explore.stop_i_n', { i: tour.i + 1, n: tour.chain.length })));
   const end = el('button', 'btn ghost', t('explore.end_tour')); end.type = 'button';
-  end.addEventListener('click', () => { tour = null; stopSteps(ctx); panel(ctx, cur); });
+  end.addEventListener('click', () => { stopAddress(0); tour = null; stopSteps(ctx); panel(ctx, cur); });
   bar.append(txt, end);
   return bar;
 }
@@ -411,11 +411,14 @@ function tourCards(ctx) {
 export function startTour(ctx, id) {
   const T = TOURS.find(t => t.id === id); if (!T) return;
   const chain = T.chain.filter(k => items[k]);
+  // a shared link to one stop (/tour/hearing/?stop=3), read before the address is rewritten
+  const asked = parse().kind === 'tour' ? parseInt(new URLSearchParams(location.search).get('stop'), 10) - 1 : NaN;
   record(href('tour', id));   // started from the panel: show (and let people share) the tour's own address
   const back = takePlace();     // reloaded for a new build mid-tour: carry on at the same stop
-  const i = Number.isInteger(back?.tourStop) && back.tourStop < chain.length ? back.tourStop : 0;
+  const want = Number.isInteger(back?.tourStop) ? back.tourStop : asked;
+  const i = Number.isInteger(want) && want > 0 && want < chain.length ? want : 0;
   tour = { ...T, chain, i };
-  rememberPlace({ tourStop: i });
+  rememberPlace({ tourStop: i }); stopAddress(i);
   go(ctx, chain[i], 0, chain.slice(0, i + 1), true).then(() => tourStop(ctx));
 }
 function nextTourStop(ctx, back = false) {
@@ -423,12 +426,19 @@ function nextTourStop(ctx, back = false) {
   tour.i += back ? -1 : 1;
   if (tour.i < 0) { tour.i = 0; return; }
   if (tour.i >= tour.chain.length) {
-    const done = tour; tour = null; stepPlay = null; undim(); panel(ctx, cur);
+    stopAddress(0); const done = tour; tour = null; stepPlay = null; undim(); panel(ctx, cur);
     ctx.caption({ kicker: t('explore.tour_complete'), title: tx(done.title), text: t('explore.you_went_whole_body_down'), close: () => ctx.caption(null) });
     return;
   }
-  rememberPlace({ tourStop: tour.i });
+  rememberPlace({ tourStop: tour.i }); stopAddress(tour.i);
   go(ctx, tour.chain[tour.i], back ? -1 : 1, tour.chain.slice(0, tour.i + 1), true).then(() => tourStop(ctx));
+}
+/** The stop of a tour goes in its address (?stop=3, counted from 1), so a teacher can link to it. */
+function stopAddress(i) {
+  if (parse().kind !== 'tour') return;
+  const u = new URL(location.href);
+  if (i > 0) u.searchParams.set('stop', String(i + 1)); else u.searchParams.delete('stop');
+  if (u.href !== location.href) history.replaceState(history.state, '', u);
 }
 /** A story tour tells what happens at each stop (the model's own animation plays meanwhile); other tours walk its steps. */
 const STORY_SEC = 14;
@@ -439,7 +449,7 @@ function tourStop(ctx) {
   ctx.openSheet(false);
   ctx.caption({ kicker: t('explore.tour_stop_i_n', { tour: tx(tour.title), i: tour.i + 1, n: tour.chain.length }), title: tr(cur, 'title'), text: tx(s),
     nav: { i: tour.i, n: tour.chain.length, prev: () => nextTourStop(ctx, true), next: () => nextTourStop(ctx), lastLabel: t('explore.finish') },
-    close: () => { tour = null; stopSteps(ctx); panel(ctx, cur); }, closeLabel: t('explore.end_tour') });
+    close: () => { stopAddress(0); tour = null; stopSteps(ctx); panel(ctx, cur); }, closeLabel: t('explore.end_tour') });
 }
 function startSteps(ctx, i, manual = false) {
   if (manual && tour) { tour = null; panel(ctx, cur); }

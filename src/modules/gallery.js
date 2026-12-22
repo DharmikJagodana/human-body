@@ -34,7 +34,15 @@ const img = (it, thumbs) => {
 };
 const sizeOf = it => it.scale_m ? sizeText(it.scale_m).replace(/^~/, '') : tr(it, 'size').replace(/^~/, '');
 
+/** The tab title follows the section the address names, as the prerendered page has it. */
+function setTitle() {
+  const k = parse().kind;
+  document.title = k === 'tours' ? t('common.name_human_body_explorer', { name: t('common.guided_tours') })
+    : k === 'library' ? t('common.name_human_body_explorer', { name: t('common.library') })
+    : t('common.human_body_explorer_whole_body');
+}
 function scrollTo(target) {
+  setTitle();
   const h = parse().kind;
   const sec = h === 'tours' || h === 'library' ? view?.querySelector('#' + h) : null;
   if (sec) sec.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -47,7 +55,7 @@ const module = {
     const { items, thumbs } = await loadCatalog();
     if (!ctx.alive()) return;
     document.body.classList.add('home-mode');
-    document.title = t('common.human_body_explorer_whole_body');
+    setTitle();
     view = el('main', 'home'); view.id = 'homeView';   // the page's main landmark while the explorer is hidden
     document.querySelector('main.app').after(view);
 

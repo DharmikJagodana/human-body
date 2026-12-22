@@ -662,5 +662,8 @@
  "orient.right": "patient's right",
  "orient.s": "S",
  "orient.view_from": "View from the {side}",
- "explore.parts_tab_n": "Parts, {n}"
+ "explore.parts_tab_n": "Parts, {n}",
+ "page.labels_on_model": "Labels on the model",
+ "page.present": "Present: full screen",
+ "app.presentation_keys": "Present full screen (Page Down / Page Up step through, Esc leaves)"
 }

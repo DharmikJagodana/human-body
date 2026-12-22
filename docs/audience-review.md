@@ -56,11 +56,11 @@ and a clear line between learning and medical advice.
 - ✅ Links to a single part (above), so a worksheet can say "open this link and step through the valves".
 
 **Missing**
-1. **A presentation mode**: full screen, larger captions, the side panel hidden, and arrow keys to step. Most of the
+1. ✅ **A presentation mode**: full screen, larger captions, the side panel hidden, and arrow keys to step. Most of the
    pieces exist: the keyboard shortcuts and the caption ‹ ›.
 2. **Learning objectives per tour** ("By the end you can explain…"), and a printable sheet per tour with its stops and
    questions.
-3. **Links to a step in a tour** (`/tour/hearing/?stop=3`), like the part links.
+3. ✅ **Links to a step in a tour** (`/tour/hearing/?stop=3`), like the part links.
 
 ## Doctor
 
@@ -112,8 +112,8 @@ and a clear line between learning and medical advice.
 - Pause button and speed control (WCAG 2.2.2), and reduced motion respected (CSS, and the animation runs at half speed).
 
 **To improve**
-1. Touch targets: the theme and control buttons are 38 px; 44 px is the AAA and platform guideline.
-2. The organ labels on the model are not in the accessibility tree. The Parts tab gives the same names, but the labels
+1. ✅ Touch targets: the theme and control buttons are 38 px; 44 px is the AAA and platform guideline.
+2. ✅ The organ labels on the model are not in the accessibility tree. The Parts tab gives the same names, but the labels
    could be listed for screen readers too.
 
 ## Frontend

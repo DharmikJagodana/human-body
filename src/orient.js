@@ -28,7 +28,22 @@ export function createOrient({ stage, camera, look }) {
     b.addEventListener('click', () => { if (obj) look(v.fromArray(s.dir).applyQuaternion(obj.getWorldQuaternion(qObj)).clone()); });
     box.append(b); return b;
   });
-  stage.append(box);
+  // one Tab stop for the six letters; the arrow keys move between them
+  let focusI = 0;
+  const rove = i => { focusI = i; btns.forEach((b, j) => { b.tabIndex = j === i ? 0 : -1; }); };
+  box.addEventListener('keydown', e => {
+    const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    let i = focusI;
+    for (let k = 0; k < 6; k++) { i = (i + d + 6) % 6; if (!btns[i].hidden) break; }
+    rove(i); btns[i].focus();
+  });
+  btns.forEach((b, i) => b.addEventListener('focus', () => rove(i)));
+  rove(0);
+  // go in right after the 3D view, so the keyboard reaches it with the other view controls
+  const tools = stage.querySelector('.tools');
+  tools ? tools.after(box) : stage.append(box);
   let obj = null, last = '';
   function text() {   // the words follow the language
     box.setAttribute('aria-label', t('orient.group'));
@@ -59,6 +74,7 @@ export function createOrient({ stage, camera, look }) {
         b.classList.toggle('far', near < -0.35);            // pointing away: dimmed, as it is behind
         lines[i].classList.toggle('far', near < -0.35);
         b.hidden = near < 0 && Math.hypot(x, y) < 0.45;     // straight away from you: hidden behind its opposite
+        if (b.hidden && focusI === i) rove(SIDES.findIndex((_, j) => j !== i && !btns[j].hidden));
       });
     },
   };

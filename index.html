@@ -41,7 +41,7 @@
 <main class="app">
   <section class="stage" id="stage" aria-label="3D view" data-i18n-attr="aria-label:page.3d_view">
     <canvas id="gl"></canvas>
-    <div id="labels"></div>
+    <div id="labels" role="list" aria-label="Labels on the model" data-i18n-attr="aria-label:page.labels_on_model"></div>
     <ol class="rail" id="rail" aria-label="Magnification" data-i18n-attr="aria-label:page.magnification"></ol>
     <div class="tools" role="toolbar" aria-label="View controls" data-i18n-attr="aria-label:page.view_controls">
       <button id="play" type="button" class="tool" aria-label="Pause motion" title="Pause motion" data-i18n-attr="aria-label:common.pause_motion,title:common.pause_motion"><svg viewBox="0 0 24 24"><path class="i-pause" d="M8 5v14M16 5v14"/><path class="i-play" d="M7 5l12 7-12 7z"/></svg></button>
@@ -49,6 +49,7 @@
       <button id="xray" type="button" class="tool" aria-pressed="false" aria-label="X-ray" title="X-ray: see through" data-i18n-attr="aria-label:page.x_ray,title:common.x_ray_see_through"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16" opacity=".5"/></svg></button>
       <button id="labelsBtn" type="button" class="tool" aria-pressed="true" aria-label="Labels" title="Labels" data-i18n-attr="aria-label:page.labels,title:page.labels"><svg viewBox="0 0 24 24"><path d="M4 7h10l5 5-5 5H4z"/><circle cx="8" cy="12" r="1.2"/></svg></button>
       <button id="resetView" type="button" class="tool" aria-label="Reset view" title="Reset view" data-i18n-attr="aria-label:page.reset_view,title:page.reset_view"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button>
+      <button id="presentBtn" type="button" class="tool" aria-pressed="false" aria-label="Present: full screen" title="Present: full screen" data-i18n-attr="aria-label:page.present,title:page.present"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
     </div>
     <div class="readout" id="readout" hidden></div>
     <div class="caption" id="caption" hidden aria-live="polite"></div>

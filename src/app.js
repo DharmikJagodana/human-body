@@ -152,6 +152,7 @@ let showLabels = true;
 function label(textStr, pos, obj = null, { link = null, onClick = null, cls = '' } = {}) {
   const el = document.createElement('div');
   el.className = 'lbl hide ' + cls + (link || onClick ? ' link' : '');   // hidden until first placed, so it never flashes at the corner
+  el.setAttribute('role', 'listitem');
   const dotEl = document.createElement('i');
   const span = document.createElement('span'); span.textContent = textStr;
   el.append(dotEl, span);
@@ -348,6 +349,17 @@ $('labelsBtn').addEventListener('click', () => {
   showLabels = !showLabels; $('labelsBtn').setAttribute('aria-pressed', String(showLabels));
 });
 $('resetView').addEventListener('click', () => view(home.pos.toArray(), home.target.toArray()));
+// presentation: full screen, the model and its captions only, larger type, for a class or a patient
+function setPresent(on) {
+  document.body.classList.toggle('present', on);
+  $('presentBtn').setAttribute('aria-pressed', String(on));
+  const fs = document.fullscreenElement;
+  if (on && !fs && document.fullscreenEnabled) document.documentElement.requestFullscreen().catch(() => {});
+  if (!on && fs) document.exitFullscreen().catch(() => {});
+  resize();
+}
+$('presentBtn').addEventListener('click', () => setPresent(!document.body.classList.contains('present')));
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('present')) setPresent(false); });
 if (reduced) setSpeed(0.5);
 
 // picking
@@ -371,6 +383,7 @@ async function route() {
   const first = !routed; routed = true;
   const key = parse().kind;
   const mod = ROUTES[key];
+  if (mod !== 'explore' && document.body.classList.contains('present')) setPresent(false);   // nothing to present on the home page
   for (const a of document.querySelectorAll('#nav a')) {
     const on = a.dataset.key === (key === 'tour' ? 'explore' : key);
     a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -470,7 +483,7 @@ const KEYS = [
   [['←', '→', '↑', '↓'], N_('app.turn_model_3d_view_must')],
   [['+', '−'], N_('app.zoom_in_out')],
   [['K'], N_('app.pause_play_motion')], [['S'], N_('app.change_speed')], [[',', '.'], N_('app.previous_next_phase')], [['X'], N_('common.x_ray_see_through')], [['L'], N_('app.show_hide_labels')],
-  [['R'], N_('app.reset_view')], [['[', ']'], N_('app.previous_next_step')], [['/'], N_('app.search')], [['T'], N_('app.light_dark_theme')],
+  [['R'], N_('app.reset_view')], [['P'], N_('app.presentation_keys')], [['[', ']'], N_('app.previous_next_step')], [['/'], N_('app.search')], [['T'], N_('app.light_dark_theme')],
   [[N_('app.esc')], N_('app.close_step_card_details')], [['?'], N_('app.show_these_shortcuts')],
 ];
 let keyDialog = null;
@@ -511,6 +524,7 @@ addEventListener('keydown', e => {
   const tag = e.target.tagName, typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target.isContentEditable;
   if (e.key === 'Escape') {
     if (typing && e.target.value) return;   // the search box clears itself first
+    if (document.body.classList.contains('present')) { setPresent(false); e.preventDefault(); return; }   // Esc leaves the presentation before it closes anything in it
     const x = $('caption').querySelector('[data-k=x]');
     if (!$('caption').hidden && x) { x.click(); e.preventDefault(); }
     else if ($('panel').classList.contains('open')) { openSheet(false); $('grab').focus(); e.preventDefault(); }
@@ -526,7 +540,11 @@ addEventListener('keydown', e => {
       if (s) { e.preventDefault(); if (explore) openSheet(true); s.focus(); } break; }
     default:
       if (!explore) return;
-      if (e.key === 'k' || e.key === 'K') press('play');
+      if (e.key === 'p' || e.key === 'P') press('presentBtn');
+      else if (document.body.classList.contains('present') && (e.key === 'PageDown' || e.key === 'PageUp')) {   // a presentation clicker
+        const b = $('caption').querySelector(e.key === 'PageUp' ? '[data-k=prev]' : '[data-k=next]'); if (b && !b.disabled) { e.preventDefault(); e.stopPropagation(); b.click(); }
+      }
+      else if (e.key === 'k' || e.key === 'K') press('play');
       else if (e.key === 's' || e.key === 'S') press('speed');
       else if (e.key === 'x' || e.key === 'X') press('xray');
       else if (e.key === 'l' || e.key === 'L') press('labelsBtn');
