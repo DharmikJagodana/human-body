@@ -68,6 +68,8 @@ h1,h2,h3{font-weight:400;margin:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--edge);background:var(--raised);font-size:14px;text-align:left}
 .chip:hover{border-color:var(--haem)}
+.parts-intro{margin:4px 0 12px;color:var(--fog);font-size:14px;line-height:1.5}
+.partgroup .xhead{margin-top:18px}
 .chip[aria-pressed=true]{background:var(--glass);color:var(--night);border-color:var(--glass)}
 
 /* ---------- explorer layout */

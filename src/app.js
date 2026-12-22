@@ -249,7 +249,7 @@ function caption(c) {
     const { i, n } = c.nav;
     const prev = btn('‹', t('app.previous_step'), c.nav.prev, '', 'prev'); prev.disabled = i <= 0;
     const dots = mk('span', 'cap-dots'); dots.setAttribute('aria-hidden', 'true');
-    for (let k = 0; k < n; k++) dots.append(mk('i', k === i ? 'on' : k < i ? 'past' : ''));
+    if (n <= 12) for (let k = 0; k < n; k++) dots.append(mk('i', k === i ? 'on' : k < i ? 'past' : ''));   // a long run (parts) says "3 of 51" in its text instead
     const last = c.nav.lastLabel || t('common.done');
     row.append(prev, dots, btn(i >= n - 1 ? last : '›', i >= n - 1 ? last : t('app.next_step'), c.nav.next, i >= n - 1 ? 'wide' : '', 'next'));
   }

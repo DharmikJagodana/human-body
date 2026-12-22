@@ -222,9 +222,20 @@ function bodySpace(obj, it) {
   } else obj.position.y = -0.85;
   return g;
 }
+/** The box of the model's own meshes, leaving out what an animation added (light rays, particles). */
+function modelBox(wrap) {
+  const b = new THREE.Box3();
+  wrap.updateWorldMatrix(true, true);
+  wrap.traverse(o => {
+    if (!(o.isMesh || o.isPoints || o.isLine)) return;
+    for (let x = o; x && x !== wrap; x = x.parent) if (x.userData.keep) return;
+    b.expandByObject(o);
+  });
+  return b.isEmpty() ? new THREE.Box3().setFromObject(wrap) : b;
+}
 function frame(ctx, it, wrap) {
   if (it.level === 'atom') { ctx.view([0.5, 0.35, 1], [0, 0, 0], false, [1.5, 1.5]); return; }
-  const b = new THREE.Box3().setFromObject(wrap), s = new THREE.Vector3(); b.getSize(s);
+  const b = modelBox(wrap), s = new THREE.Vector3(); b.getSize(s);
   const vr = tour?.proc?.[it.id], vw = (vr && VIEWS[it.id + ':' + vr]) || VIEWS[it.id];   // a model whose animation needs another angle, or room in front (the eye's light path)
   if (vw?.grow) { b.max.x += s.x * vw.grow[0]; b.max.y += s.y * vw.grow[1]; b.max.z += s.z * vw.grow[2]; b.getSize(s); }
   if (vw?.part) {   // frame only part of the model: [[x0, x1], [y0, y1], [z0, z1]] as fractions of its box
@@ -334,18 +345,10 @@ function panel(ctx, it) {
   }
   const closer = [];
   if (it.children.length) closer.push(el('h3', 'xhead', t(it.level === 'body' ? 'explore.pick_organ_look_inside' : 'explore.zoom_in')), zoomCards(ctx, it.children));
-  if (scanned(it) && it.level === 'organ') closer.push(el('h3', 'xhead', t('explore.find_part')), searchBox(ctx, it.parts));
-  if (it.parts?.length && !(scanned(it) && it.level === 'organ')) {
-    const list = el('div', 'chips');
-    for (const p of it.parts) {
-      const b = el('button', 'chip', p.text ? tx(p.text) : p.label || p.name); b.type = 'button';
-      b.addEventListener('click', () => { highlight(ctx, p.name || p); ctx.openSheet(false); });
-      list.append(b);
-    }
-    closer.push(el('h3', 'xhead', t('explore.parts_tap_model')), list);
-  }
+  partList = buildPartList(it); solo = null;
   const tabs = [
     { id: 'steps', label: t('explore.how_works'), nodes: it.steps?.length ? [ctx.el.phases] : [] },
+    { id: 'parts', label: t('explore.parts_tab'), nodes: partsTab(ctx) },
     { id: 'closer', label: t(it.level === 'body' ? 'common.organs' : 'explore.look_closer'), nodes: closer },
   ];
   if (it.level === 'body') tabs.push({ id: 'systems', label: t('explore.systems'), nodes: bodyControls(ctx) }, { id: 'tours', label: t('common.tours'), nodes: tourCards(ctx) });
@@ -439,25 +442,34 @@ function partText(o) {
   return out;
 }
 function dimTo(ctx, rx, title) {
-  clearPick(); undim();
+  clearPick(); undim(); solo = null;
   ctx.clearLabels();
   if (!rx || !model) { if (model) showLabels(ctx, false); return; }
   const hits = [], rest = [];
   model.traverse(o => { if ((o.isMesh || o.isPoints) && !o.userData.keep) (rx.test(partText(o)) ? hits : rest).push(o); });
   if (!hits.length) { showLabels(ctx, false); return; }
+  ghost(hits, rest);
+  const b = new THREE.Box3(); hits.forEach(o => b.expandByObject(o));
+  const c = new THREE.Vector3(); b.getCenter(c);
+  ctx.label(title, c, null, { cls: 'pick' });
+}
+/** Fade `rest` to a ghost and tint `hits` (restored by undim). */
+function ghost(hits, rest, fade = 0.12, tint = 0x2a4f9a, glow = 0.6, solid = 0) {
   dimmed = true;
   for (const o of rest) {
     const m = o.material; if (!m) continue;
     m.userData.dim0 ??= { op: m.opacity, tr: m.transparent, dw: m.depthWrite };
-    m.opacity = Math.min(m.opacity, 0.12); m.transparent = true; m.depthWrite = false;
+    m.opacity = Math.min(m.opacity, fade); m.transparent = true; m.depthWrite = false;
   }
   for (const o of hits) {
-    const m = o.material; if (!m?.emissive) continue;
-    m.userData.em1 ??= m.emissive.clone(); m.emissive.set(0x2a4f9a); m.emissiveIntensity = 0.6;
+    const m = o.material; if (!m) continue;
+    if (solid && m.opacity < solid) {   // a clear part (the lens, a cavity) must not vanish when it is the one shown
+      m.userData.dim0 ??= { op: m.opacity, tr: m.transparent, dw: m.depthWrite };
+      m.opacity = solid;
+    }
+    if (!m.emissive) continue;
+    m.userData.em1 ??= m.emissive.clone(); m.emissive.set(tint); m.emissiveIntensity = glow;
   }
-  const b = new THREE.Box3(); hits.forEach(o => b.expandByObject(o));
-  const c = new THREE.Vector3(); b.getCenter(c);
-  ctx.label(title, c, null, { cls: 'pick' });
 }
 function undim() {
   if (!model) return;
@@ -559,6 +571,123 @@ function highlight(ctx, name, focus = false) {
     ctx.view(c.clone().add(d.multiplyScalar(r)).toArray(), c.toArray());
   }
 }
+// ------------------------------------------------------------ parts, one at a time
+// Every model has a Parts tab. Picking a part there or on the model shows it on its own: the rest fades
+// to a ghost, the model's animation keeps running, and ‹ › step through the parts in order.
+// Scanned organs have up to ~160 distinct parts, so they are grouped by kind; the first group that matches wins.
+const GROUPS = [
+  ['valves', N_('explore.group_valves'), l => /valve|leaflet|cusp|papillary/i.test(l)],
+  ['chambers', N_('explore.group_chambers'), l => /atrium|cavity of|wall of/i.test(l)],
+  ['nerves', N_('explore.group_nerves'), l => /nerve|optic tract|chiasm/i.test(l)],
+  ['ligaments', N_('explore.group_ligaments'), l => /ligament|membrane|retinaculum|conus elasticus|tendon|tract\b/i.test(l)],
+  ['muscles', N_('explore.group_muscles'), (l, s) => s === 'muscles' || /flexor|extensor|abductor|adductor|crico-arytenoid|thyro-arytenoid|arytenoid$|vocalis|aryepiglotticus/i.test(l)],
+  ['cortex', N_('explore.group_cortex'), (l, s) => s === 'nervous' && /gyrus|lobe\b|lobule|insula/i.test(l)],
+  ['fluid', N_('explore.group_fluid'), (l, s) => s === 'nervous' && /ventricle|aqueduct|central canal|foramen|choroid plexus/i.test(l)],
+  ['cartilage', N_('explore.group_cartilage'), l => /cartilage|epiglottis/i.test(l)],
+  ['teeth', N_('explore.group_teeth'), l => /tooth/i.test(l)],
+  ['bones', N_('explore.group_bones'), (l, s) => s === 'skeleton' || /\bbone\b|phalanx|vomer|ethmoid|mandible|maxilla/i.test(l)],
+  ['veins', N_('explore.group_veins'), (l, s) => s === 'veins' || /\bveins?\b|venous|vena cava|coronary sinus/i.test(l)],
+  ['arteries', N_('explore.group_arteries'), (l, s) => s === 'arteries' || /arter|aorta|pulmonary trunk|\barch\b|\bbranch\b|\btrunk\b/i.test(l)],
+  ['airways', N_('explore.group_airways'), l => /trachea|bronch/i.test(l)],
+  ['ducts', N_('explore.group_ducts'), l => /\bduct|biliary|\bureter\b|urethra|canalicul|lacrimal (sac|lake)/i.test(l)],
+];
+const MAIN = N_('explore.group_structures');
+let partList = [], solo = null, byPart = null;
+const sortKey = l => l.replace(/^(left|right) /i, '').toLowerCase();
+/** The model's parts as [{ label, names: Set, group }]: one entry per distinct name, grouped and sorted. */
+function buildPartList(it) {
+  if (it.level === 'body' || !it.parts?.length) return [];
+  if (!scanned(it)) return it.parts.map(p => ({ label: p.text ? tx(p.text) : p.label || p.name || p, names: new Set([p.name || p]), group: null }));
+  byPart ??= new Map(partsIndex.map(p => [p.name, p]));
+  const m = new Map();
+  for (const n of it.parts) {
+    const p = byPart.get(n); if (!p) continue;
+    if (!m.has(p.label)) m.set(p.label, { label: p.label, names: new Set(), group: (GROUPS.find(g => g[2](p.label, p.system)) || [null, MAIN])[1] });
+    m.get(p.label).names.add(n);
+  }
+  const order = [MAIN, ...GROUPS.map(g => g[1])];
+  return [...m.values()].sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group) || sortKey(a.label).localeCompare(sortKey(b.label)) || a.label.localeCompare(b.label));
+}
+function partsTab(ctx) {
+  if (!partList.length) return [];
+  const intro = el('p', 'parts-intro', t('explore.parts_intro'));
+  const lists = el('div', 'partgroups');
+  let head, row = null;   // undefined, so the first part always opens a section (ungrouped parts have group null)
+  partList.forEach((e, i) => {
+    if (e.group !== head) {
+      head = e.group;
+      const sec = el('section', 'partgroup');
+      if (head) sec.append(el('h3', 'xhead', t(head) + ' · ' + num(partList.filter(x => x.group === head).length)));
+      row = el('div', 'chips'); sec.append(row); lists.append(sec);
+    }
+    const b = el('button', 'chip', e.label); b.type = 'button'; b.dataset.i = i; b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', () => { ctx.openSheet(false); showPart(ctx, i); });
+    row.append(b);
+  });
+  const out = [intro];
+  if (partList.length > 12) {   // long lists get a filter
+    const inp = el('input'); inp.type = 'search'; inp.placeholder = t('explore.filter_parts'); inp.setAttribute('aria-label', t('explore.filter_parts'));
+    inp.className = 'partfilter';
+    inp.addEventListener('input', () => {
+      const q = inp.value.trim().toLowerCase();
+      for (const sec of lists.children) {
+        let any = false;
+        for (const b of sec.querySelectorAll('.chip')) { const on = !q || b.textContent.toLowerCase().includes(q); b.hidden = !on; any ||= on; }
+        sec.hidden = !any;
+      }
+    });
+    out.push(el('div', 'search')); out[1].append(inp);
+  }
+  out.push(lists);
+  return out;
+}
+/** Show part i on its own (the animation keeps running). */
+function showPart(ctx, i) {
+  const e = partList[i]; if (!e || !model) return;
+  clearPick(); undim(); ctx.clearLabels();
+  const hits = [], rest = [];
+  const flow = [];   // the animation's particles: kept, but dimmed so the part stands out
+  model.traverse(o => {
+    if (!(o.isMesh || o.isPoints)) return;
+    if (o.userData.keep || o.isInstancedMesh) { flow.push(o); return; }
+    let x = o, on = false;
+    while (x && x !== model) { if (e.names.has(x.name) || e.names.has(x.userData?.name)) { on = true; break; } x = x.parent; }
+    (on ? hits : rest).push(o);
+  });
+  if (!hits.length) return;
+  solo = i;
+  ghost(hits, rest, rest.length > 40 ? 0.025 : 0.07, 0x3a6dff, 0.45, 0.7);   // many overlapping ghosts add up to a haze
+  ghost([], flow, 0.3);
+  const b = new THREE.Box3(); hits.forEach(o => b.expandByObject(o));
+  const c = new THREE.Vector3(), sz = new THREE.Vector3(); b.getCenter(c); b.getSize(sz);
+  ctx.label(e.label, c, null, { cls: 'pick' });
+  // bring it closer, but never so close that the rest of the model is lost
+  const all = b.clone(); rest.forEach(o => all.expandByObject(o));   // the model's own parts, not the animation's rays and particles
+  const ms = all.getSize(new THREE.Vector3());
+  const d = ctx.camera.position.clone().sub(ctx.orbit.target);
+  if (d.lengthSq() < 1e-12) d.set(0.45, 0.25, 1);   // the camera has not been placed yet
+  d.normalize();
+  ctx.view(c.clone().add(d).toArray(), c.toArray(), false,
+    [Math.max(Math.max(sz.x, sz.z) * 1.8, Math.max(ms.x, ms.z) * 0.4), Math.max(sz.y * 1.8, ms.y * 0.4)]);
+  const n = partList.length;
+  ctx.caption({
+    kicker: [tr(cur, 'title'), e.group && t(e.group)].filter(Boolean).join(' · '),
+    title: e.label, text: t('explore.part_i_of_n', { i: num(i + 1), n: num(n) }),
+    nav: { i, n, prev: () => showPart(ctx, i - 1), next: () => (i < n - 1 ? showPart(ctx, i + 1) : endSolo(ctx)), lastLabel: t('explore.show_all') },
+    close: () => endSolo(ctx), closeLabel: t('explore.show_all'),
+  });
+  for (const btn of document.querySelectorAll('.partgroups .chip')) btn.setAttribute('aria-pressed', String(+btn.dataset.i === i));
+}
+/** Back to the whole model, and to whatever was playing. */
+function endSolo(ctx) {
+  if (solo == null) return;
+  solo = null; undim(); ctx.clearLabels();
+  for (const btn of document.querySelectorAll('.partgroups .chip[aria-pressed=true]')) btn.setAttribute('aria-pressed', 'false');
+  if (model) frame(ctx, cur, model.children[0]);
+  if (stepPlay?.n) showStep(ctx, stepPlay.i);
+  else if (stepPlay && tour) tourStop(ctx);
+  else { ctx.caption(null); showLabels(ctx, false); }
+}
 function clearPick() {
   for (const m of picked || []) { if (m.userData.em0) m.material.emissive.copy(m.userData.em0); m.material.emissiveIntensity = 1; }
   picked = null;
@@ -594,7 +723,7 @@ const module = {
         if (st) dimTo(ctx, st[2], st[0]);
       }
     }
-    if (stepPlay && tween >= 1) {
+    if (stepPlay && tween >= 1 && solo == null) {   // paused while a part is shown on its own
       stepPlay.t += dt;
       const dur = stepPlay.dur || (stepPlay.n ? STEP_SEC : 6);
       if (stepPlay.t > dur) {
@@ -607,7 +736,7 @@ const module = {
     updateProcess(dt, ctx.state.speed);
     const w = model.children[0];
     if (!w) return;
-    if (anim === 'spin' && dt && !(stepPlay && dimmed)) w.rotation.y += dt * 0.15;
+    if (anim === 'spin' && dt && !(stepPlay && dimmed) && solo == null) w.rotation.y += dt * 0.15;
     if (anim === 'beat') { const k = 1 + 0.04 * Math.max(0, Math.sin(t * 7.5)) ** 3; w.scale.setScalar(w.userData.s0 ??= w.scale.x); w.scale.multiplyScalar(k); }
     if (anim === 'flow' && dt) w.rotation.y += dt * 0.05;
     if (atomPts && cur?.level === 'atom' && tween >= 1) atomPts.material.opacity = 0.55 + 0.08 * Math.sin(t * 2);
@@ -621,13 +750,15 @@ const module = {
     if (i >= 0) go(ctx, id, -1, stack.slice(0, i + 1)); else go(ctx, id, stack.length && items[stack.at(-1)]?.children.includes(id) ? 1 : 0);
   },
   pick(obj, ctx) {
-    if (!obj || !cur) { clearPick(); ctx.clearLabels(); if (cur && model) showLabels(ctx, false); if (!stepPlay) ctx.caption(null); return; }
+    if (!obj || !cur) { if (solo != null) return endSolo(ctx); clearPick(); ctx.clearLabels(); if (cur && model) showLabels(ctx, false); if (!stepPlay) ctx.caption(null); return; }
     let x = obj, name = null;
     while (x && x !== model) {
       if (x.userData?.label || cur.parts?.some(p => (p.name || p) === x.name)) { name = x.name; break; }
       x = x.parent;
     }
-    if (name) highlight(ctx, name);
+    if (!name) return;
+    const i = partList.findIndex(e => e.names.has(name));
+    if (i >= 0) showPart(ctx, i); else highlight(ctx, name);
   },
   xray(on, ctx) {
     model?.traverse(o => {
@@ -638,6 +769,6 @@ const module = {
       m.opacity = on ? Math.min(m.userData.op0, 0.35) : m.userData.op0; m.transparent = on || m.userData.tr0; m.depthWrite = !on && !m.userData.tr0;
     });
   },
-  dispose(ctx) { stopProcess(); tour = null; stepPlay = null; model = null; outgoing = null; atomPts = null; picked = null; },
+  dispose(ctx) { stopProcess(); solo = null; partList = []; tour = null; stepPlay = null; model = null; outgoing = null; atomPts = null; picked = null; },
 };
 export default module;
