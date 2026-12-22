@@ -124,8 +124,9 @@ and a clear line between learning and medical advice.
 - Models are Draco-compressed (31 MB for all 69; one model at a time, the largest 2.4 MB).
 
 **To improve**
-1. The main bundle is 830 KB (222 KB gzipped), most of it three.js. The home page loads it even though it shows no
-   3D view: loading three.js only on explore and tour pages would speed up the first visit, especially on phones.
+1. ✅ The main bundle was 830 KB (222 KB gzipped), most of it three.js, and the home page loaded it with no 3D view.
+   Now the 3D view (src/stage.js) loads only on explore and tour pages: the main bundle is 69 KB (25 KB gzipped),
+   and the home page fetches three.js in idle time (not with Save-Data on) so opening a model stays quick.
 2. Each language file (~72 KB gzipped) loads whole; it could be split by page.
 
 ---
@@ -138,4 +139,4 @@ and a clear line between learning and medical advice.
 4. Presentation mode and `?stop=` links for tours (teachers; medium).
 5. "When it goes wrong" for the 16 organs, with clinical review (patients; large, content).
 6. Sources per number (doctors; medium, content).
-7. Load three.js only where it is used (frontend; small).
+7. ✅ Load three.js only where it is used (frontend; small).

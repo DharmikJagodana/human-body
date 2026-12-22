@@ -1,0 +1,198 @@
+// The 3D view: renderer, lights, camera, model loading, labels on the model, picking and the frame loop.
+// Loaded only when a page needs a model (explore and tours), so the home page and the library open without three.js.
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { navigate } from './router.js';
+import { createOrient } from './orient.js';
+
+/**
+ * @param {{canvas: HTMLCanvasElement, labelLayer: HTMLElement, reduced: boolean, ui: {showLabels: boolean},
+ *   progress: object, showProgress: () => void, onFrame: (dt: number) => void, onPick: (ray: THREE.Raycaster) => void,
+ *   onSpace: () => void}} o
+ */
+export function createStage({ canvas, labelLayer, reduced, ui, progress, showProgress, onFrame, onPick, onSpace }) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setClearColor(0x000000, 0);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.55;
+  scene.add(new THREE.HemisphereLight(0xdcecff, 0x2a1c1c, 0.8));
+  const key = new THREE.DirectionalLight(0xffffff, 2.0); key.position.set(-2, 4, 3); scene.add(key);
+  const rim = new THREE.DirectionalLight(0x9fd0ff, 1.2); rim.position.set(3, 1, -4); scene.add(rim);
+
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.01, 100);
+  const controls = new OrbitControls(camera, canvas);
+  controls.enableDamping = true; controls.dampingFactor = 0.08;
+
+  function resize() {
+    const r = canvas.parentElement.getBoundingClientRect();
+    renderer.setSize(r.width, r.height, false);
+    camera.aspect = r.width / Math.max(1, r.height);
+    camera.updateProjectionMatrix();
+    if (lastFit) view(lastFit.pos, lastFit.target, true, lastFit.fit);
+  }
+  new ResizeObserver(resize).observe(canvas.parentElement);
+
+  // ---------- loading
+  const loader = new GLTFLoader();
+  // Draco decoder files are copied from three's package into public/draco/ (scripts/copy-draco.mjs).
+  loader.setDRACOLoader(new DRACOLoader().setDecoderPath(import.meta.env.BASE_URL + 'draco/'));
+  const cache = {};
+  const MODELS = import.meta.env.BASE_URL + 'models/';
+  const onProg = name => e => { progress[name] = { done: e.loaded, total: e.total || e.loaded * 1.2 }; showProgress(); };
+  function finish(name, g) { progress[name].done = progress[name].total = progress[name].total || 1; showProgress(); return g; }
+  function loadGLB(name) {
+    if (!cache[name]) {
+      progress[name] = { done: 0, total: 0 };
+      cache[name] = new Promise((res, rej) => loader.load(`${MODELS}${name}.glb`, res, onProg(name), rej)).then(g => finish(name, g));
+    }
+    return cache[name];
+  }
+  async function load(name) {
+    const g = await loadGLB(name);
+    const s = g.scene.clone(true);
+    s.traverse(o => {
+      if (!o.isMesh) return;
+      o.material = o.material.clone();
+      o.userData.baseEmissive = o.material.emissive.clone();
+      o.userData.baseOpacity = o.material.opacity;
+      o.userData.baseColor = o.material.color.clone();
+      if (o.material.transparent) { o.material.depthWrite = false; o.renderOrder = 2; o.material.side = THREE.DoubleSide; }
+    });
+    return s;
+  }
+
+  // ---------- labels
+  let labels = [];
+  function label(textStr, pos, obj = null, { link = null, onClick = null, cls = '' } = {}) {
+    const el = document.createElement('div');
+    el.className = 'lbl hide ' + cls + (link || onClick ? ' link' : '');   // hidden until first placed, so it never flashes at the corner
+    el.setAttribute('role', 'listitem');
+    const dotEl = document.createElement('i');
+    const span = document.createElement('span'); span.textContent = textStr;
+    el.append(dotEl, span);
+    if (link || onClick) {   // a clickable label is a real button for keyboards and screen readers
+      span.tabIndex = 0; span.setAttribute('role', 'button');
+      const act = () => (link ? navigate(link) : onClick());
+      span.addEventListener('click', act);
+      span.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } });
+    }
+    labelLayer.append(el);
+    const L = { el, span, pos: pos.isVector3 ? pos.clone() : new THREE.Vector3(...pos), obj, hidden: false,
+      set text(s) { span.textContent = s; }, set hot(v) { el.classList.toggle('hot', v); } };
+    labels.push(L);
+    return L;
+  }
+  function clearLabels() { labels.forEach(L => L.el.remove()); labels = []; }
+  const _v = new THREE.Vector3();
+  function updateLabels() {
+    const r = canvas.getBoundingClientRect();
+    const placed = [];
+    for (const L of labels) {
+      _v.copy(L.pos);
+      if (L.obj) L.obj.localToWorld(_v);
+      _v.project(camera);
+      let vis = ui.showLabels && !L.hidden && _v.z < 1 && Math.abs(_v.x) < 1.05 && Math.abs(_v.y) < 1.05 && (!L.obj || L.obj.visible !== false);
+      const sx = (_v.x * 0.5 + 0.5) * r.width, sy = (-_v.y * 0.5 + 0.5) * r.height;
+      if (vis && labels.length > 3 && !L.el.classList.contains('pick')) {          // drop labels that would overlap one already placed
+        const w = (L.w ||= L.el.offsetWidth || 120);
+        if (placed.some(p => Math.abs(p[1] - sy) < 22 && sx < p[0] + p[2] && p[0] < sx + w)) vis = false;
+        else placed.push([sx, sy, w]);
+      }
+      L.el.classList.toggle('hide', !vis);
+      if (vis) L.el.style.transform = `translate(${sx}px, ${sy}px) translate(-7px,-50%)`;
+    }
+  }
+
+  // ---------- camera framing
+  let camTween = null;
+  const home = { pos: new THREE.Vector3(0, 0, 3), target: new THREE.Vector3() };
+  let lastFit = null;
+  /** pos: camera position (its direction from target is kept); fit: [width, height] of what must be visible. */
+  function view(pos, target, instant = false, fit = null) {
+    home.pos.set(...pos); home.target.set(...target);
+    lastFit = fit ? { pos, target, fit } : null;
+    if (fit) {
+      const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      const d = Math.max(fit[0] / 2 / (tanV * camera.aspect), fit[1] / 2 / tanV) * (camera.aspect < 1 ? 1.25 : 1.08);
+      home.target.y += fit[1] * 0.06;            // leave room for the headline
+      home.pos.sub(new THREE.Vector3(...target)).normalize().multiplyScalar(d).add(home.target);
+    }
+    if (instant) { camera.position.copy(home.pos); controls.target.copy(home.target); camTween = null; return; }
+    camTween = { p0: camera.position.clone(), t0: controls.target.clone(), p1: home.pos.clone(), t1: home.target.clone(), k: 0 };
+  }
+  const resetView = () => view(home.pos.toArray(), home.target.toArray());
+
+  // which way the body faces; its letters turn the view to look from that side
+  const orient = createOrient({
+    stage: canvas.parentElement, camera,
+    look(dir) {
+      const d = camera.position.distanceTo(controls.target);
+      if (Math.abs(dir.y) > 0.98) dir.z += 0.02;   // straight down the body's axis: lean a hair forward so "up" stays defined
+      const p1 = dir.normalize().multiplyScalar(d).add(controls.target);
+      camTween = { p0: camera.position.clone(), t0: controls.target.clone(), p1, t1: controls.target.clone(), k: reduced ? 1 : 0 };
+    },
+  });
+
+  // ---------- picking
+  const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2();
+  let downAt = null;
+  canvas.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
+  canvas.addEventListener('pointerup', e => {
+    if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
+    const r = canvas.getBoundingClientRect();
+    ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    onPick(ray);
+  });
+
+  // ---------- keyboard on the view: turn, zoom, play
+  const sph = new THREE.Spherical(), off = new THREE.Vector3();
+  function turn(dTheta, dPhi, zoom = 1) {   // turn the camera around what it looks at, or move it in and out
+    camTween = null;
+    off.copy(camera.position).sub(controls.target); sph.setFromVector3(off);
+    sph.theta += dTheta; sph.phi = Math.min(Math.PI - 0.05, Math.max(0.05, sph.phi + dPhi));
+    sph.radius = Math.min(controls.maxDistance, Math.max(controls.minDistance, sph.radius * zoom));
+    camera.position.copy(controls.target).add(off.setFromSpherical(sph));
+  }
+  canvas.addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const step = e.shiftKey ? 0.35 : 0.12;
+    const a = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+    if (a) { turn(a[0], a[1]); e.preventDefault(); return; }
+    if (e.key === '+' || e.key === '=' || e.key === 'PageUp') { turn(0, 0, 0.85); e.preventDefault(); }
+    else if (e.key === '-' || e.key === '_' || e.key === 'PageDown') { turn(0, 0, 1 / 0.85); e.preventDefault(); }
+    else if (e.key === ' ') { onSpace(); e.preventDefault(); }
+  });
+
+  // ---------- loop
+  const clock = new THREE.Clock();
+  function frameLoop() {
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (camTween) {
+      camTween.k = Math.min(1, camTween.k + dt * 1.6);
+      const e = 1 - (1 - camTween.k) ** 3;
+      camera.position.lerpVectors(camTween.p0, camTween.p1, e);
+      controls.target.lerpVectors(camTween.t0, camTween.t1, e);
+      if (camTween.k >= 1) camTween = null;
+    }
+    controls.update();
+    orient.update();
+    onFrame(dt);
+    renderer.render(scene, camera);
+    updateLabels();
+    requestAnimationFrame(frameLoop);
+  }
+  resize();
+  requestAnimationFrame(frameLoop);
+
+  return { THREE, scene, camera, renderer, controls, load, label, clearLabels, view, resetView, resize, orient };
+}
