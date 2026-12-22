@@ -279,7 +279,7 @@ body.home-mode .app{display:none}
   .lbl{font-size:12.5px}
   .lbl span{padding:2px 8px}
 }
-@media (max-width:480px){.brand span{display:none}}
+@media (max-width:480px){.brand span{display:none}.top{gap:6px;padding-inline:10px}.nav a{padding:8px 7px}.lang,.top .tool{flex-shrink:0}.lang select{padding:6px 8px;font-size:13px}}
 
 /* ---------- home */
 .home{min-height:calc(100dvh - var(--top))}

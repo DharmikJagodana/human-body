@@ -204,7 +204,12 @@ async function go(ctx, id, dir = 0, newStack = null, fromTour = false) {
   panel(ctx, it);
   frame(ctx, it, wrap);
   // the real process (a heartbeat, a breath…) runs on the model's own parts
-  if (hasProcess(it.id)) startProcess(it, obj, () => token === goToken && ctx.alive() && cur === it, tour?.proc?.[it.id]);
+  const started = hasProcess(it.id) ? startProcess(it, obj, () => token === goToken && ctx.alive() && cur === it, tour?.proc?.[it.id]) : null;
+  // a shared link to one part: /explore/heart/?part=Anterior_leaflet_of_mitral_valve
+  // (once the animation has set up its own look and the camera has been placed)
+  const want = !tour && !dir && new URLSearchParams(location.search).get('part');
+  const i = want ? partList.findIndex(e => e.names.has(want)) : -1;
+  if (i >= 0) Promise.resolve(started).then(() => setTimeout(() => { if (token === goToken && cur === it && ctx.alive()) showPart(ctx, i); }, 400));
 }
 let goToken = 0, partLabels = [], tour = null, stepPlay = null, dimmed = false;
 const STEP_SEC = 7;
@@ -717,11 +722,19 @@ function showPart(ctx, i) {
     close: () => endSolo(ctx), closeLabel: t('explore.show_all'),
   });
   for (const btn of document.querySelectorAll('.partgroups .chip')) btn.setAttribute('aria-pressed', String(+btn.dataset.i === i));
+  partAddress([...e.names][0]);
+}
+/** The part shown on its own goes in the address (?part=…), so it can be shared; not during a tour. */
+function partAddress(name) {
+  if (tour || parse().kind !== 'explore') return;
+  const u = new URL(location.href);
+  if (name) u.searchParams.set('part', name); else u.searchParams.delete('part');
+  if (u.href !== location.href) history.replaceState(history.state, '', u);
 }
 /** Back to the whole model, and to whatever was playing. */
 function endSolo(ctx) {
   if (solo == null) return;
-  solo = null; undim(); ctx.clearLabels();
+  solo = null; undim(); ctx.clearLabels(); partAddress(null);
   for (const btn of document.querySelectorAll('.partgroups .chip[aria-pressed=true]')) btn.setAttribute('aria-pressed', 'false');
   if (model) frame(ctx, cur, model.children[0]);
   if (stepPlay?.n) showStep(ctx, stepPlay.i);

@@ -131,9 +131,11 @@ function buildReadout() {
   const setFold = v => {
     box.classList.toggle('folded', v); fold.setAttribute('aria-expanded', String(!v));
     fold.setAttribute('aria-label', t(v ? 'process.show_details' : 'process.hide_details')); fold.title = fold.getAttribute('aria-label');
-    try { localStorage.setItem('hb:ro-fold', v ? '1' : ''); } catch { /* private mode */ }
   };
-  fold.addEventListener('click', () => setFold(!box.classList.contains('folded')));
+  fold.addEventListener('click', () => {   // only a choice the reader made is remembered
+    const v = !box.classList.contains('folded'); setFold(v);
+    try { localStorage.setItem('hb:ro-fold', v ? '1' : '0'); } catch { /* private mode */ }
+  });
   head.prepend(fold);
   box.append(head);
   if (r.series?.length) {
@@ -168,7 +170,9 @@ function buildReadout() {
   }
   box.append(ctl);
   box.append(mk('p', 'ro-state', ''));
-  let folded = false; try { folded = !!localStorage.getItem('hb:ro-fold'); } catch { /* private mode */ }
+  // until the reader chooses, a phone starts folded: open, the chart would cover the model
+  let saved = null; try { saved = localStorage.getItem('hb:ro-fold'); } catch { /* private mode */ }
+  const folded = saved === '1' || (saved === null && matchMedia('(max-width: 820px)').matches);
   setFold(folded);
   box.hidden = false;
 }
