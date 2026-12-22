@@ -326,7 +326,7 @@ const KEYS = [
   [['←', '→', '↑', '↓'], N_('app.turn_model_3d_view_must')],
   [['+', '−'], N_('app.zoom_in_out')],
   [['K'], N_('app.pause_play_motion')], [['S'], N_('app.change_speed')], [[',', '.'], N_('app.previous_next_phase')], [['X'], N_('common.x_ray_see_through')], [['L'], N_('app.show_hide_labels')],
-  [['R'], N_('app.reset_view')], [['P'], N_('app.presentation_keys')], [['[', ']'], N_('app.previous_next_step')], [['/'], N_('app.search')], [['T'], N_('app.light_dark_theme')],
+  [['R'], N_('app.reset_view')], [['P'], N_('app.presentation_keys')], [['[', ']'], N_('app.previous_next_step')], [['/'], N_('app.search')], [['T'], N_('app.light_dark_theme')], [['A'], N_('app.change_text_size')],
   [[N_('app.esc')], N_('app.close_step_card_details')], [['?'], N_('app.show_these_shortcuts')],
 ];
 let keyDialog = null;
@@ -360,6 +360,20 @@ function applyTheme(th, save) {
   dispatchEvent(new Event('hb:theme'));
 }
 $('themeBtn').addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light', true));
+// text size: normal, larger, largest; the header and the buttons on the 3D view keep theirs (style.css)
+const TEXT_SIZES = [['', N_('page.text_size_normal')], ['l', N_('app.text_size_larger')], ['xl', N_('app.text_size_largest')]];
+function applyTextSize(ts, save) {
+  const root = document.documentElement;
+  if (ts) root.dataset.ts = ts; else delete root.dataset.ts;
+  const label = t(TEXT_SIZES.find(x => x[0] === ts)[1]);
+  $('tsBtn').setAttribute('aria-label', label); $('tsBtn').title = label;
+  if (save) try { if (ts) localStorage.setItem('hb:ts', ts); else localStorage.removeItem('hb:ts'); } catch {}
+  if (save) requestAnimationFrame(() => S?.resize());   // the panel may have grown: refit the view
+}
+$('tsBtn').addEventListener('click', () => {
+  const i = TEXT_SIZES.findIndex(x => x[0] === (document.documentElement.dataset.ts || ''));
+  applyTextSize(TEXT_SIZES[(i + 1) % TEXT_SIZES.length][0], true);
+});
 matchMedia('(prefers-color-scheme: light)').addEventListener('change', e => { let saved = null; try { saved = localStorage.getItem('theme'); } catch {} if (!saved) applyTheme(e.matches ? 'light' : 'dark'); });
 
 addEventListener('keydown', e => {
@@ -379,6 +393,7 @@ addEventListener('keydown', e => {
   switch (e.key) {
     case '?': e.preventDefault(); showKeys(); break;
     case 't': case 'T': e.preventDefault(); $('themeBtn').click(); break;
+    case 'a': case 'A': e.preventDefault(); $('tsBtn').click(); break;
     case '/': { const s = document.querySelector(explore ? '#panel input[type=search]' : '#library input[type=search]');
       if (s) { e.preventDefault(); if (explore) openSheet(true); s.focus(); } break; }
     default:
@@ -415,6 +430,7 @@ function languageMenu() {
   for (const a of document.querySelectorAll('#nav a')) a.href = href(a.dataset.key);
   languageMenu();
   applyTheme(document.documentElement.dataset.theme);
+  applyTextSize(document.documentElement.dataset.ts || '');
   interceptLinks();
   await route();
   // the 3D engine is fetched while the reader looks at the home page, so opening a model is quick (not on Save-Data)

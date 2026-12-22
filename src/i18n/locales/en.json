@@ -681,5 +681,9 @@
  "explore.quiz_ok": "A good start. Look through the Parts tab, then try again.",
  "explore.quiz_low": "These names are hard at first. Step through the Parts tab, then try again.",
  "explore.quiz_again": "Try again",
- "explore.quiz_finish": "Back to the model"
+ "explore.quiz_finish": "Back to the model",
+ "page.text_size_normal": "Text size: normal",
+ "app.text_size_larger": "Text size: larger",
+ "app.text_size_largest": "Text size: largest",
+ "app.change_text_size": "Change text size"
 }

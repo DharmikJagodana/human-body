@@ -28,7 +28,9 @@ and a clear line between learning and medical advice.
    artery; cataract = a cloudy lens; kidney stone = a blocked ureter), each tied to the part in the model. This is
    the biggest gap for patients. It needs careful writing and a clinical review, and the same care in Hindi and Gujarati.
 2. **A short glossary** (atrium, ventricle, alveolus…) that opens from any underlined word.
-3. **Text size**: the panel text is 14–15 px; a larger-text switch would help older readers. Browser zoom already works.
+3. ✅ **Text size**: the panel text is 14–15 px. The **Aa** button in the header (or the **A** key) now switches between
+   normal, larger (115%) and largest (130%), remembered between visits. The header and the buttons on the 3D view keep
+   their size so they always fit; it works down to 320 px in all three languages.
 
 ## Student (school or first-year medicine)
 
