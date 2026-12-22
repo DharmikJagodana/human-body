@@ -41,7 +41,7 @@ and a clear line between learning and medical advice.
 - Parts tab: every part on its own, stepping through them with ‹ ›, grouped by kind.
 
 **Missing**
-1. **Self-test**: "Find the mitral valve" or "Name this part" on top of the Parts tab, using the parts that are already
+1. ✅ **Self-test**: "Find the mitral valve" or "Name this part" on top of the Parts tab, using the parts that are already
    there. It is cheap to build and it is what students come back for.
 2. **A labelled picture to save or print**: the current view with its labels, as an image.
 3. **Normal vs disease** side by side (a later phase, with item 1 under Patient).

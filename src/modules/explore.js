@@ -174,6 +174,7 @@ async function go(ctx, id, dir = 0, newStack = null, fromTour = false) {
   const it = items[id]; if (!it) return;
   if (!fromTour) { tour = null; rememberPlace(null); }
   stepPlay = null; dimmed = false;
+  if (quiz) { quiz = null; removeEventListener('keydown', quizKeys); }
   const token = ++goToken;
   ctx.root.userData.busy = true;
   ctx.loading({ name: t('explore.loading_name', { name: tr(it, 'title') }), poster: thumbs[id] });
@@ -711,6 +712,11 @@ function partsTab(ctx) {
     row.append(b);
   });
   const out = [intro];
+  if (partList.length >= 4) {   // name the highlighted part: four choices, ten questions
+    const qb = el('button', 'btn ghost quiz-start', t('explore.quiz_start', { n: num(Math.min(QUIZ_LEN, partList.length)) })); qb.type = 'button';
+    qb.addEventListener('click', () => startQuiz(ctx));
+    out.push(qb);
+  }
   if (partList.length > 12) {   // long lists get a filter
     const inp = el('input'); inp.type = 'search'; inp.placeholder = t('explore.filter_parts'); inp.setAttribute('aria-label', t('explore.filter_parts'));
     inp.className = 'partfilter';
@@ -722,14 +728,29 @@ function partsTab(ctx) {
         sec.hidden = !any;
       }
     });
-    out.push(el('div', 'search')); out[1].append(inp);
+    const sb = el('div', 'search'); sb.append(inp); out.push(sb);
   }
   out.push(lists);
   return out;
 }
 /** Show part i on its own (the animation keeps running). */
 function showPart(ctx, i) {
-  const e = partList[i]; if (!e || !model) return;
+  const e = partList[i];
+  const c = soloView(ctx, i); if (!c) return;
+  ctx.label(e.label, c, null, { cls: 'pick' });
+  const n = partList.length;
+  ctx.caption({
+    kicker: [tr(cur, 'title'), e.group && t(e.group)].filter(Boolean).join(' · '),
+    title: e.label, text: t('explore.part_i_of_n', { i: num(i + 1), n: num(n) }),
+    nav: { i, n, prev: () => showPart(ctx, i - 1), next: () => (i < n - 1 ? showPart(ctx, i + 1) : endSolo(ctx)), lastLabel: t('explore.show_all') },
+    close: () => endSolo(ctx), closeLabel: t('explore.show_all'),
+  });
+  for (const btn of document.querySelectorAll('.partgroups .chip')) btn.setAttribute('aria-pressed', String(+btn.dataset.i === i));
+  partAddress([...e.names][0]);
+}
+/** Part i on its own: the rest ghosted, the camera brought to it. Returns its centre, or null. */
+function soloView(ctx, i, lift = 0) {   // lift: raise the part by this share of the view, above a tall card
+  const e = partList[i]; if (!e || !model) return null;
   clearPick(); undim(); ctx.clearLabels();
   const hits = [], rest = [];
   const flow = [];   // the animation's particles: kept, but dimmed so the part stands out
@@ -740,30 +761,130 @@ function showPart(ctx, i) {
     while (x && x !== model) { if (e.names.has(x.name) || e.names.has(x.userData?.name)) { on = true; break; } x = x.parent; }
     (on ? hits : rest).push(o);
   });
-  if (!hits.length) return;
+  if (!hits.length) return null;
   solo = i;
   ghost(hits, rest, rest.length > 40 ? 0.025 : 0.07, 0x3a6dff, 0.45, 0.7);   // many overlapping ghosts add up to a haze
   ghost([], flow, 0.3);
   const b = new THREE.Box3(); hits.forEach(o => b.expandByObject(o));
   const c = new THREE.Vector3(), sz = new THREE.Vector3(); b.getCenter(c); b.getSize(sz);
-  ctx.label(e.label, c, null, { cls: 'pick' });
   // bring it closer, but never so close that the rest of the model is lost
   const all = b.clone(); rest.forEach(o => all.expandByObject(o));   // the model's own parts, not the animation's rays and particles
   const ms = all.getSize(new THREE.Vector3());
   const d = ctx.camera.position.clone().sub(ctx.orbit.target);
   if (d.lengthSq() < 1e-12) d.set(0.45, 0.25, 1);   // the camera has not been placed yet
   d.normalize();
-  ctx.view(c.clone().add(d).toArray(), c.toArray(), false,
-    [Math.max(Math.max(sz.x, sz.z) * 1.8, Math.max(ms.x, ms.z) * 0.4), Math.max(sz.y * 1.8, ms.y * 0.4)]);
-  const n = partList.length;
-  ctx.caption({
-    kicker: [tr(cur, 'title'), e.group && t(e.group)].filter(Boolean).join(' · '),
-    title: e.label, text: t('explore.part_i_of_n', { i: num(i + 1), n: num(n) }),
-    nav: { i, n, prev: () => showPart(ctx, i - 1), next: () => (i < n - 1 ? showPart(ctx, i + 1) : endSolo(ctx)), lastLabel: t('explore.show_all') },
-    close: () => endSolo(ctx), closeLabel: t('explore.show_all'),
+  const fit = [Math.max(Math.max(sz.x, sz.z) * 1.8, Math.max(ms.x, ms.z) * 0.4), Math.max(sz.y * 1.8, ms.y * 0.4)];
+  const aim = c.clone(); aim.y -= fit[1] * lift;
+  ctx.view(aim.clone().add(d).toArray(), aim.toArray(), false, fit);
+  return c;
+}
+
+// ---------- self-test: a part is highlighted, the reader names it from four
+const QUIZ_LEN = 10;
+let quiz = null;   // {qs: [{i, choices}], k, score, answered}
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+/** Parts that can be shown on their own, each with three wrong answers: from its own group first, so they are hard to tell apart. */
+function quizQuestions() {
+  // the bigger parts: the ones a learner should know first, and that can be seen when highlighted
+  const size = partList.map((e, i) => partSize(i));
+  const ok = partList.map((e, i) => i).filter(i => size[i] > 0).sort((a, b) => size[b] - size[a]);
+  const pool = ok.slice(0, Math.max(QUIZ_LEN, Math.min(ok.length, 24)));
+  const pick = shuffle([...pool]).slice(0, QUIZ_LEN);
+  return pick.map(i => {
+    const e = partList[i];
+    const same = shuffle(pool.filter(j => j !== i && partList[j].group === e.group));
+    const other = [...shuffle(pool.filter(j => j !== i && partList[j].group !== e.group)), ...shuffle(ok.filter(j => !pool.includes(j)))];
+    const wrong = [...same, ...other].filter((j, k, a) => a.findIndex(x => partList[x].label === partList[j].label) === k).slice(0, 3);
+    return { i, choices: shuffle([i, ...wrong]) };
   });
-  for (const btn of document.querySelectorAll('.partgroups .chip')) btn.setAttribute('aria-pressed', String(+btn.dataset.i === i));
-  partAddress([...e.names][0]);
+}
+/** How big part i is (its box's diagonal), 0 if it has nothing to show. */
+function partSize(i) {
+  const e = partList[i], b = new THREE.Box3();
+  model?.traverse(o => { if ((o.isMesh || o.isPoints) && !o.userData.keep) for (let x = o; x && x !== model; x = x.parent) if (e.names.has(x.name) || e.names.has(x.userData?.name)) { b.expandByObject(o); break; } });
+  return b.isEmpty() ? 0 : b.getSize(new THREE.Vector3()).length();
+}
+function startQuiz(ctx) {
+  const qs = quizQuestions(); if (qs.length < 2) return;
+  quiz = { qs, k: 0, score: 0, answered: false };
+  ctx.openSheet(false);
+  addEventListener('keydown', quizKeys);
+  askQuiz(ctx);
+}
+function endQuiz(ctx) {
+  if (!quiz) return;
+  quiz = null; removeEventListener('keydown', quizKeys);
+  if (solo == null) solo = -1;
+  endSolo(ctx);   // back to the whole model, and to the walkthrough if one was playing
+}
+/** 1–4 answer; Enter on "Next" is the button's own. */
+function quizKeys(e) {
+  if (!quiz || quiz.answered || e.metaKey || e.ctrlKey || e.altKey) return;
+  const n = +e.key; if (!(n >= 1 && n <= 4)) return;
+  const b = document.querySelectorAll('#caption .qz-choice')[n - 1];
+  if (b) { e.preventDefault(); b.click(); }
+}
+function askQuiz(ctx) {
+  const q = quiz.qs[quiz.k];
+  quiz.answered = false;
+  if (!soloView(ctx, q.i, 0.3)) { quiz.k++; return quiz.k < quiz.qs.length ? askQuiz(ctx) : quizDone(ctx); }
+  const box = el('div', 'qz-choices'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', t('explore.quiz_question'));
+  const btns = q.choices.map((j, k) => {
+    const b = el('button', 'qz-choice'); b.type = 'button';
+    b.append(el('span', 'qz-k', num(k + 1)), el('span', '', partList[j].label));
+    b.addEventListener('click', () => answerQuiz(ctx, j, btns, q));
+    return b;
+  });
+  box.append(...btns);
+  ctx.caption({
+    kicker: t('explore.quiz_kicker', { i: num(quiz.k + 1), n: num(quiz.qs.length), score: num(quiz.score) }),
+    title: t('explore.quiz_question'), extra: box,
+    close: () => endQuiz(ctx), closeLabel: t('explore.quiz_end'),
+  });
+  btns[0].focus({ preventScroll: true });
+}
+function answerQuiz(ctx, j, btns, q) {
+  if (quiz.answered) return;
+  quiz.answered = true;
+  const right = j === q.i;
+  if (right) quiz.score++;
+  btns.forEach((b, k) => {
+    b.disabled = true;
+    if (q.choices[k] === q.i) b.classList.add('right');
+    else if (q.choices[k] === j) b.classList.add('wrong');
+  });
+  const e = partList[q.i];
+  const c = new THREE.Vector3(); const bx = new THREE.Box3();
+  model.traverse(o => { if ((o.isMesh || o.isPoints) && !o.userData.keep) for (let x = o; x && x !== model; x = x.parent) if (e.names.has(x.name)) { bx.expandByObject(o); break; } });
+  if (!bx.isEmpty()) ctx.label(e.label, bx.getCenter(c), null, { cls: 'pick' });
+  const last = quiz.k >= quiz.qs.length - 1;
+  const box = btns[0].parentElement;
+  const say = el('p', 'qz-say ' + (right ? 'ok' : 'no'), right ? t('explore.quiz_right') : t('explore.quiz_wrong', { name: e.label }));
+  say.setAttribute('role', 'status');
+  const next = el('button', 'btn primary qz-next', last ? t('explore.quiz_see_score') : t('explore.quiz_next')); next.type = 'button';
+  next.addEventListener('click', () => { quiz.k++; last ? quizDone(ctx) : askQuiz(ctx); });
+  box.after(say, next);
+  next.focus({ preventScroll: true });
+}
+function quizDone(ctx) {
+  const { score, qs } = quiz, n = qs.length;
+  quiz.answered = true;
+  solo = -1; undim(); ctx.clearLabels();   // still held: a walkthrough waits until the test is closed
+  if (model) frame(ctx, cur, model.children[0]);
+  const r = score / n;
+  const row = el('div', 'qz-end');
+  const again = el('button', 'btn primary', t('explore.quiz_again')); again.type = 'button';
+  again.addEventListener('click', () => { removeEventListener('keydown', quizKeys); quiz = null; startQuiz(ctx); });
+  const done = el('button', 'btn ghost', t('explore.quiz_finish')); done.type = 'button';
+  done.addEventListener('click', () => endQuiz(ctx));
+  row.append(again, done);
+  ctx.caption({
+    kicker: t('explore.quiz_title') + ' · ' + tr(cur, 'title'),
+    title: t('explore.quiz_score', { score: num(score), n: num(n) }),
+    text: t(r === 1 ? 'explore.quiz_all' : r >= 0.7 ? 'explore.quiz_good' : r >= 0.4 ? 'explore.quiz_ok' : 'explore.quiz_low'),
+    extra: row, close: () => endQuiz(ctx), closeLabel: t('explore.quiz_finish'),
+  });
+  again.focus({ preventScroll: true });
 }
 /** The part shown on its own goes in the address (?part=…), so it can be shared; not during a tour. */
 function partAddress(name) {
@@ -845,6 +966,7 @@ const module = {
     if (i >= 0) go(ctx, id, -1, stack.slice(0, i + 1)); else go(ctx, id, stack.length && items[stack.at(-1)]?.children.includes(id) ? 1 : 0);
   },
   pick(obj, ctx) {
+    if (quiz) return;   // the self-test asks for a name, not a click
     if (!obj || !cur) { if (solo != null) return endSolo(ctx); clearPick(); ctx.clearLabels(); if (cur && model) showLabels(ctx, false); if (!stepPlay) ctx.caption(null); return; }
     let x = obj, name = null;
     while (x && x !== model) {
@@ -864,6 +986,6 @@ const module = {
       m.opacity = on ? Math.min(m.userData.op0, 0.35) : m.userData.op0; m.transparent = on || m.userData.tr0; m.depthWrite = !on && !m.userData.tr0;
     });
   },
-  dispose(ctx) { hintEl?.remove(); hintEl = null; stopProcess(); solo = null; partList = []; tour = null; stepPlay = null; model = null; outgoing = null; atomPts = null; picked = null; },
+  dispose(ctx) { if (quiz) { quiz = null; removeEventListener('keydown', quizKeys); } hintEl?.remove(); hintEl = null; stopProcess(); solo = null; partList = []; tour = null; stepPlay = null; model = null; outgoing = null; atomPts = null; picked = null; },
 };
 export default module;

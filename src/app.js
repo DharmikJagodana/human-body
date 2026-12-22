@@ -249,13 +249,14 @@ function setPhase(i) {
 }
 /** The caption card on the 3D view: {kicker, title, text, nav: {i, n, prev, next, close}} or null to hide. */
 function caption(c) {
-  const box = $('caption'), had = box.contains(document.activeElement) ? document.activeElement.dataset.k : null;
+  const box = $('caption'), inBox = box.contains(document.activeElement), had = inBox ? document.activeElement.dataset.k : null;
   box.replaceChildren();
-  if (!c) { box.hidden = true; if (had) refocus(); return; }
+  if (!c) { box.hidden = true; if (inBox) refocus(); return; }   // focus was in the card: don't drop it on the page
   box.hidden = false;
   if (c.kicker) box.append(mk('p', 'cap-kicker', c.kicker));
   box.append(mk('p', 'cap-title', c.title));
   if (c.text) box.append(mk('p', 'cap-text', c.text));
+  if (c.extra) box.append(c.extra);   // a module's own controls (the self-test's answers)
   const btn = (label, aria, fn, cls = '', k = cls) => { const b = mk('button', 'cap-btn ' + cls, label); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-label', aria); b.addEventListener('click', fn); return b; };
   const row = mk('div', 'cap-nav');
   if (c.nav) {
@@ -268,7 +269,7 @@ function caption(c) {
   }
   if (c.close) row.append(btn('×', c.closeLabel || t('app.close'), c.close, 'x'));
   if (row.children.length) box.append(row);
-  if (had) (box.querySelector(`[data-k="${had}"]:not(:disabled)`) || box.querySelector('[data-k=next]') || box.querySelector('[data-k=x]'))?.focus();
+  if (inBox) (had && box.querySelector(`[data-k="${had}"]:not(:disabled)`) || box.querySelector('[data-k=next]') || box.querySelector('[data-k=x]'))?.focus();
 }
 function headline(title, sub = '') { caption(title ? { title, text: sub } : null); }
 
