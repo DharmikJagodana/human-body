@@ -385,7 +385,7 @@ function panel(ctx, it) {
   partList = buildPartList(it); solo = null;
   const tabs = [
     { id: 'steps', label: t('explore.how_works'), nodes: it.steps?.length ? [ctx.el.phases] : [] },
-    { id: 'parts', label: t('explore.parts_tab'), nodes: partsTab(ctx) },
+    { id: 'parts', label: t('explore.parts_tab'), count: num(partList.length), name: t('explore.parts_tab_n', { n: num(partList.length) }), nodes: partsTab(ctx) },
     { id: 'closer', label: t(it.level === 'body' ? 'common.organs' : 'explore.look_closer'), nodes: closer },
   ];
   if (it.level === 'body') tabs.push({ id: 'systems', label: t('explore.systems'), nodes: bodyControls(ctx) }, { id: 'tours', label: t('common.tours'), nodes: tourCards(ctx) });

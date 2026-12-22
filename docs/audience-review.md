@@ -97,7 +97,7 @@ and a clear line between learning and medical advice.
 **Missing**
 1. ✅ **First-visit hint**: "Drag to turn · Pick a part · ▶ to play the steps", shown once. New visitors don't
    know that the model can be clicked.
-2. **The Parts tab is easy to miss** on organs with walkthroughs, because "How it works" opens first. A
+2. ✅ **The Parts tab is easy to miss** on organs with walkthroughs, because "How it works" opens first. A
    "Parts (51)" count on the tab would help.
 
 ## Accessibility (WCAG 2.1 AA)

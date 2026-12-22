@@ -287,6 +287,7 @@ function sheet({ crumbs = [], actions = [], tabs = [], active = null, more: more
   const btns = [];
   for (const t of use) {
     const b = mk('button', 'tab', t.label); b.type = 'button'; b.role = 'tab'; b.id = 'tab-' + t.id;
+    if (t.count) { const n = mk('span', 'tab-n', t.count); n.setAttribute('aria-hidden', 'true'); b.append(' ', n); b.setAttribute('aria-label', t.name || t.label + ' ' + t.count); }   // how many, so a long list is noticed
     const pane = mk('section', 'pane'); pane.role = 'tabpanel'; pane.id = 'pane-' + t.id; pane.setAttribute('aria-labelledby', b.id);
     b.setAttribute('aria-controls', pane.id);
     pane.append(...t.nodes.filter(Boolean));

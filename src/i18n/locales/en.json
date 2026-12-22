@@ -661,5 +661,6 @@
  "orient.r": "R",
  "orient.right": "patient's right",
  "orient.s": "S",
- "orient.view_from": "View from the {side}"
+ "orient.view_from": "View from the {side}",
+ "explore.parts_tab_n": "Parts, {n}"
 }
