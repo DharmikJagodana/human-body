@@ -5,6 +5,7 @@ import { loadCatalog, LEVEL_NAME, ELEMENTS, TOURS, sizeText, tr, trFacts, shortT
 import { t, tx, N_, num } from '../i18n/index.js';
 import { href, parse, record } from '../router.js';
 import { rememberPlace, takePlace } from '../stale.js';
+import { ORGAN_LABELS } from '../organ-labels.js';
 import { hasProcess, startProcess, stopProcess, updateProcess, processStep } from '../processes/index.js';
 
 let THREE;
@@ -491,7 +492,46 @@ addEventListener('hb:theme', cloudTheme);
 /** The item's own labels on the model, in the reader's language. */
 function showLabels(ctx, clear = true) {
   if (clear) ctx.clearLabels();
-  for (const L of cur?.labels || model?.children[0]?.children[0]?.userData.labels || []) ctx.label(tx(L.text), L.pos, model.children[0]);
+  const some = a => (a?.length ? a : null);
+  pinned = [];
+  for (const L of some(cur?.labels) || some(model?.children[0]?.children[0]?.userData.labels) || organLabels() || []) {
+    const lb = ctx.label(tx(L.text), L.pos, L.obj || model.children[0]);
+    if (L.obj) pinned.push(lb);
+  }
+}
+/** Labels pinned to a part follow it; if an animation hides that part (it swaps in a skinned or split copy),
+ *  the label stays where it is, on the model. */
+let pinned = [];
+function keepPinned() {
+  const wrap = model?.children[0]; if (!wrap || !pinned.length) return;
+  for (const L of pinned) {
+    if (!L.obj || L.obj === wrap || L.obj.visible !== false) continue;
+    L.obj.updateWorldMatrix(true, false);
+    L.pos.copy(wrap.worldToLocal(L.obj.localToWorld(L.pos.clone()))); L.obj = wrap;
+  }
+}
+/** A scanned organ's key labels, placed at the middle of the parts each one names (worked out once per model). */
+function organLabels() {
+  const keys = ORGAN_LABELS[cur?.id], wrap = model?.children[0];
+  if (!keys || !wrap || !scanned(cur)) return null;
+  if (wrap.userData.organLabels) return wrap.userData.organLabels;
+  byPart ??= new Map(partsIndex.map(p => [p.name, p]));
+  const boxes = keys.map(() => new THREE.Box3()), anchor = keys.map(() => null), vol = keys.map(() => 0);
+  wrap.updateWorldMatrix(true, true);
+  wrap.traverse(o => {
+    if (!o.isMesh || o.userData.keep) return;
+    let p = null;
+    for (let x = o; x && x !== wrap && !p; x = x.parent) p = byPart.get(x.name) || byPart.get(x.userData?.name);
+    if (!p) return;
+    keys.forEach((k, i) => {
+      if (!k.rx.test(p.label)) return;
+      const b = new THREE.Box3().setFromObject(o), sz = b.getSize(new THREE.Vector3()), v = sz.x * sz.y * sz.z;
+      boxes[i].union(b);
+      if (v >= vol[i]) { vol[i] = v; anchor[i] = o; }   // the biggest matching part carries the label, so it moves with it
+    });
+  });
+  return (wrap.userData.organLabels = keys.flatMap((k, i) => boxes[i].isEmpty() ? [] : [{ text: k.text, obj: anchor[i],
+    pos: anchor[i].worldToLocal(boxes[i].getCenter(new THREE.Vector3())).toArray() }]));
 }
 function el(tag, cls = '', text = '') { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
 
@@ -734,6 +774,7 @@ const module = {
       }
     }
     updateProcess(dt, ctx.state.speed);
+    keepPinned();
     const w = model.children[0];
     if (!w) return;
     if (anim === 'spin' && dt && !(stepPlay && dimmed) && solo == null) w.rotation.y += dt * 0.15;
