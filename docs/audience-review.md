@@ -27,7 +27,9 @@ and a clear line between learning and medical advice.
 1. **"When it goes wrong"**: for each organ, 3–4 common conditions in plain words (heart attack = a blocked coronary
    artery; cataract = a cloudy lens; kidney stone = a blocked ureter), each tied to the part in the model. This is
    the biggest gap for patients. It needs careful writing and a clinical review, and the same care in Hindi and Gujarati.
-2. **A short glossary** (atrium, ventricle, alveolus…) that opens from any underlined word.
+2. ✅ **A short glossary**: 67 terms (atrium, ventricle, alveolus, axon, ATP…) in all three languages. In the panel's
+   text, the steps and the captions, the first use of each term is underlined; it opens a card with its meaning and a
+   link to its own model. The full list is the /glossary/ page, prerendered as a schema.org DefinedTermSet.
 3. ✅ **Text size**: the panel text is 14–15 px. The **Aa** button in the header (or the **A** key) now switches between
    normal, larger (115%) and largest (130%), remembered between visits. The header and the buttons on the 3D view keep
    their size so they always fit; it works down to 320 px in all three languages.

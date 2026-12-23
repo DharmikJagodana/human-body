@@ -1,7 +1,8 @@
-// Home: the eyepiece "descent" hero, the guided tours, and the library of every model grouped by scale.
+// Home: the eyepiece "descent" hero, the guided tours, the library of every model grouped by scale, and the glossary.
 import { loadCatalog, ELEMENTS, TOURS, sizeText, tr, shortTitle } from '../data.js';
 import { t, tx, N_, num } from '../i18n/index.js';
 import { href, parse } from '../router.js';
+import { glossaryList } from '../glossary.js';
 
 const GROUPS = [['body', N_('common.whole_body'), '×1'], ['organ', N_('common.organs'), '×10'], ['tissue', N_('gallery.tissues'), '×10³'], ['cell', N_('gallery.cells'), '×10⁵'],
   ['organelle', N_('gallery.organelles'), '×10⁶'], ['molecule', N_('gallery.molecules'), '×10⁸'], ['atom', N_('gallery.atoms'), '×10¹⁰']];
@@ -39,13 +40,17 @@ function setTitle() {
   const k = parse().kind;
   document.title = k === 'tours' ? t('common.name_human_body_explorer', { name: t('common.guided_tours') })
     : k === 'library' ? t('common.name_human_body_explorer', { name: t('common.library') })
+    : k === 'glossary' ? t('common.name_human_body_explorer', { name: t('gloss.title') })
     : t('common.human_body_explorer_whole_body');
 }
 function scrollTo(target) {
   setTitle();
   const h = parse().kind;
-  const sec = h === 'tours' || h === 'library' ? view?.querySelector('#' + h) : null;
-  if (sec) sec.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  const term = h === 'glossary' && location.hash.startsWith('#g-') ? view?.querySelector(location.hash) : null;
+  if (term) { term.scrollIntoView({ behavior, block: 'center' }); term.classList.remove('hit'); void term.offsetWidth; term.classList.add('hit'); return; }   // a term opened from its card
+  const sec = h === 'tours' || h === 'library' || h === 'glossary' ? view?.querySelector('#' + h) : null;
+  if (sec) sec.scrollIntoView({ behavior });
   else window.scrollTo(0, 0);
 }
 
@@ -137,9 +142,24 @@ const module = {
     lsec.append(empty);
     view.append(lsec);
 
+    // ---- glossary
+    const gsec = el('section', 'hsec'); gsec.id = 'glossary';
+    const gh2 = el('div', 'hsec-head');
+    gh2.append(el('h2', '', t('gloss.title')), el('p', '', t('gloss.intro')));
+    const dl = el('dl', 'glist');
+    for (const g of glossaryList()) {
+      const row = el('div'); row.id = 'g-' + g.id;
+      const dd = el('dd', '', g.def);
+      if (g.model && items[g.model]) { dd.append(el('br')); const a = el('a', '', t('gloss.see_3d') + ': ' + shortTitle(items[g.model])); a.href = hashOf(g.model); dd.append(a); }
+      row.append(el('dt', '', g.term), dd); dl.append(row);
+    }
+    gsec.append(gh2, dl);
+    view.append(gsec);
+
     const foot = el('footer', 'credits');
     foot.append(el('p', 'disclaimer', t('common.learning_only_not_medical_advice')),
       el('p', '', t('gallery.anatomy_bodyparts3d_database_center_life')));
+    const gl = el('a', 'gl-foot', t('gloss.footer_link')); gl.href = href('glossary'); foot.append(gl);
     const gh = el('a', '', t('gallery.open_source_on_github')); gh.href = 'https://github.com/DharmikJagodana/human-body'; gh.rel = 'noopener';
     foot.append(gh);
     view.append(foot);

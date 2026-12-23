@@ -1,6 +1,6 @@
 // After `vite build`: writes a real HTML page for every address in every language, so search engines, AI
 // answer engines, link previews and readers without JavaScript get the text, and the app takes over in the browser.
-//   dist/index.html, dist/tours/, dist/library/, dist/explore/<id>/, dist/tour/<id>/   (English)
+//   dist/index.html, dist/tours/, dist/library/, dist/glossary/, dist/explore/<id>/, dist/tour/<id>/   (English)
 //   dist/<lang>/…                                                                        (each ready language)
 //   dist/sitemap.xml (with hreflang), robots.txt, llms.txt, llms-full.txt, 404.html, thumbs/<id>.jpg
 // Text comes from the same places as the app (src/data.js, src/steps.js, src/i18n), through the same t().
@@ -26,6 +26,7 @@ globalThis.fetch = async url => {
 const i18n = await vite.ssrLoadModule('/src/i18n/index.js');
 const data = await vite.ssrLoadModule('/src/data.js');
 const router = await vite.ssrLoadModule('/src/router.js');
+const { glossaryList } = await vite.ssrLoadModule('/src/glossary.js');
 const { t, tx, N_, LANGS, DEFAULT, useLang, getLang } = i18n;
 const { items, order, thumbs } = await data.loadCatalog();
 const { TOURS, tr, trFacts, shortTitle, LEVEL_NAME, sizeText, modelFiles } = data;
@@ -184,7 +185,8 @@ function homePage(kind, lang) {
     return ids.length ? `<h3>${esc(t(n))}</h3>${linkList(ids)}` : '';
   }).join('');
   const h1 = kind === 'tours' ? t('common.guided_tours') : kind === 'library' ? t('common.library') : t('common.zoom_your_whole_body_down');
-  const b = `<h1>${esc(h1)}</h1><p>${esc(intro)}</p>` + (kind === 'library' ? lib + toursHtml : toursHtml + lib) + disclaimer();
+  const b = `<h1>${esc(h1)}</h1><p>${esc(intro)}</p>` + (kind === 'library' ? lib + toursHtml : toursHtml + lib)
+    + `<p><a href="${href('glossary')}">${esc(t('gloss.footer_link'))}</a></p>` + disclaimer();
   const title = kind === 'home' ? t('common.human_body_explorer_whole_body') : t('common.name_human_body_explorer', { name: h1 });
   const description = kind === 'library' ? t('seo.library_description', { n: Object.keys(items).length })
     : kind === 'tours' ? t('seo.tours_description', { n: TOURS.length }) : clip(intro);
@@ -194,9 +196,23 @@ function homePage(kind, lang) {
       image: SITE + '/og.jpg', license: 'https://opensource.org/licenses/MIT', codeRepository: 'https://github.com/DharmikJagodana/human-body' }] } });
 }
 
+// the glossary: every term and its meaning, each linked to its model, as a set of defined terms
+function glossaryPage(lang) {
+  const url = SITE + href('glossary', null, lang.code), name = t('gloss.title'), list = glossaryList();
+  const trail = [[t('seo.home'), href('home')], [name, href('glossary')]];
+  const b = crumbsHtml(trail) + `<h1>${esc(name)}</h1><p>${esc(t('gloss.intro'))}</p><dl>${list.map(g => `<div id="g-${g.id}"><dt>${esc(g.term)}</dt><dd>${esc(g.def)}${
+    g.model && items[g.model] ? ` <a href="${href('explore', g.model)}">${esc(t('gloss.see_3d'))}: ${esc(shortTitle(items[g.model]))}</a>` : ''}</dd></div>`).join('')}</dl>` + disclaimer();
+  const title = t('common.name_human_body_explorer', { name });
+  return page({ kind: 'glossary', lang, title, description: t('seo.glossary_description', { n: list.length }), body: b,
+    ld: { '@context': 'https://schema.org', '@graph': [site(lang), webPage(url, title, null, { breadcrumb: { '@id': url + '#trail' } }),
+      { '@type': 'DefinedTermSet', '@id': url + '#terms', name, inLanguage: lang.code, url,
+        hasDefinedTerm: list.map(g => ({ '@type': 'DefinedTerm', '@id': url + '#g-' + g.id, name: g.term, description: g.def, url: url + '#g-' + g.id, inDefinedTermSet: url + '#terms' })) },
+      crumbsLd(trail)] } });
+}
+
 // ---------- every page in every ready language
 const urls = [];   // [kind, id]
-urls.push(['home', null], ['tours', null], ['library', null]);
+urls.push(['home', null], ['tours', null], ['library', null], ['glossary', null]);
 for (const k of order) urls.push(['explore', k]);
 for (const T of TOURS) urls.push(['tour', T.id]);
 let n = 0;
@@ -206,6 +222,7 @@ for (const lang of LANGS) {
   write(join(pre, ''), homePage('home', lang));
   write(join(pre, 'tours'), homePage('tours', lang));
   write(join(pre, 'library'), homePage('library', lang));
+  write(join(pre, 'glossary'), glossaryPage(lang));
   write(join(pre, 'explore'), itemPage(items.body, lang).replace(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${SITE + href('explore', 'body', lang.code)}">`));
   for (const k of order) write(href('explore', k, lang.code).slice(1), itemPage(items[k], lang));
   for (const T of TOURS) write(href('tour', T.id, lang.code).slice(1), tourPage(T, lang));
@@ -244,6 +261,9 @@ ${TOURS.map(T => `- [${T.title}](${SITE + href('tour', T.id)}): ${T.blurb}`).joi
 
 ## Models
 ${order.map(k => `- [${items[k].title}](${SITE + href('explore', k)}): ${clip(tr(items[k], 'summary'), 140)}`).join('\n')}
+
+## Glossary
+- [Glossary](${SITE + href('glossary', null, DEFAULT)}): plain meanings of ${glossaryList().length} body words
 
 ## Full text
 - [llms-full.txt](${SITE}/llms-full.txt): every model's description, steps and numbers in one file

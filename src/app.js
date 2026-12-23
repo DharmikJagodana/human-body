@@ -4,6 +4,7 @@ import './style.css';
 import { t, N_, num, initI18n, LANGS, getLang } from './i18n/index.js';
 import { parse, langFromPath, upgradeHash, interceptLinks, navigate, inLanguage, href } from './router.js';
 import { isStale, reloadForNewBuild } from './stale.js';
+import { gloss, initGlossary } from './glossary.js';
 
 {
 const $ = id => document.getElementById(id);
@@ -103,6 +104,7 @@ const mobile = matchMedia('(max-width: 820px)');
 
 function info({ tag = '', title = '', lead = '' }) {
   $('tag').textContent = tag; $('title').textContent = title; $('lead').textContent = lead; $('lead').hidden = !lead;
+  gloss($('lead'));
 }
 function facts(list) {
   dlFacts.replaceChildren();
@@ -114,10 +116,14 @@ function phases(list, { onPick = null } = {}) {
   list.forEach(([name, body], i) => {
     const li = mk('li'), b = mk('button');
     b.type = 'button';
-    b.append(mk('span', 'n', String(i + 1)), mk('b', '', name), mk('span', 'body', body));
-    b.addEventListener('click', () => { if (onPick) onPick(i); else setPhase(i, true); });
-    li.append(b); olPhases.append(li);
+    b.append(mk('span', 'n', String(i + 1)), mk('b', '', name));
+    const pick = () => { if (onPick) onPick(i); else setPhase(i, true); };
+    b.addEventListener('click', pick);
+    const p = mk('p', 'body', body);   // beside the button, not in it: its underlined words are buttons of their own
+    p.addEventListener('click', e => { if (!e.target.closest('.gl')) pick(); });
+    li.append(b, p); olPhases.append(li);
   });
+  gloss([...olPhases.querySelectorAll('.body')]);   // each term once in the whole run of steps
 }
 function setPhase(i) {
   phaseIdx = i;
@@ -131,7 +137,7 @@ function caption(c) {
   box.hidden = false;
   if (c.kicker) box.append(mk('p', 'cap-kicker', c.kicker));
   box.append(mk('p', 'cap-title', c.title));
-  if (c.text) box.append(mk('p', 'cap-text', c.text));
+  if (c.text) box.append(gloss(mk('p', 'cap-text', c.text)));
   if (c.extra) box.append(c.extra);   // a module's own controls (the self-test's answers)
   const btn = (label, aria, fn, cls = '', k = cls) => { const b = mk('button', 'cap-btn ' + cls, label); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-label', aria); b.addEventListener('click', fn); return b; };
   const row = mk('div', 'cap-nav');
@@ -247,7 +253,7 @@ function pick(ray) {
 }
 
 // ---------- routing
-const ROUTES = { home: 'gallery', tours: 'gallery', library: 'gallery', explore: 'explore', tour: 'explore' };
+const ROUTES = { home: 'gallery', tours: 'gallery', library: 'gallery', glossary: 'gallery', explore: 'explore', tour: 'explore' };
 let loadToken = 0, exploreMod = null;
 let routed = false;
 async function route() {
@@ -432,6 +438,7 @@ function languageMenu() {
   applyTheme(document.documentElement.dataset.theme);
   applyTextSize(document.documentElement.dataset.ts || '');
   interceptLinks();
+  initGlossary();
   await route();
   // the 3D engine is fetched while the reader looks at the home page, so opening a model is quick (not on Save-Data)
   if (!S && hasWebGL && !navigator.connection?.saveData) (window.requestIdleCallback || setTimeout)(() => import('./stage.js'), { timeout: 4000 });

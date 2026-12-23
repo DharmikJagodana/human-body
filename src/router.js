@@ -1,5 +1,5 @@
 // Real addresses, one per page and language, so every page can be shared, indexed and pre-rendered:
-//   /                      home          /tours/   /library/
+//   /                      home          /tours/   /library/   /glossary/
 //   /explore/heart/        a model       /tour/oxygen/   a guided tour
 //   /hi/explore/heart/     the same page in another language (English has no prefix)
 // Old #explore-heart style links are rewritten to the new address on load.
@@ -17,18 +17,18 @@ const prefix = (lang = getLang()) => (lang === DEFAULT ? '' : '/' + lang);
 
 /** The address of a page: href('explore', 'red_blood_cell') → /explore/red-blood-cell/ */
 export function href(kind = 'home', id = null, lang = getLang()) {
-  const p = { home: '/', tours: '/tours/', library: '/library/', explore: `/explore/${id ? slug(id) + '/' : ''}`, tour: `/tour/${id}/` }[kind] || '/';
+  const p = { home: '/', tours: '/tours/', library: '/library/', glossary: '/glossary/', explore: `/explore/${id ? slug(id) + '/' : ''}`, tour: `/tour/${id}/` }[kind] || '/';
   return prefix(lang) + p;
 }
 
-/** What the current address shows: { kind: 'home'|'tours'|'library'|'explore'|'tour', id } */
+/** What the current address shows: { kind: 'home'|'tours'|'library'|'glossary'|'explore'|'tour', id } */
 export function parse(path = location.pathname) {
   let segs = path.split('/').filter(Boolean);
   if (segs.length && isLang(segs[0])) segs = segs.slice(1);
   const [a, b] = segs;
   if (a === 'explore') return { kind: 'explore', id: b ? unslug(b) : 'body' };
   if (a === 'tour' && b) return { kind: 'tour', id: b };
-  if (a === 'tours' || a === 'library') return { kind: a, id: null };
+  if (a === 'tours' || a === 'library' || a === 'glossary') return { kind: a, id: null };
   return { kind: 'home', id: null };
 }
 
@@ -40,7 +40,7 @@ export function inLanguage(code) {
 
 /** Move to an address inside the app without reloading. */
 export function navigate(url, { replace = false } = {}) {
-  if (url === location.pathname) return;
+  if (url === location.pathname + location.hash) return;
   history[replace ? 'replaceState' : 'pushState'](null, '', url);
   dispatchEvent(new Event('hb:route'));
 }
@@ -71,6 +71,6 @@ export function interceptLinks() {
     if (u.origin !== location.origin || /\.\w+$/.test(u.pathname)) return;
     if (langFromPath(u.pathname) !== getLang()) return;   // another language: a full load
     e.preventDefault();
-    navigate(u.pathname);
+    navigate(u.pathname + u.hash);   // a term in the glossary: /glossary/#g-atrium
   });
 }
