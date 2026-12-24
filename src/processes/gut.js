@@ -28,15 +28,39 @@ const small = {
       const u = k.glow(m, { wave: true, squeeze: true });
       u.uGlowCol.value.set(PINK); u.uRings.value = Math.max(1, path.len / 0.022); u.uSq.value = 0.42; u.uGlow.value = 0.8;
       const lab = (m.userData.label || '').toLowerCase();
-      return { u, f: lab.includes('duoden') ? SEG.duodenum : lab.includes('jejun') ? SEG.jejunum : SEG.ileum, ph: R() };
+      k.opacity(m, 0.5);   // see the chyme inside
+      return { u, path, ringN: u.uRings.value, f: lab.includes('duoden') ? SEG.duodenum : lab.includes('jejun') ? SEG.jejunum : SEG.ileum, ph: R() };
     });
     if (!parts.length) return { update() {} };
+    // chyme: lumps between the rings, pushed back and forth as the rings take turns (mixing), creeping on slowly
+    const { V, THREE } = k, tot = parts.reduce((a, q) => a + q.path.len, 0), NC = 160;
+    const chyme = k.swarm(NC, new THREE.SphereGeometry(0.0028, 8, 6), 0xd9a35b, { emissive: 0.3 });
+    const lumps = Array.from({ length: NC }, (_, i) => { let r = (i + 0.5) / NC * tot, q = parts[0]; for (const x of parts) { q = x; if ((r -= x.path.len) <= 0) break; } return { q, u: R(), o: V(R() - 0.5, R() - 0.5, R() - 0.5).multiplyScalar(0.006) }; });
+    // blood: in down the superior mesenteric artery, out up the vein with what was absorbed (to the liver)
+    const top = V(0, 1e3, 0), sma = k.find(/superior mesenteric artery/i), smv = k.find(/superior mesenteric vein/i);
+    const aP = sma.map(m => k.tube(m, top)), vP = smv.map(m => k.tube(m, top, { toward: true }));
+    for (const m of [...sma, ...smv]) k.opacity(m, 0.4);
+    for (const q of aP) if (q) k.trail(q, 0xff1f3d, { radius: 0.0015, speed: 0.4, dash: 0.015, opacity: 0.9 });
+    for (const q of vP) if (q) k.trail(q, 0x7a4dff, { radius: 0.0015, speed: 0.4, dash: 0.015, opacity: 0.9 });
+    const sA = k.stream(aP, 0xff2b45, { n: 30, size: 0.002, speed: 0.04, seed: 3 });
+    const sV = k.stream(vP, 0x8e5cff, { n: 30, size: 0.002, speed: 0.035, seed: 4 });
+    const P = V();
     return {
-      update(p) {
+      update(p, T, dt) {
         for (const q of parts) {
           const s = Math.sin(2 * Math.PI * (p * q.f + q.ph));
           q.u.uRingA.value = Math.max(0, s); q.u.uRingB.value = Math.max(0, -s);
+          q.s = s;
         }
+        for (let i = 0; i < NC; i++) {
+          const b = lumps[i], q = b.q, n = Math.max(1, q.ringN);
+          b.u = (b.u + dt * 0.002 / q.path.len) % 1;   // net forward ~2 mm a second of this cycle (really ~1 cm a minute)
+          // a lump sits between rings: squeezed toward the set that is relaxed (half a ring spacing each way)
+          const cell = Math.floor(b.u * n), x = b.u * n - cell, shift = 0.25 * q.s * Math.sign(x - 0.5 || 1);
+          const u = (cell + Math.min(0.95, Math.max(0.05, x + shift * Math.abs(Math.sin(Math.PI * x))))) / n;
+          chyme.set(i, q.path.at(Math.min(1, u), P).add(b.o));
+        }
+        chyme.commit(); sA.step(dt); sV.step(dt);
       },
       readout: {
         note: N_('process.gut.12_minute_in_duodenum_8'),

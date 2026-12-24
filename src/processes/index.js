@@ -52,6 +52,12 @@ const REG = {
   // a tour can ask for another process on a model (TOURS[].proc): the brain on the hearing tour
   'brain:hearing': pick(() => import('./hearing.js'), 'auditoryPath'),
   arm: () => import('./arm.js'),
+  liver: () => import('./liver.js'),
+  larynx: () => import('./larynx.js'),
+  pancreas: pick(() => import('./glands.js'), 'pancreas'),
+  spleen: pick(() => import('./glands.js'), 'spleen'),
+  mouth: pick(() => import('./jaw.js'), 'mouth'),
+  skull: pick(() => import('./jaw.js'), 'skull'),
 };
 export const hasProcess = id => id in REG;
 

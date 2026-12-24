@@ -290,6 +290,38 @@ export function makeKit(space, item) {
         commit() { im.instanceMatrix.needsUpdate = true; },
       };
     },
+    /** The route through one vessel or duct, from its end nearest `from` (or, toward: ending there). */
+    tube(mesh, from, { toward = false, segs = 0 } = {}) {
+      const pts = k.pts(mesh, 1500); if (pts.length < 4) return null;
+      const near = pts.reduce((a, q) => (q.distanceToSquared(from) < a.distanceToSquared(from) ? q : a));
+      const n = segs || Math.max(3, Math.min(12, Math.round(bbox(pts).getSize(V()).length() / 0.012)));
+      const path = centreline(pts, n, near);
+      return toward ? path.reversed() : path;
+    },
+    /** Particles carried along routes (blood, bile, juice): spread over them by length.
+     *  speed: model units a second; step(dt, rate) moves them (rate 0 stops the flow, 2 doubles it). */
+    stream(paths, color, { n = 60, size = 0.002, speed = 0.03, emissive = 0.6, spread = 0, seed = 5 } = {}) {
+      paths = paths.filter(p => p && p.len > 1e-5);
+      if (!paths.length) return { step() {}, swarm: null };
+      const tot = paths.reduce((a, p) => a + p.len, 0), R = rng(seed);
+      const sw = k.swarm(n, new THREE.SphereGeometry(size, 8, 6), color, { emissive });
+      const pick = () => { let r = R() * tot; for (const p of paths) { r -= p.len; if (r <= 0) return p; } return paths.at(-1); };
+      const ps = Array.from({ length: n }, () => ({ path: pick(), u: R(), q: 0.7 + 0.6 * R(), o: V(R() - 0.5, R() - 0.5, R() - 0.5).multiplyScalar(spread) }));
+      const P = V();
+      return {
+        swarm: sw,
+        step(dt, rate = 1, scale = 1) {
+          for (let i = 0; i < n; i++) {
+            const b = ps[i];
+            b.u += dt * speed * rate * b.q / b.path.len;
+            if (b.u >= 1) { b.u -= Math.floor(b.u); b.path = pick(); }
+            if (b.u < 0) b.u += 1;
+            sw.set(i, b.path.at(b.u, P).add(b.o), scale);
+          }
+          sw.commit();
+        },
+      };
+    },
     /** The process's own clock (seconds of process time), set before each update: drives the flow lines. */
     time: 0,
     /** A line along a route with dashes moving the way things flow (blood, air, food, urine).
