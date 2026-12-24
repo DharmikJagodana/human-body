@@ -159,8 +159,7 @@ const rhodopsin = {
     const tdir = pivot.clone().sub(tc).normalize(), rdir = rc.clone().sub(pivot).normalize();
     const axis = V().crossVectors(rdir, tdir), ang = Math.max(0.7, Math.acos(Math.max(-1, Math.min(1, rdir.dot(tdir)))));   // at least ~40°, so the swing reads
     if (axis.lengthSq() < 1e-8) axis.set(1, 0, 0); axis.normalize();
-    k.opacity(opsin, 0.3);
-    for (const m of k.find(/membrane/i)) k.opacity(m, 0.1);
+    k.tissue(opsin, 0.3, 0.85);   // see the retinal inside, but keep the protein's shape
     for (const m of [ring, tail]) {   // the retinal is buried in the protein: draw it through everything
       const mt = m.material, d0 = mt.depthTest, t0 = mt.transparent, o0 = m.renderOrder;
       mt.depthTest = false; mt.transparent = true; m.renderOrder = 20;   // transparent pass, so it draws after the opsin

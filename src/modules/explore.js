@@ -16,10 +16,63 @@ let partsIndex = [], sysVisible = {}, picked = null, atomPts = null, anim = 'spi
 
 // ------------------------------------------------------------ model building
 function prepMaterials(root) {
+  const membranes = [];
   root.traverse(o => {
     if (!o.isMesh) return;
     o.material.envMapIntensity = 0.9;
+    if (/^membrane/.test(o.name) && !o.userData.bilayer) membranes.push(o);
   });
+  for (const m of membranes) bilayer(root, m);
+}
+/** A membrane protein's lipid bilayer, built lipid by lipid: two leaflets of head groups (about 8 Å apart, 65 Å² a
+ *  lipid) with their two fatty tails pointing inward, packed around the protein but not through it, cut open on
+ *  the side the camera starts from. The model's
+ *  own membrane (flat translucent discs) is no longer drawn. Done once per loaded model. */
+function bilayer(root, mem) {
+  mem.userData.bilayer = true;
+  const g = mem.geometry; g.computeBoundingBox();
+  const bb = g.boundingBox, sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
+  const ax = sz.x < sz.y && sz.x < sz.z ? 'x' : sz.y < sz.z ? 'y' : 'z', [u, v] = ['x', 'y', 'z'].filter(a => a !== ax);
+  const half = sz[ax] / 2, rad = Math.min(sz[u], sz[v]) / 2 * 1.45, headR = Math.min(4.2, half * 0.2), step = headR * 1.95;   // a wider patch than the old disc
+  // where the protein crosses the slab (sampled in the membrane's own space): no lipids there
+  root.updateMatrixWorld(true);
+  const inv = mem.matrixWorld.clone().invert(), q = new THREE.Vector3(), taken = new Set(), cell = step * 0.9;
+  const key = (a, b) => Math.round(a / cell) + ',' + Math.round(b / cell);
+  root.traverse(o => {
+    if (!o.isMesh || o === mem || /^membrane/.test(o.name)) return;
+    const P = o.geometry.attributes.position, M = inv.clone().multiply(o.matrixWorld), every = Math.max(1, Math.floor(P.count / 20000));
+    for (let i = 0; i < P.count; i += every) {
+      q.fromBufferAttribute(P, i).applyMatrix4(M);
+      if (Math.abs(q[ax] - c[ax]) < half + headR) taken.add(key(q[u] - c[u], q[v] - c[v]));
+    }
+  });
+  const free = (a, b) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (taken.has(key(a + i * cell, b + j * cell))) return false; return true; };
+  const sites = [];
+  for (let row = 0, b = -rad; b <= rad; b += step * 0.866, row++) for (let a = -rad + (row % 2) * step / 2; a <= rad; a += step) {
+    const r = Math.hypot(a, b); if (r > rad - headR) continue;
+    // cut away the wedge facing the camera's usual side (+z), so the part of the protein inside the membrane shows
+    const front = u === 'z' ? a : v === 'z' ? b : 0, across = u === 'z' ? b : a;
+    if (front > rad * 0.05 && Math.abs(across) < front * 1.1) continue;
+    for (const side of [1, -1]) if (free(a, b)) sites.push([a, b, side]);
+  }
+  const heads = new THREE.InstancedMesh(new THREE.SphereGeometry(headR, 10, 8), new THREE.MeshStandardMaterial({ color: 0xe0b35e, roughness: 0.55 }), sites.length);
+  const tailLen = half - headR * 1.2, tails = new THREE.InstancedMesh(new THREE.CylinderGeometry(headR * 0.26, headR * 0.2, tailLen, 6).translate(0, -tailLen / 2, 0),
+    new THREE.MeshStandardMaterial({ color: 0xf2e6c4, roughness: 0.8 }), sites.length * 2);
+  let seed = 11; const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(1, 1, 1), pos = new THREE.Vector3(), up = new THREE.Vector3(), tilt = new THREE.Euler();
+  const place = (a, b, h) => { pos.copy(c); pos[u] += a; pos[v] += b; pos[ax] += h; return pos; };
+  sites.forEach(([a, b, side], i) => {
+    heads.setMatrixAt(i, M.compose(place(a, b, side * (half - headR)), Q.identity(), S));
+    for (const k of [0, 1]) {   // two tails per lipid, a little apart, slightly splayed, pointing to the middle of the slab
+      const off = (k ? 1 : -1) * headR * 0.35;
+      up.set(0, 0, 0); up[ax] = side;
+      Q.setFromUnitVectors(new THREE.Vector3(0, 1, 0), up);
+      tilt.set((rnd() - 0.5) * 0.35, 0, (rnd() - 0.5) * 0.35); Q.multiply(new THREE.Quaternion().setFromEuler(tilt));
+      tails.setMatrixAt(i * 2 + k, M.compose(place(a + off, b + off * 0.5, side * (half - headR * 1.6)), Q, S));
+    }
+  });
+  for (const im of [heads, tails]) { im.name = 'membrane-lipids'; im.raycast = () => {}; im.userData.keep = true; mem.add(im); }
+  for (const mt of [].concat(mem.material)) mt.visible = false;   // the lipids are the membrane now (the mesh stays: labels and picking use it)
 }
 function normalise(obj, target = 2) {
   const b = new THREE.Box3().setFromObject(obj), s = new THREE.Vector3(), c = new THREE.Vector3();
