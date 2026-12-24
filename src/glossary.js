@@ -78,7 +78,13 @@ export const TERMS = [
   ['organelle', 'mitochondrion', N_('gloss.organelle'), N_('gloss.organelle_def'), N_('gloss.organelle_forms')],];
 
 // ---------- finding the terms in text
-const SUFFIX = { gu: '(?:માંથી|માંની|માંનું|માંનો|માંના|માં|નાં|ના|ની|નો|નું|ને|થી|એ)?' };
+const SUFFIX = {
+  gu: '(?:માંથી|માંની|માંનું|માંનો|માંના|માં|નાં|ના|ની|નો|નું|ને|થી|એ)?',
+  bn: '(?:গুলোর|গুলোতে|গুলো|গুলির|গুলি|দের|টির|টি|টা|ের|এর|তে|কে|য়|র|ে)?',
+};
+// Arabic joins the article and some prepositions to the word: الشريان, والشريان, بالشريان, للشريان
+const PREFIX = { ar: '(?:وال|بال|فال|كال|لل|ال|و|ب|ل|ف)?' };
+const NOSPACE = new Set(['zh', 'ja']);   // no spaces between words: a term is found wherever it stands
 const cache = {};
 const unmark = s => s.replace(/[⟦⟧]/g, '');   // the pseudo-locale's brackets (CI fixture)
 function matcher(lang = getLang()) {
@@ -87,7 +93,9 @@ function matcher(lang = getLang()) {
   for (const [id, , , , forms] of TERMS) for (const f of unmark(t(forms)).split(',').map(s => s.trim()).filter(Boolean)) byForm.set(f.toLowerCase(), id);
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const alt = [...byForm.keys()].sort((a, b) => b.length - a.length).map(esc).join('|');
-  const re = new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])(${alt})${SUFFIX[lang] || ''}(?![\\p{L}\\p{M}\\p{N}])`, 'giu');
+  // groups: 1 a joined prefix (Arabic), 2 the term, then a case ending; only the term is underlined
+  const re = NOSPACE.has(lang) ? new RegExp(`()(${alt})`, 'giu')
+    : new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])(${PREFIX[lang] || ''})(${alt})${SUFFIX[lang] || ''}(?![\\p{L}\\p{M}\\p{N}])`, 'giu');
   return (cache[lang] = { re, byForm });
 }
 
@@ -107,14 +115,14 @@ export function gloss(roots) {
       let last = 0, m;
       re.lastIndex = 0;
       while ((m = re.exec(text))) {
-        const id = byForm.get(m[1].toLowerCase());
+        const [all, pre, term] = m, id = byForm.get(term.toLowerCase());
         if (!id || seen.has(id)) continue;
         seen.add(id);
-        parts.push(text.slice(last, m.index));
+        parts.push(text.slice(last, m.index) + pre);
         const b = document.createElement('button');
-        b.type = 'button'; b.className = 'gl'; b.dataset.g = id; b.textContent = m[1];
+        b.type = 'button'; b.className = 'gl'; b.dataset.g = id; b.textContent = term;
         b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false');
-        parts.push(b, m[0].slice(m[1].length));   // a case ending stays plain text
+        parts.push(b, all.slice(pre.length + term.length));   // a case ending stays plain text
         last = m.index + m[0].length;
       }
       if (!parts.length) continue;

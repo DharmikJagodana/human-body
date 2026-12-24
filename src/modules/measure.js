@@ -3,6 +3,7 @@
 // exact scale, so their sizes are true; cells, tissues and atoms are built at a typical size, so theirs are marked ≈.
 import * as THREE from 'three';
 import { t, num } from '../i18n/index.js';
+import { ltr } from '../data.js';
 
 /** Metres per unit of the loaded model's own space, and whether that is exact. Call before the model is resized. */
 export function realScale(it, obj, scanned) {
@@ -18,7 +19,7 @@ const UNITS = [[1, 'm'], [1e-2, 'cm'], [1e-3, 'mm'], [1e-6, 'µm'], [1e-9, 'nm']
 export function lengthText(m, digits = 3) {
   const [f, u] = UNITS.find(([f]) => m >= f * 0.999) || UNITS[UNITS.length - 1];
   const v = m / f;
-  return num(+v.toPrecision(digits), { maximumFractionDigits: v < 10 ? 1 : 0 }) + ' ' + u;
+  return ltr(num(+v.toPrecision(digits), { maximumFractionDigits: v < 10 ? 1 : 0 }) + ' ' + u);
 }
 
 // ---------- scale bar
@@ -149,9 +150,9 @@ export function typical(label) { const r = TYPICAL.find(([re]) => re.test(label)
 export function sizeLine(dims, scale, label, level) {
   if (!dims) return '';
   const [f, u] = UNITS.find(([f]) => dims[0] >= f * 0.999) || UNITS[UNITS.length - 1];
-  const d = dims.map(x => num(+(x / f).toPrecision(3), { maximumFractionDigits: x / f < 10 ? 1 : 0 })).join(' × ') + ' ' + u;
+  const d = ltr(dims.map(x => num(+(x / f).toPrecision(3), { maximumFractionDigits: x / f < 10 ? 1 : 0 })).join(' × ') + ' ' + u);
   const parts = [t(level === 'molecule' ? 'measure.size_molecule' : scale.exact ? 'measure.size_this_body' : 'measure.size_about', { dims: d })];
   const ty = scale.exact && typical(label);
-  if (ty) parts.push(t('measure.typical_adult', { lo: num(ty[0]), hi: num(ty[1]) }));
+  if (ty) parts.push(t('measure.typical_adult', { lo: num(ty[0]), hi: num(ty[1]) }).replace(/[\d٠-٩][\d٠-٩.,٫]*\s*[–-]\s*[\d٠-٩][\d٠-٩.,٫]*\s*cm/, ltr));   // the range reads left to right in Arabic too
   return parts.join(' · ');
 }

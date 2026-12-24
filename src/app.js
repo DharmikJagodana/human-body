@@ -2,6 +2,7 @@
 // by pages that show a model, so the home page and the library open fast.
 import './style.css';
 import { t, N_, num, initI18n, LANGS, getLang } from './i18n/index.js';
+import { flag } from './flags.js';
 import { parse, langFromPath, upgradeHash, interceptLinks, navigate, inLanguage, href } from './router.js';
 import { isStale, reloadForNewBuild } from './stale.js';
 import { gloss, initGlossary } from './glossary.js';
@@ -448,13 +449,42 @@ addEventListener('keydown', e => {
   }
 });
 
-// ---------- languages: a plain link to the same page in each language
+// ---------- languages: a menu of plain links to the same page in each language, each with its flag
 function languageMenu() {
   if (LANGS.length < 2) return;
-  const wrap = mk('label', 'lang'), sel = mk('select');
-  wrap.append(mk('span', 'sr', t('app.language')), sel);
-  for (const L of LANGS) { const o = mk('option', '', L.name); o.value = L.code; o.lang = L.code; o.selected = L.code === getLang(); sel.append(o); }
-  sel.addEventListener('change', () => { location.href = inLanguage(sel.value); });
+  const cur = LANGS.find(L => L.code === getLang()) || LANGS[0];
+  const names = (() => { try { return new Intl.DisplayNames([getLang()], { type: 'language' }); } catch { return null; } })();
+  const wrap = mk('div', 'lang'), btn = mk('button', 'lang-btn'), list = mk('ul', 'lang-list');
+  btn.type = 'button'; btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'langList');
+  btn.setAttribute('aria-label', t('app.language') + ': ' + cur.name);
+  btn.innerHTML = flag(cur.flag) + '<span class="lang-name"></span><span class="lang-code"></span><svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg>';   // i18n-ignore: markup, the names are set as text below
+  btn.querySelector('.lang-name').textContent = cur.name; btn.querySelector('.lang-code').textContent = cur.code.toUpperCase();
+  list.id = 'langList'; list.hidden = true; list.setAttribute('aria-label', t('app.language'));
+  for (const L of LANGS) {
+    const a = mk('a'); a.href = inLanguage(L.code); a.lang = L.code; a.hreflang = L.code;
+    if (L.code === cur.code) a.setAttribute('aria-current', 'true');
+    a.innerHTML = flag(L.flag);
+    a.append(mk('span', 'ln', L.name));
+    const other = names?.of(L.code);
+    if (other && other.toLowerCase() !== L.name.toLowerCase()) { const sm = mk('small', '', other); sm.lang = getLang(); a.append(sm); }
+    const li = mk('li'); li.append(a); list.append(li);
+  }
+  const open = on => {
+    list.hidden = !on; btn.setAttribute('aria-expanded', String(on));
+    if (on) (list.querySelector('[aria-current]') || list.querySelector('a')).focus();
+  };
+  btn.addEventListener('click', () => open(list.hidden));
+  wrap.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !list.hidden) { e.stopPropagation(); open(false); btn.focus(); }
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !list.hidden) {
+      e.preventDefault();
+      const as = [...list.querySelectorAll('a')], i = as.indexOf(document.activeElement);
+      as[(i + (e.key === 'ArrowDown' ? 1 : -1) + as.length) % as.length].focus();
+    }
+  });
+  document.addEventListener('pointerdown', e => { if (!wrap.contains(e.target) && !list.hidden) open(false); });
+  wrap.addEventListener('focusout', e => { if (!wrap.contains(e.relatedTarget) && e.relatedTarget) open(false); });
+  wrap.append(btn, list);
   $('toprest').prepend(wrap);
 }
 

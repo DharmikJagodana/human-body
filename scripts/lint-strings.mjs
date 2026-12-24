@@ -21,7 +21,8 @@ const EN = JSON.parse(readFileSync(join(ROOT, 'src/i18n/locales/en.json'), 'utf8
 const KEY = /^[a-z][a-z0-9_]*(\.[a-z0-9_-]+)+$/;
 const SHADOW = new Set(['t', 'tx', 'N_', 'num']);
 const SKIP_FILES = ['src/i18n/index.js',   // the translation layer itself
-  'src/steps.js'];                          // data: every step and tour string is collected by npm run i18n and shown through t()
+  'src/steps.js',                           // data: every step and tour string is collected by npm run i18n and shown through t()
+  'src/flags.js'];                          // drawings (SVG markup), no words
 
 // Calls whose arguments are never shown to the reader (or are shown, but already translated).
 const SAFE_CALLS = new Set(['t', 'N_', 'import', 'require', 'fetch', 'querySelector', 'querySelectorAll', 'getElementById', 'closest', 'matches',

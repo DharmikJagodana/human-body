@@ -20,7 +20,7 @@ const files = import.meta.glob(['./locales/*.json', '!./locales/en.json'], { imp
 
 export const DEFAULT = 'en';
 export const LANGS = [
-  { code: 'en', name: 'English', english: 'English', dir: 'ltr' },
+  { code: 'en', name: 'English', english: 'English', dir: 'ltr', flag: 'GB' },
   ...LANGUAGES.map(l => ({ dir: 'ltr', ...l })),
 ];
 const byCode = Object.fromEntries(LANGS.map(l => [l.code, l]));

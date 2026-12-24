@@ -145,7 +145,8 @@ for (const p of pages.values()) {
   const text = p.article.replace(/<nav[\s\S]*?<\/nav>/g, '');
   const dup = list => [...new Set(list.filter((x, i) => list.indexOf(x) !== i))];
   for (const h of dup([...text.matchAll(/<h[23]>([\s\S]*?)<\/h[23]>/g)].map(m => m[1]))) err(u, `heading "${h}" appears twice`);
-  const sentences = text.replace(/<\/?(p|li|h\d|dt|dd|ol|ul|dl|small|strong)\b[^>]*>/g, '\n').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/g, ' ').split(/(?<=[.!?।])\s+|\n+/).map(x => x.trim()).filter(x => x.length > 40);
+  const sentences = text.replace(/<dd\b[\s\S]*?<\/dd>/g, m => m.replace(/<a\b[^>]*>[\s\S]*?<\/a>/g, ' '))   // a definition's "See it in 3D: Lungs" link may repeat
+    .replace(/<\/?(p|li|h\d|dt|dd|ol|ul|dl|small|strong)\b[^>]*>/g, '\n').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/g, ' ').split(/(?<=[.!?।])\s+|\n+/).map(x => x.trim()).filter(x => x.length > 40);
   for (const x of dup(sentences)) err(u, `sentence repeated on the page: "${x.slice(0, 80)}…"`);
   const words = x => new Set(x.toLowerCase().match(/[\p{L}\p{N}]+/gu));
   for (let i = 0; i < sentences.length; i++) for (let j = i + 1; j < sentences.length; j++) {

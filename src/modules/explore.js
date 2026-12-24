@@ -547,7 +547,7 @@ function rail(ctx, it) {
     const down = i > here ? it.children.find(k => items[k]?.level === lv) : null;
     const target = up || down;
     const inner = el(target ? 'button' : 'span', 'stop');
-    inner.append(el('span', 'mag', mag), el('span', 'nm', t(name)), el('span', 'len', i === here ? (it.scale_m ? sizeText(it.scale_m) : tr(it, 'size') || len).replace(/^~/, '≈ ') : len));
+    inner.append(el('span', 'mag', mag), el('span', 'nm', t(name)), el('span', 'len', i === here ? (it.scale_m ? sizeText(it.scale_m) : tr(it, 'size') || len).replace(/^(\u2066?)~/, '$1≈ ') : len));
     if (target) {
       inner.type = 'button';
       inner.title = t(up ? 'explore.zoom_out_name' : 'explore.zoom_in_name', { name: tr(items[target], 'title') });

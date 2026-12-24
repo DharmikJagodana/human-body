@@ -33,7 +33,7 @@ const img = (it, thumbs) => {
   im.src = thumbs[it.id] || (it.level === 'atom' ? atomThumb(it.elem) : '');
   return im;
 };
-const sizeOf = it => it.scale_m ? sizeText(it.scale_m).replace(/^~/, '') : tr(it, 'size').replace(/^~/, '');
+const sizeOf = it => (it.scale_m ? sizeText(it.scale_m) : tr(it, 'size')).replace(/^(\u2066?)~/, '$1');
 
 /** The tab title follows the section the address names, as the prerendered page has it. */
 function setTitle() {

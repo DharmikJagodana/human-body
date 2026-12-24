@@ -84,7 +84,10 @@ async function catalogs() {
   return { items, order, anatomy, thumbs };
 }
 
-export function sizeText(m) {
+/** In a right-to-left page a measurement ("~19 cm") is kept as one left-to-right run, so it doesn't read "cm 19~". */
+export const ltr = s => (typeof document !== 'undefined' && document.documentElement.dir === 'rtl' ? '\u2066' + s + '\u2069' : s);
+export function sizeText(m) { return ltr(sizeRaw(m)); }
+function sizeRaw(m) {
   if (m >= 0.1) return `~${(m * 100).toFixed(0)} cm`;
   if (m >= 1e-3) return `~${(m * 1000).toFixed(0)} mm`;
   if (m >= 1e-6) return `~${(m * 1e6).toFixed(m < 1e-5 ? 1 : 0)} µm`;
