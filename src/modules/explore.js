@@ -7,11 +7,14 @@ import { href, parse, record } from '../router.js';
 import { rememberPlace, takePlace } from '../stale.js';
 import { ORGAN_LABELS } from '../organ-labels.js';
 import { hasProcess, startProcess, stopProcess, updateProcess, processStep, holdMoment } from '../processes/index.js';
+import { realScale, updateScaleBar, makeMeasure, partSize as realDims, sizeLine } from './measure.js';
 
 let THREE;
 const $ = id => document.getElementById(id);
 let items = {}, thumbs = {}, cur = null, stack = [], anatomy = null, model = null, outgoing = null, tween = 0;
 let partsIndex = [], sysVisible = {}, picked = null, atomPts = null, anim = 'spin';
+// real sizes: the shown model's own object and its metres per unit; the measuring tool while it is on
+let real = null, measuring = false, ruler = null, soloHits = [];
 
 
 // ------------------------------------------------------------ model building
@@ -323,6 +326,7 @@ async function go(ctx, id, dir = 0, newStack = null, fromTour = false) {
   } catch (e) { console.error(e); ctx.loading({ error: t('explore.could_not_load_name', { name: tr(it, 'title') }) }); return; }
   if (token !== goToken || !ctx.alive()) return;
   ctx.loading(null);
+  const scale = realScale(it, obj, scanned(it));   // before the model is resized to fit the view
   prepMaterials(obj);
   const { wrap, size } = scanned(it) ? { wrap: bodySpace(obj, it), size: null } : normalise(obj);
   // transition: old model swells (zoom in) or shrinks (zoom out) and fades; new one grows from the opposite size
@@ -341,6 +345,8 @@ async function go(ctx, id, dir = 0, newStack = null, fromTour = false) {
     ctx.camera.position.sub(at); ctx.orbit.target.sub(at);
   }
   model = new THREE.Group(); model.add(wrap); ctx.root.add(model);
+  ruler?.dispose(); ruler = null; real = { obj, scale };
+  if (measuring) { ruler = makeMeasure(ctx, obj, scale); measureCaption(ctx); }
   model.userData.zoom = zoom;
   model.userData.dir = dir; tween = dir ? 0 : 1;
   setFade(model, dir ? 0 : 1);
@@ -964,9 +970,11 @@ function showPart(ctx, i) {
   const c = soloView(ctx, i); if (!c) return;
   ctx.label(e.label, c, null, { cls: 'pick' });
   const n = partList.length;
+  const size = real && cur.level !== 'atom' ? sizeLine(realDims(soloHits, real.obj, real.scale), real.scale, e.label, cur.level) : '';
+  const extra = size ? Object.assign(document.createElement('p'), { className: 'cap-size', textContent: size }) : null;
   ctx.caption({
     kicker: [tr(cur, 'title'), e.group && t(e.group)].filter(Boolean).join(' · '),
-    title: e.label, text: t('explore.part_i_of_n', { i: num(i + 1), n: num(n) }),
+    title: e.label, text: t('explore.part_i_of_n', { i: num(i + 1), n: num(n) }), extra,
     nav: { i, n, prev: () => showPart(ctx, i - 1), next: () => (i < n - 1 ? showPart(ctx, i + 1) : endSolo(ctx)), lastLabel: t('explore.show_all') },
     close: () => endSolo(ctx), closeLabel: t('explore.show_all'),
   });
@@ -987,7 +995,7 @@ function soloView(ctx, i, lift = 0) {   // lift: raise the part by this share of
     (on ? hits : rest).push(o);
   });
   if (!hits.length) return null;
-  solo = i;
+  solo = i; soloHits = hits;
   ghost(hits, rest, rest.length > 40 ? 0.025 : 0.07, 0x3a6dff, 0.45, 0.7);   // many overlapping ghosts add up to a haze
   ghost([], flow, 0.3);
   const b = new THREE.Box3(); hits.forEach(o => b.expandByObject(o));
@@ -1133,6 +1141,36 @@ function clearPick() {
   picked = null;
 }
 
+// ------------------------------------------------------------ measuring
+/** Turn the measuring tool on or off: on, clicks put points on the model instead of picking parts. */
+function setMeasuring(ctx, on) {
+  if (measuring === on) return;
+  measuring = on;
+  document.getElementById('measureBtn')?.setAttribute('aria-pressed', String(on));
+  document.getElementById('stage')?.classList.toggle('measuring', on);
+  if (on) {
+    if (solo != null) endSolo(ctx);
+    if (real && model) ruler = makeMeasure(ctx, real.obj, real.scale);
+    measureCaption(ctx);
+  } else {
+    ruler?.dispose(); ruler = null;
+    if (ctx.alive?.() !== false) ctx.caption(null);
+  }
+}
+function measureCaption(ctx, text = t('measure.how')) {
+  ctx.caption({ kicker: tr(cur, 'title'), title: t('measure.title'), text, close: () => setMeasuring(ctx, false), closeLabel: t('measure.done') });
+}
+function measureAt(ctx, ray) {
+  if (!ray || !model || !ruler) return;
+  const hit = ray.intersectObject(model, true).find(h => {
+    if (!h.object.visible || !(h.object.isMesh) || h.object.isInstancedMesh) return false;
+    for (let x = h.object; x; x = x.parent) if (x.userData.context || x.userData.keep) return false;   // the glass body and the animation's particles
+    const m = h.object.material; return !m || [].concat(m).some(mt => mt.visible !== false && mt.opacity > 0.04);
+  });
+  if (!hit) return;
+  measureCaption(ctx, ruler.add(hit.point));
+}
+
 // ------------------------------------------------------------ module API
 const module = {
   async init(ctx) {
@@ -1142,12 +1180,16 @@ const module = {
     ({ items, anatomy, thumbs } = await loadCatalog());
     const bb = document.getElementById('bodyBtn');
     if (bb) { bb.setAttribute('aria-pressed', String(bodyOn)); bb.onclick = () => setBodyContext(!bodyOn); }
+    const mb = document.getElementById('measureBtn');
+    if (mb) { mb.setAttribute('aria-pressed', 'false'); mb.onclick = () => setMeasuring(ctx, !measuring); }
     partsIndex = anatomy?.parts || [];
     const r = parse();
     if (r.kind === 'tour') startTour(ctx, r.id); else await go(ctx, idFromHash() || 'body', 0);
   },
   update(t, dt, ctx, rdt) {
+    updateScaleBar(ctx, model && real?.obj, real?.scale);
     if (!model) return;
+    ruler?.update();
     // zoom transition
     if (tween < 1) {
       tween = Math.min(1, tween + rdt * 1.4);
@@ -1201,8 +1243,9 @@ const module = {
     const i = stack.indexOf(id);
     if (i >= 0) go(ctx, id, -1, stack.slice(0, i + 1)); else go(ctx, id, stack.length && items[stack.at(-1)]?.children.includes(id) ? 1 : 0);
   },
-  pick(obj, ctx) {
+  pick(obj, ctx, ray) {
     if (quiz) return;   // the self-test asks for a name, not a click
+    if (measuring) { measureAt(ctx, ray); return; }
     if (!obj || !cur) { if (solo != null) return endSolo(ctx); clearPick(); ctx.clearLabels(); if (cur && model) showLabels(ctx, false); if (!stepPlay) ctx.caption(null); return; }
     let x = obj, name = null;
     while (x && x !== model) {
@@ -1222,6 +1265,6 @@ const module = {
       m.opacity = on ? Math.min(m.userData.op0, 0.35) : m.userData.op0; m.transparent = on || m.userData.tr0; m.depthWrite = !on && !m.userData.tr0;
     });
   },
-  dispose(ctx) { if (quiz) { quiz = null; removeEventListener('keydown', quizKeys); } hintEl?.remove(); hintEl = null; stopProcess(); solo = null; partList = []; tour = null; stepPlay = null; model = null; outgoing = null; atomPts = null; picked = null; },
+  dispose(ctx) { setMeasuring(ctx, false); ruler?.dispose(); ruler = null; real = null; updateScaleBar(ctx, null); if (quiz) { quiz = null; removeEventListener('keydown', quizKeys); } hintEl?.remove(); hintEl = null; stopProcess(); solo = null; partList = []; tour = null; stepPlay = null; model = null; outgoing = null; atomPts = null; picked = null; },
 };
 export default module;

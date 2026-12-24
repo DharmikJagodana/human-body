@@ -277,7 +277,7 @@ if (reduced) setSpeed(0.5);
 function pick(ray) {
   if (!current?.pick || !ctx?.root) return;
   const hit = ray.intersectObject(ctx.root, true).find(h => h.object.visible && h.object.isMesh && !h.object.isInstancedMesh);
-  current.pick(hit?.object || null, ctx);
+  current.pick(hit?.object || null, ctx, ray);
 }
 
 // ---------- routing
@@ -360,7 +360,7 @@ canvas.setAttribute('role', 'img');
 const KEYS = [
   [['←', '→', '↑', '↓'], N_('app.turn_model_3d_view_must')],
   [['+', '−'], N_('app.zoom_in_out')],
-  [['K'], N_('app.pause_play_motion')], [['S'], N_('app.change_speed')], [[',', '.'], N_('app.previous_next_phase')], [['X'], N_('common.x_ray_see_through')], [['L'], N_('app.show_hide_labels')],
+  [['K'], N_('app.pause_play_motion')], [['S'], N_('app.change_speed')], [[',', '.'], N_('app.previous_next_phase')], [['X'], N_('common.x_ray_see_through')], [['L'], N_('app.show_hide_labels')], [['M'], N_('measure.title')],
   [['R'], N_('app.reset_view')], [['P'], N_('app.presentation_keys')], [['[', ']'], N_('app.previous_next_step')], [['/'], N_('app.search')], [['T'], N_('app.light_dark_theme')], [['A'], N_('app.change_text_size')],
   [[N_('app.esc')], N_('app.close_step_card_details')], [['?'], N_('app.show_these_shortcuts')],
 ];
@@ -441,6 +441,7 @@ addEventListener('keydown', e => {
       else if (e.key === 's' || e.key === 'S') press('speed');
       else if (e.key === 'x' || e.key === 'X') press('xray');
       else if (e.key === 'l' || e.key === 'L') press('labelsBtn');
+      else if (e.key === 'm' || e.key === 'M') press('measureBtn');
       else if (e.key === 'r' || e.key === 'R') press('resetView');
       else if (e.key === ',' || e.key === '.') { const b = document.querySelector(`#readout [data-k=${e.key === ',' ? 'phase-prev' : 'phase-next'}]`); if (b) { e.preventDefault(); b.click(); } }
       else if (e.key === '[' || e.key === ']') { const b = $('caption').querySelector(e.key === '[' ? '[data-k=prev]' : '[data-k=next]'); if (b && !b.disabled) { e.preventDefault(); b.click(); } }

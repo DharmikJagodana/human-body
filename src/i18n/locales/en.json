@@ -1093,5 +1093,17 @@
  "process.water.slowed_billions": "Slowed a million million times",
  "process.water.hydrogen_bond": "Hydrogen bond",
  "process.water.bond_lasts_1_ps": "each bond lasts about a picosecond",
- "process.water.bonds_break_and_form": "Each water molecule rocks in place; hydrogen bonds to its neighbours break and form again and again."
+ "process.water.bonds_break_and_form": "Each water molecule rocks in place; hydrogen bonds to its neighbours break and form again and again.",
+ "measure.title": "Measure",
+ "measure.button_title": "Measure: click two points",
+ "measure.how": "Click two points on the model to measure the straight-line distance between them.",
+ "measure.first_point": "First point set. Click a second point.",
+ "measure.distance": "Distance: {len}. Click again to start a new measurement.",
+ "measure.done": "Done measuring",
+ "measure.scale_bar": "Scale: the bar is {len} long",
+ "measure.size_this_body": "Size in this body: {dims}",
+ "measure.size_molecule": "Size: {dims}",
+ "measure.size_about": "About {dims} (a typical size)",
+ "measure.typical_adult": "typical adult {lo}–{hi} cm long",
+ "measure.scale": "Scale"
 }
