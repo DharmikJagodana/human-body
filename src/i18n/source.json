@@ -153,7 +153,7 @@
  "gallery.atoms": "Atoms",
  "gallery.body_iron_atom": "From the body to an iron atom",
  "gallery.cells": "Cells",
- "gallery.each_tour_starts_whole_body": "Each tour starts with the whole body and ends at an atom. At every stop it plays the steps, highlighting the parts as it goes.",
+ "gallery.each_tour_starts_whole_body": "Each tour starts with the whole body and ends at an atom. At every stop a short story tells what happens there, while the model plays that moment.",
  "gallery.explore_body": "Explore the body",
  "gallery.filter_scale": "Filter by scale",
  "gallery.molecules": "Molecules",
