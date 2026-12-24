@@ -177,8 +177,17 @@ export function createStage({ canvas, labelLayer, reduced, ui, progress, showPro
 
   // ---------- loop
   const clock = new THREE.Clock();
+  // a device that cannot keep up draws fewer pixels: after a slow stretch, the resolution steps down (never below 1)
+  let dpr = renderer.getPixelRatio(); const slow = [];
+  function adapt(raw) {
+    if (raw > 0.25 || document.hidden || dpr <= 1) return;   // a throttled or hidden tab says nothing about speed
+    slow.push(raw); if (slow.length < 90) return;
+    const med = slow.sort((a, b) => a - b)[45]; slow.length = 0;
+    if (med > 0.028) { dpr = Math.max(1, dpr - 0.25); renderer.setPixelRatio(dpr); }   // keeps the size and the view
+  }
   function frameLoop() {
-    const dt = Math.min(clock.getDelta(), 0.05);
+    const raw = clock.getDelta(); adapt(raw);
+    const dt = Math.min(raw, 0.05);
     if (camTween) {
       camTween.k = Math.min(1, camTween.k + dt * 1.6);
       const e = 1 - (1 - camTween.k) ** 3;

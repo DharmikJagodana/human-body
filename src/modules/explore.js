@@ -85,6 +85,38 @@ function glassTheme() {
   for (const m of glassMats) m.color.set(light ? 0x3a4a78 : 0xc8d4ff);
 }
 addEventListener('hb:theme', glassTheme);
+// a layer of the body shell merged into one geometry, without the parts the organ model has itself (cached)
+const shells = new Map();
+function shellGeometry(part, own) {
+  const meshes = [], dropped = [];
+  part.updateMatrixWorld(true);   // the layer is not in the scene yet: its world matrices are its place in the body group
+  part.traverse(o => { if (o.isMesh) (own.has(o.name.replace(/_\d+$/, '')) ? dropped : meshes).push(o); });
+  const key = meshes.length + '|' + (meshes[0]?.geometry.uuid || '') + '|' + dropped.map(o => o.name).sort().join(',');
+  if (shells.has(key)) return shells.get(key);
+  let nv = 0, ni = 0;
+  for (const o of meshes) { const q = o.geometry; nv += q.attributes.position.count; ni += q.index ? q.index.count : q.attributes.position.count; }
+  const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), idx = new Uint32Array(ni);
+  const v = new THREE.Vector3(), M = new THREE.Matrix4(), N = new THREE.Matrix3();
+  let vo = 0, io = 0;
+  for (const o of meshes) {
+    const q = o.geometry, P = q.attributes.position, Nm = q.attributes.normal;
+    M.copy(o.matrixWorld); N.getNormalMatrix(M);
+    for (let i = 0; i < P.count; i++) {
+      v.fromBufferAttribute(P, i).applyMatrix4(M); v.toArray(pos, (vo + i) * 3);
+      if (Nm) { v.fromBufferAttribute(Nm, i).applyMatrix3(N).normalize(); v.toArray(nor, (vo + i) * 3); }
+    }
+    if (q.index) for (let i = 0; i < q.index.count; i++) idx[io + i] = q.index.getX(i) + vo;
+    else for (let i = 0; i < P.count; i++) idx[io + i] = i + vo;
+    vo += P.count; io += q.index ? q.index.count : P.count;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  geo.setIndex(new THREE.BufferAttribute(idx, 1));
+  geo.computeBoundingSphere();
+  shells.set(key, geo);
+  return geo;
+}
 /** Puts the see-through body around a scanned organ (in the background: the organ is shown first). */
 async function addBodyContext(ctx, it, obj, wrap, token) {
   if (it.level !== 'organ' || !scanned(it)) return;
@@ -97,14 +129,10 @@ async function addBodyContext(ctx, it, obj, wrap, token) {
   const skinMat = glassMaterial(0.55, 0.015), boneMat = glassMaterial(0.32, 0.01);
   for (const [part, mat] of [[skin, skinMat], [bones, boneMat]]) {
     if (!part) continue;
-    const drop = [];
-    part.traverse(o => {
-      if (!o.isMesh) return;
-      if (own.has(o.name.replace(/_\d+$/, ''))) { drop.push(o); return; }   // a bone the organ model already has (the arm, the skull)
-      o.material = mat; o.userData.keep = true; o.renderOrder = 4; o.raycast = () => {};
-    });
-    for (const o of drop) o.removeFromParent();
-    part.userData.keep = true; g.add(part);
+    // one merged mesh per layer: the shell is never picked, and hundreds of bones as one draw call keep phones smooth
+    const merged = new THREE.Mesh(shellGeometry(part, own), mat);
+    merged.name = 'body-shell'; merged.userData.keep = true; merged.renderOrder = 4; merged.raycast = () => {};
+    g.add(merged);
   }
   const k = model?.children[0] === wrap ? (tween < 1 ? smooth(tween) : 1) : 0;
   setFade(g, k);
