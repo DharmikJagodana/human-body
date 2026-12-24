@@ -14,7 +14,7 @@
 //               cross-linked into a fibril: the 67 nm bands seen in tendons.
 //   antibody    the two arms catch two copies of a germ's antigen; the stem (Fc) then flags the germ to
 //               phagocytes and complement.
-import { smooth, centroid, window01 } from './kit.js';
+import { smooth, centroid, window01, blobGeometry } from './kit.js';
 import { N_ } from '../i18n/index.js';
 
 const ext = (pts, f) => pts.reduce((a, p) => (f(p) > f(a) ? p : a));
@@ -165,8 +165,8 @@ const dna = {
     let s0 = Infinity, s1 = -Infinity; for (const q of pts) { const s = q.clone().sub(c).dot(ax); s0 = Math.min(s0, s); s1 = Math.max(s1, s); }
     const A = c.clone().addScaledVector(ax, s0), B = c.clone().addScaledVector(ax, s1), path = new k.Path([A, B]), size = k.size([...bases, ...bb]);
     const ub = bases.map(m => { k.bindPath(m, path); const u = k.glow(m, { wave: true }); u.uGlowCol.value.set('#ffffff'); u.uWidth.value = 0.09; return u; });
-    // RNA polymerase: a large, see-through enzyme clamped around the DNA
-    const pol = new THREE.Mesh(new THREE.SphereGeometry(size * 0.2, 32, 20), new THREE.MeshStandardMaterial({ color: 0x8e5cff, transparent: true, opacity: 0.28, depthWrite: false, roughness: 0.5 }));
+    // RNA polymerase: a large enzyme clamped around the DNA, see-through so the bubble it opens shows
+    const pol = new THREE.Mesh(blobGeometry(size * 0.2, { seed: 7 }), new THREE.MeshStandardMaterial({ color: 0x8e5cff, transparent: true, opacity: 0.42, depthWrite: false, roughness: 0.7 }));
     pol.scale.set(1, 0.8, 1); pol.renderOrder = 4; k.add(pol);
     // the new mRNA peels off behind it
     const NR = 60, rna = k.swarm(NR, new THREE.SphereGeometry(size * 0.018, 8, 6), 0xff8a2a, { emissive: 0.8 });
@@ -296,7 +296,7 @@ const collagen = {
         at(slots[first], M); own(M);
         for (const q of copies) {
           const t = smooth((p - q.t0) / 0.08), gone = smooth((p - 0.93) / 0.05);
-          at(q.s, M); A.makeTranslation(0, (y1 - y0) * 3 * (1 - t), (y1 - y0) * 4 * (1 - t)); M.premultiply(A);
+          at(q.s, M); A.makeTranslation(0, (y1 - y0) * 1.4 * (1 - t), (y1 - y0) * 1.2 * (1 - t));   // drift in from just above, not past the camera M.premultiply(A);
           q.g.matrix.copy(M); q.g.matrixWorldNeedsUpdate = true; q.g.visible = p > q.t0 && gone < 0.99;
         }
         // lysyl oxidase cross-links the ends of neighbouring molecules, locking the fibril

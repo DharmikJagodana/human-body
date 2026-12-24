@@ -207,6 +207,38 @@ export function bindPath(mesh, space, path, { squeeze = false } = {}) {
   g.userData.pathTag = tag;
 }
 
+/** Join a non-indexed geometry's duplicate corners, so its normals are smooth. */
+function weld(g) {
+  const P = g.attributes.position, map = new Map(), pos = [], idx = [];
+  for (let i = 0; i < P.count; i++) {
+    const key = P.getX(i).toFixed(5) + ',' + P.getY(i).toFixed(5) + ',' + P.getZ(i).toFixed(5);
+    let j = map.get(key); if (j === undefined) { j = pos.length / 3; map.set(key, j); pos.push(P.getX(i), P.getY(i), P.getZ(i)); }
+    idx.push(j);
+  }
+  const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); out.setIndex(idx);
+  return out;
+}
+/** A protein-like body: a lumpy surface made of many overlapping "atoms", for an enzyme or a complex that the
+ *  model does not carry as a structure (it reads as a molecule, not a smooth ball). */
+export function blobGeometry(radius, { seed = 3, lumps = 140, detail = 5 } = {}) {
+  const R = rng(seed), g = weld(new THREE.IcosahedronGeometry(1, detail)), P = g.attributes.position, v = new THREE.Vector3();
+  const atoms = Array.from({ length: lumps }, () => {
+    const d = new THREE.Vector3(R() * 2 - 1, R() * 2 - 1, R() * 2 - 1).normalize();
+    return { d, r: 0.18 + 0.14 * R(), at: 0.78 + 0.12 * R() };
+  });
+  for (let i = 0; i < P.count; i++) {
+    v.fromBufferAttribute(P, i);
+    let r = 0.82;
+    for (const a of atoms) {   // the surface is the outer edge of the atoms along this direction
+      const c = v.dot(a.d) * a.at, h2 = a.r * a.r - (a.at * a.at - c * c);
+      if (h2 > 0) r = Math.max(r, c + Math.sqrt(h2));
+    }
+    v.multiplyScalar(r * radius); P.setXYZ(i, v.x, v.y, v.z);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
 // ------------------------------------------------------------------ the kit handed to each process
 export function makeKit(space, item) {
   space.updateMatrixWorld(true);
@@ -258,6 +290,40 @@ export function makeKit(space, item) {
     color(mesh, hex) { mesh.material.color.set(hex); mesh.userData.baseColor = mesh.material.color.clone(); },
     glow: (mesh, opts) => mesh.material.userData.proc || (mesh.material.userData.proc = inject(mesh.material, opts)),
     centreline, bindPath: (mesh, path, opts) => bindPath(mesh, space, path, opts), Path, pca, components,
+    /** Bend the see-through body with a limb's skeleton. Shell vertices within about `near` of the model's own
+     *  points take weights from weigh(p, out: Vector4 = bone a, bone b, weight a, weight b); the rest stay on bone 0,
+     *  which must not move. The shell loads after the process starts, so call the returned function every frame. */
+    skinShell(skel, weigh, near = 0.015) {
+      const key = (x, y, z) => Math.floor(x / near) + ',' + Math.floor(y / near) + ',' + Math.floor(z / near), near_ = new Set();
+      for (const p of k.pts(all, 60000)) for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++)
+        near_.add(key(p.x + dx * near, p.y + dy * near, p.z + dz * near));
+      const seen = new WeakSet(), made = [], q = V(), w = new THREE.Vector4();
+      cleanups.push(() => { for (const [m, s] of made) { s.removeFromParent(); m.visible = true; } });
+      return () => {
+        const g = space.parent?.children.find(c => c.userData.context); if (!g) return;
+        for (const m of g.children) {
+          if (!m.isMesh || m.isSkinnedMesh || seen.has(m)) continue;
+          seen.add(m); space.updateWorldMatrix(true, false); g.updateMatrixWorld(true);
+          const src = m.geometry, P = src.attributes.position, M = space.matrixWorld.clone().invert().multiply(m.matrixWorld);   // the shell sits beside the model, not inside it
+          const si = new Uint16Array(P.count * 4), sw = new Float32Array(P.count * 4); let any = false;
+          for (let i = 0; i < P.count; i++) {
+            q.fromBufferAttribute(P, i).applyMatrix4(M);
+            if (near_.has(key(q.x, q.y, q.z))) { weigh(q, w); si[i * 4] = w.x; si[i * 4 + 1] = w.y; sw[i * 4] = w.z; sw[i * 4 + 1] = w.w; any = true; }
+            else sw[i * 4] = 1;
+          }
+          if (!any) continue;
+          const geo = new THREE.BufferGeometry();
+          for (const a of ['position', 'normal']) if (src.attributes[a]) geo.setAttribute(a, src.attributes[a]);
+          geo.setIndex(src.index);
+          geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4));
+          geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
+          const s = new THREE.SkinnedMesh(geo, m.material);
+          s.name = m.name; s.userData = m.userData; s.renderOrder = m.renderOrder; s.raycast = () => {}; s.frustumCulled = false;
+          s.position.copy(m.position); s.quaternion.copy(m.quaternion); s.scale.copy(m.scale);
+          m.parent.add(s); m.visible = false; s.updateMatrixWorld(true); s.bind(skel); made.push([m, s]);
+        }
+      };
+    },
     /** Swap a merged mesh for one moveable mesh per piece; the original is hidden. */
     split(mesh) {
       const parts = components(mesh), m = rel(mesh, space), out = [];

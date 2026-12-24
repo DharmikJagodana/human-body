@@ -40,9 +40,40 @@ export function createStage({ canvas, labelLayer, reduced, ui, progress, showPro
     camera.aspect = r.width / Math.max(1, r.height);
     if (ins.l || ins.b) camera.setViewOffset(r.width, r.height, -ins.l / 2, ins.b / 2, r.width, r.height);
     camera.updateProjectionMatrix();
+    post?.setSize(r.width, r.height);
     if (lastFit) view(lastFit.pos, lastFit.target, true, lastFit.fit);
   }
   new ResizeObserver(resize).observe(canvas.parentElement);
+
+  // ---------- contact shadows (ambient occlusion): creases, folds and packed parts darken where they meet, as real
+  // tissue does under light. Loaded after the first model, on devices with room for it; the first slow stretch turns
+  // it off again. See-through layers, glows, particles and lines are left out of the depth it is worked out from.
+  let post = null, postOff = false;
+  async function startPost() {
+    if (post || postOff) return;
+    const { GTAOPass } = await import('three/addons/postprocessing/GTAOPass.js');   // i18n-ignore: a module path
+    if (post || postOff) return;
+    const r = canvas.parentElement.getBoundingClientRect();
+    const ao = new GTAOPass(scene, camera, r.width, r.height);   // CSS pixels: half resolution on a sharp screen, which is plenty
+    ao.blendIntensity = 0.5; ao.renderToScreen = true;
+    const solid = o => !o.material.transparent && o.material.depthWrite !== false && o.material.opacity >= 0.99;
+    const over = ao.renderOverride.bind(ao), hid = [];
+    ao.renderOverride = (...a) => {
+      scene.traverseVisible(o => { if ((o.isMesh && !solid(o)) || o.isPoints || o.isLine || o.isSprite) hid.push(o); });
+      for (const o of hid) o.visible = false;
+      over(...a);
+      for (const o of hid) o.visible = true;
+      hid.length = 0;
+    };
+    // the picture is already on the canvas: only multiply the shadow onto it (skip the pass's copy of the scene)
+    const pass = ao.renderPass.bind(ao);
+    ao.renderPass = (rr, m, t, ...rest) => { if (m !== ao.copyMaterial || t) pass(rr, m, t, ...rest); };
+    const NONE = { texture: null };   // the pass reads the scene from here only to copy it, which is skipped
+    post = { ao, setSize: (w, h) => ao.setSize(w, h), render: () => ao.render(renderer, null, NONE) };
+  }
+  function stopPost() { postOff = true; if (post) { post.ao.dispose(); post = null; } }
+  const postOk = !reduced && typeof matchMedia === 'function' && !matchMedia('(max-width: 820px), (pointer: coarse)').matches
+    && (navigator.hardwareConcurrency || 4) > 4 && !/[?&]ao=0/.test(location.search);
 
   // ---------- loading
   const loader = new GLTFLoader();
@@ -126,6 +157,7 @@ export function createStage({ canvas, labelLayer, reduced, ui, progress, showPro
   /** pos: camera position (its direction from target is kept); fit: [width, height] of what must be visible.
    *  instant: true jumps there, 'home' only makes it where "reset view" goes. */
   function view(pos, target, instant = false, fit = null) {
+    if (postOk) startPost();
     home.pos.set(...pos); home.target.set(...target);
     lastFit = fit ? { pos, target, fit } : null;
     if (fit) {
@@ -187,9 +219,10 @@ export function createStage({ canvas, labelLayer, reduced, ui, progress, showPro
   // a device that cannot keep up draws fewer pixels: after a slow stretch, the resolution steps down (never below 1)
   let dpr = renderer.getPixelRatio(); const slow = [];
   function adapt(raw) {
-    if (raw > 0.25 || document.hidden || dpr <= 1) return;   // a throttled or hidden tab says nothing about speed
+    if (raw > 0.25 || document.hidden || (dpr <= 1 && !post)) return;   // a throttled or hidden tab says nothing about speed
     slow.push(raw); if (slow.length < 90) return;
     const med = slow.sort((a, b) => a - b)[45]; slow.length = 0;
+    if (med > 0.028 && post) { stopPost(); return; }   // the contact shadows go first
     if (med > 0.028) { dpr = Math.max(1, dpr - 0.25); renderer.setPixelRatio(dpr); }   // keeps the size and the view
   }
   function frameLoop() {
@@ -206,7 +239,10 @@ export function createStage({ canvas, labelLayer, reduced, ui, progress, showPro
     controls.update();
     orient.update();
     onFrame(dt);
-    renderer.render(scene, camera);
+    if (post) {
+      post.ao.updateGtaoMaterial({ radius: Math.max(1e-4, camera.position.distanceTo(controls.target) * 0.03) });   // the same look at every scale
+      renderer.render(scene, camera); post.render();
+    } else renderer.render(scene, camera);
     updateLabels();
     requestAnimationFrame(frameLoop);
   }

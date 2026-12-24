@@ -706,13 +706,23 @@ function showLabels(ctx, clear = true) {
     if (L.obj) pinned.push(lb);
   }
 }
-/** Labels pinned to a part follow it; if an animation hides that part (it swaps in a skinned or split copy),
- *  the label stays where it is, on the model. */
+/** Labels pinned to a part follow it. When an animation swaps a part for a skinned copy (the arm and leg bend that
+ *  way), the label rides the copy's nearest vertex; for any other hidden part it stays where it is, on the model. */
 let pinned = [];
 function keepPinned() {
   const wrap = model?.children[0]; if (!wrap || !pinned.length) return;
   for (const L of pinned) {
+    if (L.vi != null) {                                            // riding a skinned copy
+      if (L.obj.parent) { L.obj.getVertexPosition(L.vi, L.pos); continue; }
+      L.obj = L.home[0]; L.pos.copy(L.home[1]); L.vi = null;       // the animation ended: back on the real part
+    }
     if (!L.obj || L.obj === wrap || L.obj.visible !== false) continue;
+    const sk = L.obj.skinCopy;
+    if (sk?.parent) {
+      const P = sk.geometry.attributes.position, v = new THREE.Vector3(); let best = Infinity;
+      for (let i = 0; i < P.count; i += 3) { const d = v.fromBufferAttribute(P, i).distanceToSquared(L.pos); if (d < best) { best = d; L.vi = i; } }
+      L.home = [L.obj, L.pos.clone()]; L.obj = sk; sk.getVertexPosition(L.vi, L.pos); continue;
+    }
     L.obj.updateWorldMatrix(true, false);
     L.pos.copy(wrap.worldToLocal(L.obj.localToWorld(L.pos.clone()))); L.obj = wrap;
   }

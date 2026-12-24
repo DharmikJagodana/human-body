@@ -48,7 +48,7 @@ const hexamer = {
         const zOut = smooth((p - 0.14) / 0.16) * (1 - back), dOut = smooth((p - 0.3) / 0.22) * (1 - back), mOut = smooth((p - 0.52) / 0.22) * (1 - back);
         for (const z of zs) { z.z.position.copy(z.p0).addScaledVector(ax, z.s * zOut * size * 0.35); z.z.scale.setScalar(1 - 0.6 * zOut); }
         for (const d of dimers) for (const [m, s] of [[d.a, -1], [d.b, 1]]) {
-          D.copy(d.out).multiplyScalar(dOut * size * 0.13).addScaledVector(d.sep, s * mOut * size * 0.09).addScaledVector(ax, s * mOut * size * 0.04);
+          D.copy(d.out).multiplyScalar(dOut * size * 0.07).addScaledVector(d.sep, s * mOut * size * 0.05).addScaledVector(ax, s * mOut * size * 0.025);   // apart, but still in view
           M.makeTranslation(D.x, D.y, D.z);
           for (const r of m.rigs) r.set(M);
         }

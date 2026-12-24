@@ -43,16 +43,18 @@ export default {
       const s = new THREE.SkinnedMesh(g, m.material);
       s.name = m.name; s.userData = m.userData; s.renderOrder = m.renderOrder;
       s.position.copy(m.position); s.quaternion.copy(m.quaternion); s.scale.copy(m.scale);
-      m.parent.add(s); m.visible = false; swaps.push([m, s]);
+      m.parent.add(s); m.visible = false; m.skinCopy = s; swaps.push([m, s]);
     }
     k.space.updateMatrixWorld(true);
     for (const [, s] of swaps) s.bind(skel);
-    k.onDispose(() => { for (const [m, s] of swaps) { s.removeFromParent(); m.visible = true; } });
+    k.onDispose(() => { for (const [m, s] of swaps) { s.removeFromParent(); m.visible = true; m.skinCopy = null; } });
+    const shell = k.skinShell(skel, (p, out) => { const t = toFore(p.y); out.set(1, 0, t, 1 - t); });   // the see-through arm bends too
     const flex = swaps.filter(([m]) => /biceps brachii|brachialis|brachioradialis/i.test(m.userData.label || '')).map(([, s]) => k.glow(s));
     const ext = swaps.filter(([m]) => /triceps/i.test(m.userData.label || '')).map(([, s]) => k.glow(s));
     const pink = new THREE.Color('#ff6b9d'), deg = THREE.MathUtils.degToRad;
     return {
       update(p) {
+        shell();
         B[1].quaternion.setFromAxisAngle(ax, sign * deg(ANGLE(p)));
         const a = FLEXORS(p);
         for (const u of flex) u.uFlat.value.copy(pink).multiplyScalar(0.6 * a);

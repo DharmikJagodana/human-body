@@ -72,18 +72,20 @@ export default {
       const s = new THREE.SkinnedMesh(g, m.material);
       s.name = m.name; s.userData = m.userData; s.renderOrder = m.renderOrder;
       s.position.copy(m.position); s.quaternion.copy(m.quaternion); s.scale.copy(m.scale);
-      m.parent.add(s); m.visible = false;
+      m.parent.add(s); m.visible = false; m.skinCopy = s;
       swaps.push([m, s]);
     }
     k.space.updateMatrixWorld(true);
     for (const [, s] of swaps) s.bind(skel);
-    k.onDispose(() => { for (const [m, s] of swaps) { s.removeFromParent(); m.visible = true; } });
+    k.onDispose(() => { for (const [m, s] of swaps) { s.removeFromParent(); m.visible = true; m.skinCopy = null; } });
+    const shell = k.skinShell(skel, blend);   // the see-through leg bends too
     // muscles glow when active
     const groups = MUSCLES.map(G => ({ ...G, u: swaps.filter(([m]) => G.rx.test(m.userData.label || '')).map(([, s]) => k.glow(s)) }));
     const deg = THREE.MathUtils.degToRad, pink = new THREE.Color('#ff6b9d');
     let active = '';
     return {
       update(p) {
+        shell();
         B[1].rotation.x = -deg(HIP(p)); B[2].rotation.x = deg(KNEE(p)); B[3].rotation.x = -deg(ANKLE(p)); B[4].rotation.x = -deg(TOES(p));
         const on = [];
         for (const G of groups) { const a = G.on(p); for (const u of G.u) u.uFlat.value.copy(pink).multiplyScalar(0.55 * a); if (a > 0.35) on.push(t(G.name)); }
