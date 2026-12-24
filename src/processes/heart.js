@@ -84,6 +84,14 @@ export default {
     for (const vs of veinStarts) routes.push({ color: 0xff4d5e, n: 26, ...route(
       [vs, toward(vs, c.la, 0.6), c.la, mit.center, c.lv, toward(c.lv, apex, 0.35), aor.center, cAsc, ...archLine, ...descLine],
       [0.003, 0.004, 0.012, 0.004, rVent, rVent * 0.6, 0.004, 0.006, ...archLine.map(() => 0.005), ...descLine.map(() => 0.004)], [[3, AV], [6, SL]]) });
+    // the routes drawn as lines, dashes moving the way the blood goes (shared stretches drawn once)
+    const line = (pts, color) => k.trail(pts, color === 0x5b78ff ? 0x2f4dff : 0xff1f3d, { radius: size * 0.009, speed: 1.2, dash: size * 0.08, opacity: 0.95 });
+    routes.forEach((r, i) => {
+      const first = routes.findIndex(q => q.color === r.color) === i;
+      if (first) line(r.path.pts, r.color);
+      else if (r.color === 0x5b78ff) line(r.path.pts.slice(-4), r.color);   // the other pulmonary artery
+      else line(r.path.pts.slice(0, 3), r.color);                           // another pulmonary vein into the left atrium
+    });
     const R = k.rng(7), geo = new k.THREE.SphereGeometry(size * 0.0055, 8, 6);
     const sw = { blue: k.swarm(routes.filter(r => r.color === 0x5b78ff).reduce((a, r) => a + r.n, 0), geo, 0x5b78ff, { emissive: 0.7 }),
       red: k.swarm(routes.filter(r => r.color === 0xff4d5e).reduce((a, r) => a + r.n, 0), geo, 0xff4d5e, { emissive: 0.6 }) };

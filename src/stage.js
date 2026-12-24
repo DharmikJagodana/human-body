@@ -116,7 +116,8 @@ export function createStage({ canvas, labelLayer, reduced, ui, progress, showPro
   let camTween = null;
   const home = { pos: new THREE.Vector3(0, 0, 3), target: new THREE.Vector3() };
   let lastFit = null;
-  /** pos: camera position (its direction from target is kept); fit: [width, height] of what must be visible. */
+  /** pos: camera position (its direction from target is kept); fit: [width, height] of what must be visible.
+   *  instant: true jumps there, 'home' only makes it where "reset view" goes. */
   function view(pos, target, instant = false, fit = null) {
     home.pos.set(...pos); home.target.set(...target);
     lastFit = fit ? { pos, target, fit } : null;
@@ -126,6 +127,7 @@ export function createStage({ canvas, labelLayer, reduced, ui, progress, showPro
       home.target.y += fit[1] * 0.06;            // leave room for the headline
       home.pos.sub(new THREE.Vector3(...target)).normalize().multiplyScalar(d).add(home.target);
     }
+    if (instant === 'home') return;   // only remember it: where "reset view" goes
     if (instant) { camera.position.copy(home.pos); controls.target.copy(home.target); camTween = null; return; }
     camTween = { p0: camera.position.clone(), t0: controls.target.clone(), p1: home.pos.clone(), t1: home.target.clone(), k: 0 };
   }

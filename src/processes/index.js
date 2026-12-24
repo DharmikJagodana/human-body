@@ -184,6 +184,7 @@ export function updateProcess(dt, speed = 1) {
   const real = dt * def.rate;
   run.T += real;
   const p = (run.T % def.period) / def.period;
+  run.kit.time = run.T;
   try { inst.update(p, run.T, real); } catch (e) { console.error(e); stopProcess(); return; }
   if (!box || box.hidden) return;
   const r = inst.readout || {};

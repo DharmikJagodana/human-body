@@ -48,6 +48,8 @@ export default {
       const via = bronchus[s] ? k.centreline(k.pts(bronchus[s], 800), 3, carina).pts : [];
       routes.push({ s, path: new k.Path([top, carina, ...via, pool[Math.floor(R() * pool.length)]]), off: R() * 0.3, j: V(R() - 0.5, R() - 0.5, R() - 0.5).multiplyScalar(0.004) });
     }
+    // the airway drawn as a line on each side: trachea, main bronchus, into the lung
+    for (const s of ['L', 'R']) { const r = routes.find(q => q.s === s); if (r && ends[s].length) k.trail([...r.path.pts.slice(0, -1), centroid(ends[s])], 0x0aa5e0, { radius: 0.0035, speed: 0.35, dash: 0.025, opacity: 0.9 }); }
     const sw = k.swarm(N, new k.THREE.SphereGeometry(0.0045, 8, 6), 0x46d0ff, { emissive: 1.4 });
     const pos = V(), M = new k.THREE.Matrix4();
 

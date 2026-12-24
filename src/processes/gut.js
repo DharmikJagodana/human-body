@@ -71,6 +71,7 @@ const large = {
       k.opacity(m, 0.6);
       return { m, path, u, L: path.len, i };
     });
+    k.trail(segs.flatMap((s, i) => (i ? s.path.pts.slice(1) : s.path.pts)), 0x8a5a2b, { radius: 0.003, speed: 0.06, dash: 0.03, opacity: 0.9 });
     // the mass movement runs from the transverse colon to the rectum
     const run = segs.slice(1), Ltot = run.reduce((a, s) => a + s.L, 0);
     const r = Math.sqrt(segs[1].L * 0.002) * 0.6;

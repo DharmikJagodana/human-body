@@ -63,6 +63,60 @@ function styleSystem(m) {
   if (m.userData.system === 'skin') m.traverse(o => { if (o.isMesh) { o.material.transparent = true; o.material.opacity = 0.18; o.material.depthWrite = false; o.renderOrder = 3; } });
 }
 
+// ---- the body around an organ: a see-through glass outline of the skin and skeleton, so the organ is seen
+// where it sits. Clear where a surface faces the viewer, visible only at its edges, so it never hides the organ.
+let bodyOn = (() => { try { return localStorage.getItem('hb:body') !== '0'; } catch { return true; } })();
+const glassMats = new Set();
+function glassMaterial(edge, base) {
+  const m = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false });
+  m.userData.glass = { edge, base };
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uEdge = { value: edge }; sh.uniforms.uBase = { value: base };
+    sh.vertexShader = 'varying vec3 vGN; varying vec3 vGV;\n' + sh.vertexShader.replace('#include <project_vertex>',
+      '#include <project_vertex>\n vGN = normalize(normalMatrix * normal); vGV = mvPosition.xyz;');
+    sh.fragmentShader = 'uniform float uEdge; uniform float uBase; varying vec3 vGN; varying vec3 vGV;\n' + sh.fragmentShader.replace('#include <opaque_fragment>',
+      'float rim = 1.0 - abs(dot(normalize(vGN), normalize(-vGV)));\n diffuseColor.a *= uBase + uEdge * pow(rim, 2.6);\n#include <opaque_fragment>');
+  };
+  glassMats.add(m); glassTheme();
+  return m;
+}
+function glassTheme() {
+  const light = document.documentElement.dataset.theme === 'light';
+  for (const m of glassMats) m.color.set(light ? 0x3a4a78 : 0xc8d4ff);
+}
+addEventListener('hb:theme', glassTheme);
+/** Puts the see-through body around a scanned organ (in the background: the organ is shown first). */
+async function addBodyContext(ctx, it, obj, wrap, token) {
+  if (it.level !== 'organ' || !scanned(it)) return;
+  const [skin, bones] = await Promise.all(['anat_skin', 'anat_skeleton'].map(f => ctx.load(f).catch(() => null)));
+  if (token !== goToken || !ctx.alive() || cur !== it || !wrap.parent) return;
+  const own = new Set(); obj.traverse(o => { if (o.isMesh) own.add(o.name.replace(/_\d+$/, '')); });
+  const g = new THREE.Group(); g.name = 'body-context';
+  g.userData.keep = true; g.userData.context = true; g.position.copy(obj.position); g.visible = bodyOn;
+  glassMats.clear();
+  const skinMat = glassMaterial(0.55, 0.015), boneMat = glassMaterial(0.32, 0.01);
+  for (const [part, mat] of [[skin, skinMat], [bones, boneMat]]) {
+    if (!part) continue;
+    const drop = [];
+    part.traverse(o => {
+      if (!o.isMesh) return;
+      if (own.has(o.name.replace(/_\d+$/, ''))) { drop.push(o); return; }   // a bone the organ model already has (the arm, the skull)
+      o.material = mat; o.userData.keep = true; o.renderOrder = 4; o.raycast = () => {};
+    });
+    for (const o of drop) o.removeFromParent();
+    part.userData.keep = true; g.add(part);
+  }
+  const k = model?.children[0] === wrap ? (tween < 1 ? smooth(tween) : 1) : 0;
+  setFade(g, k);
+  wrap.add(g);
+}
+function setBodyContext(on) {
+  bodyOn = on;
+  try { localStorage.setItem('hb:body', on ? '1' : '0'); } catch { /* private mode */ }
+  model?.traverse(o => { if (o.userData.context) o.visible = on; });
+  document.getElementById('bodyBtn')?.setAttribute('aria-pressed', String(on));
+}
+
 function atomModel(e) {
   const d = ELEMENTS[e];
   const g = new THREE.Group();
@@ -203,9 +257,11 @@ async function go(ctx, id, dir = 0, newStack = null, fromTour = false) {
   ctx.describe(t('explore.3d_model_name_drag_use', { name: tr(it, 'title') }));
   ctx.openSheet(false);
   panel(ctx, it);
-  frame(ctx, it, wrap);
+  frame(ctx, it, wrap, true);
   ctx.orient(scanned(it) ? wrap : null);   // anatomy is in body space; cells and molecules have no front or back
   firstHint(ctx, it);
+  addBodyContext(ctx, it, obj, wrap, token);
+  const bb = document.getElementById('bodyBtn'); if (bb) bb.hidden = !(it.level === 'organ' && scanned(it));
   // the real process (a heartbeat, a breath…) runs on the model's own parts
   const started = hasProcess(it.id) ? startProcess(it, obj, () => token === goToken && ctx.alive() && cur === it, tour?.proc?.[it.id]) : null;
   // a shared link to one part: /explore/heart/?part=Anterior_leaflet_of_mitral_valve
@@ -271,7 +327,7 @@ function modelBox(wrap) {
   });
   return b.isEmpty() ? new THREE.Box3().setFromObject(wrap) : b;
 }
-function frame(ctx, it, wrap) {
+function frame(ctx, it, wrap, intro = false) {
   if (it.level === 'atom') { ctx.view([0.5, 0.35, 1], [0, 0, 0], false, [1.5, 1.5]); return; }
   const b = modelBox(wrap), s = new THREE.Vector3(); b.getSize(s);
   const vr = tour?.proc?.[it.id], vw = (vr && VIEWS[it.id + ':' + vr]) || VIEWS[it.id];   // a model whose animation needs another angle, or room in front (the eye's light path)
@@ -283,7 +339,23 @@ function frame(ctx, it, wrap) {
   const c = new THREE.Vector3(); b.getCenter(c);
   const dirv = vw?.dir || (it.level === 'body' ? [0, 0.05, 1] : it.level === 'organ' ? [0.45, 0.25, 1] : [0.3, 0.3, 1]);
   const len = Math.hypot(...dirv);
-  ctx.view([c.x + dirv[0] / len, c.y + dirv[1] / len, c.z + dirv[2] / len], c.toArray(), false, it.level === 'body' ? [Math.max(s.x, s.z) * 1.05, s.y * 1.05] : [Math.max(s.x, s.z, s.length() * 0.62) * 1.1, Math.max(s.y, s.length() * 0.62) * 1.1]);
+  const pos = [c.x + dirv[0] / len, c.y + dirv[1] / len, c.z + dirv[2] / len], fit = it.level === 'body' ? [Math.max(s.x, s.z) * 1.05, s.y * 1.05] : [Math.max(s.x, s.z, s.length() * 0.62) * 1.1, Math.max(s.y, s.length() * 0.62) * 1.1];
+  // an organ first shown where it sits in the see-through body, then the camera moves in
+  if (intro && bodyOn && it.level === 'organ' && scanned(it) && !ctx.reduced && !vw) {
+    const w = Math.min(1.9, Math.max(0.6, Math.max(s.x, s.y, s.z) * 2.8));
+    ctx.view(pos, c.toArray(), true, [w, w]);
+    const token = goToken, canvas = document.getElementById('gl');
+    let touched = false; const mark = () => { touched = true; };
+    for (const ev of ['pointerdown', 'wheel', 'keydown']) canvas.addEventListener(ev, mark, { once: true });
+    setTimeout(() => {
+      for (const ev of ['pointerdown', 'wheel', 'keydown']) canvas.removeEventListener(ev, mark);
+      if (token !== goToken || !ctx.alive() || cur !== it) return;
+      // the reader (or a shared part link) has moved on: only remember it as where "reset view" goes
+      if (touched || stepPlay?.n || solo != null || quiz) ctx.setHome(pos, c.toArray(), fit); else ctx.view(pos, c.toArray(), false, fit);
+    }, 1500);
+    return;
+  }
+  ctx.view(pos, c.toArray(), false, fit);
 }
 function setFade(g, k) {
   g.traverse(o => {
@@ -463,8 +535,10 @@ function startSteps(ctx, i, manual = false) {
     nav: { i: tour.i, n: tour.chain.length, prev: () => nextTourStop(ctx, true), next: () => nextTourStop(ctx), lastLabel: t('explore.finish') }, close: () => { tour = null; stopSteps(ctx); panel(ctx, cur); }, closeLabel: t('explore.end_tour') });
 }
 function stopSteps(ctx) {
+  const was = dimmed;
   stepPlay = null; undim(); ctx.setPhase(-1); ctx.caption(null); processStep(-1);
   if (model) showLabels(ctx, false);
+  if (was && model?.children[0] && cur) frame(ctx, cur, model.children[0]);   // back to the whole model
   const b = $('playSteps'); if (b) { b.lastChild.textContent = t('explore.play_n_steps', { n: num(cur.steps?.length || 0) }); b.firstChild.textContent = '▶'; }
 }
 function showStep(ctx, i) {
@@ -490,16 +564,33 @@ function partText(o) {
   return out;
 }
 function dimTo(ctx, rx, title) {
+  const was = dimmed;
   clearPick(); undim(); solo = null;
   ctx.clearLabels();
-  if (!rx || !model) { if (model) showLabels(ctx, false); return; }
+  const whole = () => { if (model) showLabels(ctx, false); if (was && model?.children[0]) frame(ctx, cur, model.children[0]); };
+  if (!rx || !model) { whole(); return; }
   const hits = [], rest = [];
   model.traverse(o => { if ((o.isMesh || o.isPoints) && !o.userData.keep) (rx.test(partText(o)) ? hits : rest).push(o); });
-  if (!hits.length) { showLabels(ctx, false); return; }
-  ghost(hits, rest);
+  if (!hits.length) { whole(); return; }
+  ghost(hits, rest, rest.length > 40 ? 0.05 : 0.1, null, 0.45, 0.55);   // many overlapping ghosts add up to a haze; a part glows in its own colour and a glassy one is made half solid (the flow lines stay drawn on top)
+  contextFade(0.35);
   const b = new THREE.Box3(); hits.forEach(o => b.expandByObject(o));
   const c = new THREE.Vector3(); b.getCenter(c);
   ctx.label(title, c, null, { cls: 'pick' });
+  frameHits(ctx, b);
+}
+/** Moves the camera onto a step's parts (keeping the angle the reader chose), or back to the whole model when they fill most of it. */
+function frameHits(ctx, b) {
+  const wrap = model?.children[0]; if (!wrap || !ctx.orbit) return;
+  const all = modelBox(wrap), sz = b.getSize(new THREE.Vector3()), ms = all.getSize(new THREE.Vector3());
+  if (sz.length() > ms.length() * 0.6) { frame(ctx, cur, wrap); return; }
+  const c = b.getCenter(new THREE.Vector3());
+  const d = ctx.camera.position.clone().sub(ctx.orbit.target);
+  if (d.lengthSq() < 1e-12) d.set(0.45, 0.25, 1);
+  d.normalize();
+  const fit = [Math.max(Math.max(sz.x, sz.z) * 2.2, Math.max(ms.x, ms.z) * 0.5), Math.max(sz.y * 2.2, ms.y * 0.5)];
+  c.y -= fit[1] * 0.12;   // the parts sit a little above the middle, clear of the step card
+  ctx.view(c.clone().add(d).toArray(), c.toArray(), false, fit);
 }
 /** Fade `rest` to a ghost and tint `hits` (restored by undim). */
 function ghost(hits, rest, fade = 0.12, tint = 0x2a4f9a, glow = 0.6, solid = 0) {
@@ -516,15 +607,28 @@ function ghost(hits, rest, fade = 0.12, tint = 0x2a4f9a, glow = 0.6, solid = 0) 
       m.opacity = solid;
     }
     if (!m.emissive) continue;
-    m.userData.em1 ??= m.emissive.clone(); m.emissive.set(tint); m.emissiveIntensity = glow;
+    m.userData.em1 ??= m.emissive.clone();
+    if (tint == null) {   // glow in its own colour, so an artery stays red; a pale part (brain, bone) is deepened to stand out
+      m.userData.col1 ??= m.color.clone();
+      const hsl = {}; m.userData.col1.getHSL(hsl);
+      m.color.setHSL(hsl.h, Math.max(hsl.s, 0.55), Math.min(hsl.l, 0.42));
+      m.emissive.copy(m.color);
+    } else m.emissive.set(tint);
+    m.emissiveIntensity = glow;
   }
+}
+/** Dims the see-through body around an organ (k = share of its usual strength). */
+function contextFade(k) {
+  model?.traverse(o => { if (o.userData.context) setFade(o, k); });
 }
 function undim() {
   if (!model) return;
+  contextFade(1);
   model.traverse(o => {
     const m = o.material; if (!m) return;
     if (m.userData.dim0) { m.opacity = m.userData.dim0.op; m.transparent = m.userData.dim0.tr; m.depthWrite = m.userData.dim0.dw; delete m.userData.dim0; }
     if (m.userData.em1) { m.emissive.copy(m.userData.em1); m.emissiveIntensity = 1; delete m.userData.em1; }
+    if (m.userData.col1) { m.color.copy(m.userData.col1); delete m.userData.col1; }
   });
   dimmed = false;
 }
@@ -915,6 +1019,8 @@ const module = {
     model = null; outgoing = null; stack = []; cur = null;
     ctx.info({ tag: t('common.explore'), title: t('explore.whole_body_atoms'), lead: t('explore.loading_real_anatomy') });
     ({ items, anatomy, thumbs } = await loadCatalog());
+    const bb = document.getElementById('bodyBtn');
+    if (bb) { bb.setAttribute('aria-pressed', String(bodyOn)); bb.onclick = () => setBodyContext(!bodyOn); }
     partsIndex = anatomy?.parts || [];
     const r = parse();
     if (r.kind === 'tour') startTour(ctx, r.id); else await go(ctx, idFromHash() || 'body', 0);
@@ -979,7 +1085,7 @@ const module = {
   },
   xray(on, ctx) {
     model?.traverse(o => {
-      if (!o.isMesh) return;
+      if (!o.isMesh || o.userData.keep) return;
       const m = o.material;
       if (m.userData.op0 === undefined) { m.userData.op0 = m.opacity; m.userData.tr0 = m.transparent; }
       m.userData.xray = on;

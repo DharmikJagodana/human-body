@@ -91,6 +91,18 @@ const kidneys = {
       const r = pts.reduce((a, q) => a + path.at(path.project(q)).distanceTo(q), 0) / pts.length;
       return { path, u, r, ph: i * 0.37 };
     });
+    const rr = Math.max(...tubes.map(t => t.r));
+    for (const t of tubes) k.trail(t.path, 0xe0a800, { radius: rr * 0.6, speed: 0.09, dash: rr * 14, opacity: 0.9 });
+    const aorta = k.one(/abdominal aorta/i), cava = k.one(/inferior vena cava/i);
+    for (const [rx, trunk, col, out] of [[/(?<!supra)renal artery/i, aorta, 0xff1f3d, false], [/(?<!supra)renal vein/i, cava, 0x2f4dff, true]]) {
+      if (!trunk) continue;
+      const c0 = k.center(trunk);
+      for (const m of k.find(rx).filter(m => !/ureteric|branch|segment/i.test(m.userData.label || ''))) {
+        const pts = k.pts(m, 1200), near = pts.reduce((a, q) => (q.distanceToSquared(c0) < a.distanceToSquared(c0) ? q : a));
+        const path = k.centreline(pts, 6, near);
+        k.trail(out ? path.reversed() : path, col, { radius: rr * 0.5, speed: 0.25, dash: rr * 10, opacity: 0.85 });
+      }
+    }
     const sw = k.swarm(tubes.length * 3, new THREE.SphereGeometry(Math.max(...tubes.map(t => t.r)) * 1.8, 12, 10), 0xffd84d, { emissive: 0.9 });
     let blRig = null, base = null;
     if (bl) { const bp = k.pts(bl, 2000); base = bp.reduce((a, q) => (q.y < a.y ? q : a)); blRig = k.rig(bl); k.opacity(bl, 0.75); }

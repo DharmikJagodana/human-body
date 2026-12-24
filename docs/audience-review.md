@@ -144,3 +144,19 @@ and a clear line between learning and medical advice.
 5. "When it goes wrong" for the 16 organs, with clinical review (patients; large, content).
 6. Sources per number (doctors; medium, content).
 7. ✅ Load three.js only where it is used (frontend; small).
+
+## Organ steps, looked at as a viewer (December 2026)
+
+Every step of the 16 organ walkthroughs was checked against the parts it lights up, in the browser.
+
+- ✅ Wrong parts fixed: the spleen's two pulp steps lit nothing; the eye's retina step lit nothing; the leg's nerve step lit
+  nothing (the model has no leg nerves) and became a step on the veins; the arm's "nerves and vessels" lit only arteries
+  and became "Blood vessels". Arteries that shared a word (bronchial, pancreatic, suprarenal, ulnar, choroidal,
+  oesophageal branches of the aorta) and the stria medullaris (for "medulla") no longer light up on the wrong step.
+- ✅ The organ is shown in the body: a see-through glass outline of the skin and skeleton sits around every organ
+  (the "body around it" button turns it off). Each organ opens on that wider view, then the camera moves in.
+- ✅ Clearer steps: the parts glow in their own colour (pale ones deepened), glassy ones become half solid, the rest
+  and the body fade, and the camera moves onto small parts and back to the whole organ when the steps end.
+- ✅ Flow lines with moving dashes show the way things go: blood through the heart and in and out of the kidneys,
+  air into each lung, food down the oesophagus and through the stomach, stool along the colon, urine down the ureters.
+  The animations keep running during the steps.

@@ -290,6 +290,31 @@ export function makeKit(space, item) {
         commit() { im.instanceMatrix.needsUpdate = true; },
       };
     },
+    /** The process's own clock (seconds of process time), set before each update: drives the flow lines. */
+    time: 0,
+    /** A line along a route with dashes moving the way things flow (blood, air, food, urine).
+     *  speed: path lengths per second of process time; dash: length of one dash and gap, in model units. */
+    trail(path, color, { radius = 0.002, speed = 0.3, dash = 0.02, opacity = 0.55, onTop = true } = {}) {
+      const pts = (path.pts || path).filter((p, i, a) => i === 0 || p.distanceToSquared(a[i - 1]) > 1e-12);
+      if (pts.length < 2) return null;
+      const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+      const len = curve.getLength();
+      const geo = new THREE.TubeGeometry(curve, Math.min(400, Math.max(24, pts.length * 14)), radius, 6, false);
+      const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, depthTest: !onTop });   // on top: a route drawn over the walls it runs inside, like a diagram
+      const u = { uT: { value: 0 }, uN: { value: Math.max(2, len / dash) } };
+      mat.onBeforeCompile = sh => {
+        Object.assign(sh.uniforms, u);
+        sh.vertexShader = 'varying float vTu;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vTu = uv.x;');
+        sh.fragmentShader = 'uniform float uT; uniform float uN; varying float vTu;\n' + sh.fragmentShader.replace('#include <opaque_fragment>',
+          'float ph = fract(vTu * uN - uT);\n diffuseColor.a *= 0.3 + 0.7 * smoothstep(0.0, 0.2, ph) * (1.0 - smoothstep(0.5, 0.7, ph));\n#include <opaque_fragment>');
+      };
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.name = 'process'; mesh.renderOrder = 6; mesh.raycast = () => {}; mesh.frustumCulled = false;
+      mesh.onBeforeRender = () => { u.uT.value = k.time * speed * u.uN.value; };
+      k.add(mesh);
+      cleanups.push(() => { geo.dispose(); mat.dispose(); });
+      return mesh;
+    },
     add(obj) { obj.userData.keep = true; space.add(obj); cleanups.push(() => obj.removeFromParent()); return obj; },
     onDispose(fn) { cleanups.push(fn); },
     dispose() { while (cleanups.length) cleanups.pop()(); },

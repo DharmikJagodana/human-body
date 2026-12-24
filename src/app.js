@@ -292,7 +292,8 @@ async function route() {
   };
   if (st) {
     Object.assign(ctx, { THREE: st.THREE, root, scene: st.scene, camera: st.camera, renderer: st.renderer, load: st.load, label: st.label, view: st.view,
-      orbit: st.controls, orient: o => st.orient.set(o), clearLabels: st.clearLabels });
+      orbit: st.controls, orient: o => st.orient.set(o), clearLabels: st.clearLabels,
+      setHome: (pos, target, fit) => st.view(pos, target, 'home', fit), reduced });
     st.controls.autoRotate = false;
     st.orient.set(null);
   }

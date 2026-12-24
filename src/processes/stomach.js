@@ -22,6 +22,7 @@ export default {
     k.opacity(oes, 0.55);   // see the swallowed food inside
     us.uWidth.value = 0.06; uo.uWidth.value = 0.06;
     const rO = op.reduce((a, p) => a + oPath.at(oPath.project(p)).distanceTo(p), 0) / op.length;
+    k.trail([...oPath.pts, ...sPath.pts.slice(1)], 0xc77a1a, { radius: rO * 0.25, speed: 0.06, dash: rO * 5, opacity: 0.9 });
     const food = k.swarm(1, new THREE.SphereGeometry(rO * 0.9, 20, 14), 0xd9a35b, { emissive: 0.25 });
     // chyme leaving through the pylorus
     const pyl = sPath.at(1), out = sPath.tangent(0.97).clone(), N = 16, R = k.rng(4);

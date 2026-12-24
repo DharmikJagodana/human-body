@@ -893,5 +893,7 @@
  "gloss.tissue_forms": "tissue, tissues",
  "gloss.organelle": "Organelle",
  "gloss.organelle_def": "A part inside a cell with its own job, like a tiny organ: the nucleus and mitochondria are organelles.",
- "gloss.organelle_forms": "organelle, organelles"
+ "gloss.organelle_forms": "organelle, organelles",
+ "page.body_around": "Body around it",
+ "page.body_around_title": "Show the body around the organ"
 }
