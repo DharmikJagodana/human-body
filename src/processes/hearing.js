@@ -82,6 +82,7 @@ const ear = {
         if (un) { const ne = env(p, a + 0.14, b + 0.02); un.uFront.value = ne > 0.01 ? frac((p - a) * 14) : -9; un.uGlow.value = 1.6 * ne; }
       },
       readout: {
+        windows: { 0: [0, 0.08], 1: [0.08, 0.16], 2: [0.08, 0.16], 3: [0.16, 0.7], 4: [0.7, 1] },
         key: [{ label: N_('process.key.sound_waves'), color: '#46d0ff' }, { label: N_('process.key.wave_peak'), color: '#ff6b9d' }, { label: N_('process.key.nerve_signal'), color: '#ffc94d' }],
         note: N_('process.ear.high_then_low_tone'),
         series: [{ label: N_('process.ear.eardrum_movement'), color: '#46d0ff', fn: vib, min: -1.2, max: 1.2 }],
@@ -148,6 +149,7 @@ const corti = {
         if (ug) ug.uFlat.value.setRGB(1, 0.75, 0.2).multiplyScalar(0.6 * sp);
       },
       readout: {
+        windows: { 0: [0.12, 0.32], 1: [0.12, 0.32], 2: [0.32, 0.52], 3: [0.52, 0.72], 4: [0.72, 1] },
         key: [{ label: N_('process.key.potassium'), color: '#5ee08a' }, { label: N_('process.key.nerve_signal'), color: '#ffc94d' }],
         note: N_('process.corti.slowed_cycles'),
         series: [

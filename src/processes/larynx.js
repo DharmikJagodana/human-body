@@ -104,7 +104,7 @@ export default {
           { label: N_('process.larynx.larynx_height'), color: '#ff6b9d', fn: p => 20 * LIFT(p), min: -1, max: 22 },
         ],
         status: STATE,
-        windows: { 1: [0.74, 0.97], 2: [0, 0.43], 3: [0.44, 0.72] },
+        windows: { 1: [0.72, 0.97], 2: [0, 0.43], 3: [0.43, 0.72] },
       },
     };
   },

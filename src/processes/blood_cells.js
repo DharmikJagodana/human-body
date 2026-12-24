@@ -84,6 +84,7 @@ const rbc = {
         plasma.commit();
       },
       readout: {
+        windows: { 0: [0.12, 0.4], 1: [0.12, 0.62], 2: [0.62, 0.88] },
         key: [{ label: N_('process.key.oxygen'), color: '#46b4ff' }],
         note: N_('process.rbc.trip_round_body_1_min'),
         series: [{ label: N_('process.rbc.haemoglobin_saturation'), color: '#ff2a2a', fn: SAT, min: 70, max: 100 }],

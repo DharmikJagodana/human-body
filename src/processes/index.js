@@ -109,8 +109,19 @@ export function stopProcess() {
   run.kit.dispose(); run = null;
   if (box) box.hidden = true;
 }
-/** Which step of the walkthrough is showing (-1: none): its part of the cycle is shaded on the chart. */
-export function processStep(i) { if (run) run.step = i; }
+/** Which step of the walkthrough is showing (-1: none). A step with a window ([p0, p1] of the cycle) jumps
+ *  the animation to that moment and replays just that part while the step is showing; it is shaded on the chart. */
+export function processStep(i) {
+  if (!run) return;
+  run.step = i;
+  const w = stepWindow();
+  if (w) seekProcess(w[0]);
+}
+// the current step's window, if it is a part of the cycle (a window of the whole cycle needs no holding)
+function stepWindow() {
+  const w = run?.step >= 0 ? run.inst.readout?.windows?.[run.step] : null;
+  return w && w[1] - w[0] < 0.98 ? w : null;
+}
 
 /** The cycle's phases, found from where the status text changes: [{ p0, p1, key }]. */
 function phasesOf(r) {
@@ -213,6 +224,11 @@ export function updateProcess(dt, speed = 1) {
   run.speed = speed;
   const real = dt * def.rate;
   run.T += real;
+  const w = stepWindow();
+  if (w) {   // hold inside the step's part of the cycle: back to its start when it ends
+    const per = def.period, c0 = Math.floor(run.T / per) * per, q = (run.T - c0) / per;
+    if (q < w[0] || q >= w[1]) run.T = c0 + w[0] * per;
+  }
   const p = (run.T % def.period) / def.period;
   run.kit.time = run.T;
   try { inst.update(p, run.T, real); } catch (e) { console.error(e); stopProcess(); return; }

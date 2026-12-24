@@ -94,7 +94,7 @@ const pancreas = {
           { label: N_('process.pancreas.duodenal_ph'), color: '#ff6a1a', fn: PH, min: 1.5, max: 7.5 },
         ],
         status: P_STATE,
-        windows: { 1: [MEAL, 0.85], 2: [MEAL, 0.85], 3: [MEAL, 0.85], 4: [MEAL, 1] },
+        windows: { 1: [MEAL + 0.08, 0.85], 2: [MEAL + 0.08, 0.85], 3: [MEAL, 0.85], 4: [0.5, 0.9] },
       },
     };
   },

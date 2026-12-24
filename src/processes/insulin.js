@@ -123,6 +123,7 @@ const islet = {
         for (const u of ua) u.uFlat.value.setRGB(0.6 * gcg, 0.1 * gcg, 0.1 * gcg);
       },
       readout: {
+        windows: { 1: [0.06, 0.5], 2: [0.65, 1], 4: [0.06, 0.5] },
         key: [{ label: N_('process.key.glucose'), color: '#ffffff' }, { label: N_('process.key.hormone_granules'), color: '#ffe08a' }],
         note: N_('process.insulin.3_hours_after_meal'),
         xLabel: N_('process.insulin.meal_3_hours'),

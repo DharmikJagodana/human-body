@@ -130,6 +130,7 @@ export default {
         for (const u of nUs) { u.uFront.value = (q % 1) * 1.3 - 0.15; u.uFront2.value = ((q + 0.5) % 1) * 1.3 - 0.15; u.uGlow.value = 0.9; }
       },
       readout: {
+        windows: { 0: [0, 0.11], 1: [0.23, 0.8], 2: [0.797, 0.975], 6: [0.11, 0.23] },
         key: [{ label: N_('process.key.light_top'), color: '#ffc94d' }, { label: N_('process.key.light_bottom'), color: '#46d0ff' }, { label: N_('process.key.signal_to_brain'), color: '#ff6b9d' }],
         note: N_('process.eye.pupil_6_2_5_mm'),
         series: [

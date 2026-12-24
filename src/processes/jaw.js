@@ -69,6 +69,7 @@ const mouth = {
         cr.forEach((c, i) => crumbs.set(i, P.clone().add(c.clone().multiplyScalar(0.4 + 0.8 * FORCE(p))), FORCE(p) > 0.3 ? 1 : 0)); crumbs.commit();
       },
       readout: {
+        windows: { 2: [0.6, 1], 3: [0.35, 0.6] },
         note: N_('process.jaw.about_1_2_chews_a_second'),
         series: [
           { label: N_('process.jaw.mouth_opening'), color: '#9d8fff', fn: p => 25 * CHEW_OPEN(p), min: -2, max: 28 },

@@ -59,6 +59,7 @@ export default {
         for (const u of ext) u.uFlat.value.copy(pink).multiplyScalar(0.08);
       },
       readout: {
+        windows: { 2: [0.1, 0.55] },
         note: N_('process.arm.one_curl_4_s'),
         series: [
           { label: N_('process.arm.elbow_angle'), color: '#9d8fff', fn: ANGLE, min: -10, max: 145 },

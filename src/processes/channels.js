@@ -61,6 +61,7 @@ const kChannel = {
         for (const u of us) { u.uFront.value = clamp01(0.5 + (f0 + d) / (2 * H)); u.uGlow.value = 0.25 + 0.6 * g; }
       },
       readout: {
+        windows: { 1: [0.3, 0.65] },
         key: [{ label: N_('process.key.potassium'), color: '#9d8fff' }],
         note: N_('process.channels.about_100_million_ions_second'),
         status: p => (p > 0.3 && p < 0.65 ? N_('process.channels.new_k_enters_filter_cavity')

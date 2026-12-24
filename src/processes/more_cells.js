@@ -153,6 +153,7 @@ const hepatocyte = {
         for (const u of uc) u.uFlat.value.setRGB(0.3, 0.4, 0.02).multiplyScalar(0.5 + 0.3 * Math.sin(T * 2));
       },
       readout: {
+        windows: { 2: [0.1, 0.7] },
         key: [{ label: N_('process.hepatocyte.glucose'), color: '#ffe14d' }, { label: N_('process.hepatocyte.albumin'), color: '#7ad97a' }, { label: N_('process.liver.bile'), color: '#b8d41a' }],
         series: [{ label: N_('process.hepatocyte.glycogen_store'), color: '#ffe14d', fn: GLY, min: 0, max: 1.1 }],
         status: p => p < 0.1 ? N_('process.hepatocyte.between_meals') : p < 0.7 ? N_('process.hepatocyte.after_meal_glucose_in') : N_('process.hepatocyte.glycogen_released_later'),

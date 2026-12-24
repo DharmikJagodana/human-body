@@ -125,6 +125,7 @@ const visualPath = {
         }
       },
       readout: {
+        windows: { 0: [0.66, 1], 2: [0.34, 0.46], 3: [0.46, 0.66] },
         key: [{ label: N_('process.key.right_half_of_view'), color: '#46d0ff' }, { label: N_('process.key.left_half_of_view'), color: '#ffc94d' }],
         note: N_('process.brain.about_100_ms_to_cortex'),
         status: p => (p < 0.12 ? N_('process.brain.signals_arrive_optic_nerves')
@@ -200,6 +201,7 @@ const rhodopsin = {
         tds.mesh.material.emissiveIntensity = 0.6 + 1.4 * a;
       },
       readout: {
+        windows: { 1: [0, 0.17], 2: [0.17, 0.44], 3: [0.44, 0.86] },
         key: [{ label: N_('process.key.light'), color: '#ffd84d' }, { label: N_('process.key.transducin'), color: '#46d0ff' }],
         note: N_('process.rhodopsin.time_stretched'),
         series: [

@@ -122,6 +122,7 @@ const large = {
         sw.commit();
       },
       readout: {
+        windows: { 1: [0, 0.42], 2: [0, 0.42], 3: [0.42, 0.88] },
         series: [{ label: N_('process.gut.mass_movement'), color: '#ff6b9d', fn: p => (MASS(p) > 0 && MASS(p) < 1 ? 1 : 0), min: -0.1, max: 1.2 }],
         status: p => (MASS(p) > 0 && MASS(p) < 1
           ? N_('process.gut.mass_movement_long_strong_contraction')
@@ -177,6 +178,7 @@ const villus = {
         for (const r of rigs) r.set(M);
       },
       readout: {
+        windows: { 2: [0, 0.4], 3: [0.4, 0.62] },
         key: [{ label: N_('process.key.sugars_amino_acids'), color: '#ffe066' }, { label: N_('process.key.fats'), color: '#fff7e6' }],
         status: p => (p > 0.4 && p < 0.62 ? N_('process.gut.villus_shortens_squeezing_lacteal_pushing')
           : N_('process.gut.sugars_amino_acids_yellow_cross')),
@@ -235,6 +237,7 @@ const gastricPit = {
         for (const u of uP) u.uFlat.value.setRGB(0.45 * a, 0.08 * a, 0.08 * a);
       },
       readout: {
+        windows: { 2: [0.06, 0.55] },
         key: [{ label: N_('process.key.acid'), color: '#ff4d4d' }, { label: N_('process.key.pepsinogen'), color: '#ffb347' }, { label: N_('process.key.mucus'), color: '#9fd8ff' }],
         note: N_('process.gut.4_hours_after_meal'),
         xLabel: N_('process.gut.meal_4_hours'),
