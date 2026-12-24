@@ -9,7 +9,7 @@ import { isStale, reloadForNewBuild } from '../stale.js';
 // where they are shown. Status lines built from numbers use t('… {n} …', { n }) in the module itself.
 
 const pick = (imp, key) => () => imp().then(m => ({ default: m.default[key] }));
-const channels = () => import('./channels.js'), gut = () => import('./gut.js');
+const channels = () => import('./channels.js'), gut = () => import('./gut.js'), bc = () => import('./blood_cells.js'), mc = () => import('./more_cells.js'), ts = () => import('./tissues.js'), ml = () => import('./molecules.js');
 const REG = {
   heart: () => import('./heart.js'),
   lungs: () => import('./breathing.js'),
@@ -57,6 +57,30 @@ const REG = {
   pancreas: pick(() => import('./glands.js'), 'pancreas'),
   spleen: pick(() => import('./glands.js'), 'spleen'),
   mouth: pick(() => import('./jaw.js'), 'mouth'),
+  water: pick(ml, 'water'),
+  glucose: pick(ml, 'glucose'),
+  atp: pick(ml, 'atp'),
+  dna: pick(ml, 'dna'),
+  nucleosome: pick(ml, 'nucleosome'),
+  actin: pick(ml, 'actin'),
+  collagen: pick(ml, 'collagen'),
+  antibody: pick(ml, 'antibody'),
+  artery_wall: pick(ts, 'artery'),
+  bone: pick(ts, 'bone'),
+  colon_crypt: pick(ts, 'crypt'),
+  skin: pick(ts, 'skin'),
+  spleen_pulp: pick(ts, 'spleenPulp'),
+  cell: pick(mc, 'cell'),
+  skeletal_fiber: pick(mc, 'fiber'),
+  hepatocyte: pick(mc, 'hepatocyte'),
+  podocyte: pick(mc, 'podocyte'),
+  rbc: pick(bc, 'rbc'),
+  neutrophil: pick(bc, 'neutrophil'),
+  eosinophil: pick(bc, 'eosinophil'),
+  basophil: pick(bc, 'basophil'),
+  monocyte: pick(bc, 'monocyte'),
+  lymphocyte: pick(bc, 'lymphocyte'),
+  platelet: pick(bc, 'platelet'),
   skull: pick(() => import('./jaw.js'), 'skull'),
 };
 export const hasProcess = id => id in REG;
