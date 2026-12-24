@@ -189,7 +189,7 @@ function sheet({ crumbs = [], actions = [], tabs = [], active = null, more: more
     pane.append(...t.nodes.filter(Boolean));
     const sel = on => { b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; pane.hidden = !on; };
     sel(t === first);
-    b.addEventListener('click', () => { for (const x of btns) x.sel(x.b === b); openSheet(true); });
+    b.addEventListener('click', () => { for (const x of btns) x.sel(x.b === b); openSheet(true); showTab(b, true); });
     b.addEventListener('keydown', e => {
       const i0 = btns.findIndex(x => x.b === b), n = btns.length;
       const j = { ArrowRight: (i0 + 1) % n, ArrowLeft: (i0 - 1 + n) % n, Home: 0, End: n - 1 }[e.key]; if (j === undefined) return;
@@ -198,8 +198,24 @@ function sheet({ crumbs = [], actions = [], tabs = [], active = null, more: more
     btns.push({ b, sel }); tl.append(b); panes.append(pane);
   }
   $('sheetScroll').scrollTop = 0;
+  tl.scrollLeft = 0; tabEdges(); const on = btns.find(x => x.b.getAttribute('aria-selected') === 'true'); if (on) showTab(on.b);
   if (had && !document.activeElement?.isConnected || had && document.activeElement === document.body) refocus();
 }
+/** Mark which ends of the tab row have more tabs past them; the CSS fades those edges. */
+function tabEdges() {
+  const tl = $('tabs'), max = tl.scrollWidth - tl.clientWidth;
+  tl.classList.toggle('more-l', max > 1 && tl.scrollLeft > 1);
+  tl.classList.toggle('more-r', max > 1 && tl.scrollLeft < max - 1);
+}
+/** Scroll the tab row (only it) so a tab sits clear of the faded edges. */
+function showTab(b, smooth) {
+  const tl = $('tabs'), pad = 48, r = tl.getBoundingClientRect(), br = b.getBoundingClientRect(), x = br.left - r.left - tl.clientLeft + tl.scrollLeft, w = br.width;
+  let to = tl.scrollLeft;
+  if (x - pad < to) to = x - pad; else if (x + w + pad > to + tl.clientWidth) to = x + w + pad - tl.clientWidth;
+  if (to !== tl.scrollLeft) tl.scrollTo({ left: Math.max(0, to), behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
+}
+$('tabs').addEventListener('scroll', tabEdges, { passive: true });
+new ResizeObserver(tabEdges).observe($('tabs'));
 function openSheet(on) {
   if (!mobile.matches && on) return;
   $('panel').classList.toggle('open', on);
