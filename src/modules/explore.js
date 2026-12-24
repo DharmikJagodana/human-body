@@ -6,7 +6,7 @@ import { t, tx, N_, num } from '../i18n/index.js';
 import { href, parse, record } from '../router.js';
 import { rememberPlace, takePlace } from '../stale.js';
 import { ORGAN_LABELS } from '../organ-labels.js';
-import { hasProcess, startProcess, stopProcess, updateProcess, processStep } from '../processes/index.js';
+import { hasProcess, startProcess, stopProcess, updateProcess, processStep, holdMoment } from '../processes/index.js';
 
 let THREE;
 const $ = id => document.getElementById(id);
@@ -515,6 +515,7 @@ export function startTour(ctx, id) {
   const i = Number.isInteger(want) && want > 0 && want < chain.length ? want : 0;
   tour = { ...T, chain, i };
   rememberPlace({ tourStop: i }); stopAddress(i);
+  tourMoment(chain[i]);
   go(ctx, chain[i], 0, chain.slice(0, i + 1), true).then(() => tourStop(ctx));
 }
 function nextTourStop(ctx, back = false) {
@@ -522,11 +523,12 @@ function nextTourStop(ctx, back = false) {
   tour.i += back ? -1 : 1;
   if (tour.i < 0) { tour.i = 0; return; }
   if (tour.i >= tour.chain.length) {
-    stopAddress(0); const done = tour; tour = null; stepPlay = null; undim(); panel(ctx, cur);
+    stopAddress(0); const done = tour; tour = null; stepPlay = null; undim(); panel(ctx, cur); holdMoment(null);
     ctx.caption({ kicker: t('explore.tour_complete'), title: tx(done.title), text: t('explore.you_went_whole_body_down'), close: () => ctx.caption(null) });
     return;
   }
   rememberPlace({ tourStop: tour.i }); stopAddress(tour.i);
+  tourMoment(tour.chain[tour.i]);
   go(ctx, tour.chain[tour.i], back ? -1 : 1, tour.chain.slice(0, tour.i + 1), true).then(() => tourStop(ctx));
 }
 /** The stop of a tour goes in its address (?stop=3, counted from 1), so a teacher can link to it. */
@@ -538,7 +540,10 @@ function stopAddress(i) {
 }
 /** A story tour tells what happens at each stop (the model's own animation plays meanwhile); other tours walk its steps. */
 const STORY_SEC = 14;
+// a tour stop can show one moment of its model's animation (TOURS[].moment), the one its story tells
+function tourMoment(id) { holdMoment(tour?.proc?.[id] ? id + ':' + tour.proc[id] : id, tour?.moment?.[id] || null); }
 function tourStop(ctx) {
+  tourMoment(cur.id);
   const s = tour?.story?.[cur.id];
   if (!s) return startSteps(ctx, 0);
   stepPlay = { i: 0, t: 0, n: 0, dur: STORY_SEC };
@@ -559,7 +564,7 @@ function startSteps(ctx, i, manual = false) {
 }
 function stopSteps(ctx) {
   const was = dimmed;
-  stepPlay = null; undim(); ctx.setPhase(-1); ctx.caption(null); processStep(-1);
+  stepPlay = null; undim(); ctx.setPhase(-1); ctx.caption(null); processStep(-1); if (!tour) holdMoment(null);
   if (model) showLabels(ctx, false);
   if (was && model?.children[0] && cur) frame(ctx, cur, model.children[0]);   // back to the whole model
   const b = $('playSteps'); if (b) { b.lastChild.textContent = t('explore.play_n_steps', { n: num(cur.steps?.length || 0) }); b.firstChild.textContent = '▶'; }

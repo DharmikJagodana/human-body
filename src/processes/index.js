@@ -99,7 +99,8 @@ export async function startProcess(it, space, alive, variant = null) {
   let inst;
   try { inst = mod.setup(kit, it); } catch (e) { console.error('process setup failed', it.id, e); kit.dispose(); return; }
   const def = typeof mod.forItem === 'function' ? mod.forItem(it) : mod;
-  run = { def: { ...mod, ...def, ...(inst.rate ? { rate: inst.rate } : {}) }, inst, kit, T: 0, step: -1, last: '', phases: phasesOf(inst.readout) };
+  run = { id: variant ? it.id + ':' + variant : it.id, def: { ...mod, ...def, ...(inst.rate ? { rate: inst.rate } : {}) }, inst, kit, T: 0, step: -1, last: '', phases: phasesOf(inst.readout) };
+  if (hold?.id === run.id) run.T = hold.w[0] * run.def.period;
   buildReadout();
   updateProcess(0, 1);
 }
@@ -117,10 +118,19 @@ export function processStep(i) {
   const w = stepWindow();
   if (w) seekProcess(w[0]);
 }
-// the current step's window, if it is a part of the cycle (a window of the whole cycle needs no holding)
+// the current step's window, if it is a part of the cycle (a window of the whole cycle needs no holding);
+// with no step showing, a tour stop's moment for this model
 function stepWindow() {
   const w = run?.step >= 0 ? run.inst.readout?.windows?.[run.step] : null;
-  return w && w[1] - w[0] < 0.98 ? w : null;
+  if (w) return w[1] - w[0] < 0.98 ? w : null;
+  return hold && run && hold.id === run.id ? hold.w : null;
+}
+let hold = null;
+/** A tour stop shows one moment of this model's cycle ([p0, p1]): replay it while the stop is showing.
+ *  Given before or after the model's animation starts; null lets the whole cycle run again. */
+export function holdMoment(id, w) {
+  hold = id && w && w[1] - w[0] < 0.98 ? { id, w } : null;
+  if (hold && run?.id === id) seekProcess(w[0]);
 }
 
 /** The cycle's phases, found from where the status text changes: [{ p0, p1, key }]. */
