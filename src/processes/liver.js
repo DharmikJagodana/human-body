@@ -48,12 +48,12 @@ export default {
     line(mainOf(artery, arteryMs, /^(common hepatic artery|hepatic artery proper)$/i), 0xff1f3d);
     line(mainOf(veins, hv, /^(right|middle|left) hepatic vein$/i), 0x2f4dff);
     line([...mainOf(bile, bileMs, /^(common|right|left) hepatic duct$/i), cystic], 0x9bb000);
-    for (const m of [...portalMs, ...arteryMs, ...hv, ...bileMs]) k.opacity(m, 0.4);   // glassy vessels: the blood and bile show inside
+    for (const m of [...portalMs, ...arteryMs, ...hv, ...bileMs]) k.opacity(m, 0.25);   // glassy vessels: the blood and bile show inside
 
     const s = {
-      portal: k.stream(portal, 0x8e5cff, { n: 150, size: 0.0022, speed: 0.03, seed: 1 }),
+      portal: k.stream(portal, 0x8e5cff, { n: 100, size: 0.0022, speed: 0.03, seed: 1 }),
       artery: k.stream(artery, 0xff2b45, { n: 70, size: 0.0018, speed: 0.04, seed: 2 }),
-      veins: k.stream(veins, 0x4a63ff, { n: 140, size: 0.0022, speed: 0.03, seed: 3 }),
+      veins: k.stream(veins, 0x4a63ff, { n: 90, size: 0.0022, speed: 0.03, seed: 3 }),
       bile: k.stream(bile, 0xc2d41a, { n: 80, size: 0.0016, speed: 0.012, emissive: 0.8, seed: 4 }),
       cyst: k.stream([cystic], 0xc2d41a, { n: 10, size: 0.0018, speed: 0.012, emissive: 0.8, seed: 6 }),
     };

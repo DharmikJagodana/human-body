@@ -216,6 +216,8 @@ export function makeKit(space, item) {
   const cleanups = [];
   const k = {
     THREE, space, item, all,
+    /** A small screen or a slow device: carry fewer particles (streams use half). */
+    lite: typeof matchMedia === 'function' && (matchMedia('(max-width: 700px)').matches || (navigator.hardwareConcurrency || 8) <= 4),
     rel: o => rel(o, space),
     /** Meshes whose label or name matches. */
     find: rx => all.filter(o => rx.test(text(o))),
@@ -302,6 +304,7 @@ export function makeKit(space, item) {
      *  speed: model units a second; step(dt, rate) moves them (rate 0 stops the flow, 2 doubles it). */
     stream(paths, color, { n = 60, size = 0.002, speed = 0.03, emissive = 0.6, spread = 0, seed = 5 } = {}) {
       paths = paths.filter(p => p && p.len > 1e-5);
+      if (k.lite) n = Math.max(6, Math.round(n * 0.5));
       if (!paths.length) return { step() {}, swarm: null };
       const tot = paths.reduce((a, p) => a + p.len, 0), R = rng(seed);
       const sw = k.swarm(n, new THREE.SphereGeometry(size, 8, 6), color, { emissive });

@@ -123,6 +123,7 @@ const atp = {
     const pieces = ph.flatMap(m => k.split(m)), size = k.size(pieces.concat(visibleMeshes(k)));
     const xs = pieces.map(q => q.position.x), x0 = Math.min(...xs), x1 = Math.max(...xs);
     const gamma = pieces.filter(q => q.position.x > x1 - (x1 - x0) * 0.3).map(q => ({ m: q, home: q.position.clone() }));
+    for (const g of gamma) g.m.material = g.m.material.clone();   // its own material, so only the last phosphate glows
     const out = V(1, 0.15, 0).normalize(), gc = centroid(gamma.map(g => g.home));
     const wO = k.swarm(1, new THREE.SphereGeometry(size * 0.04, 14, 10), 0xff4d4d, { emissive: 0.3 }), wH = k.swarm(2, new THREE.SphereGeometry(size * 0.025, 10, 8), 0xf2f2f2);
     const NE = 40, en = k.swarm(NE, new THREE.SphereGeometry(size * 0.012, 6, 4), 0xffd23f, { emissive: 1.4 }), R = k.rng(3);
@@ -236,7 +237,7 @@ const actin = {
     const c = k.center(meshes), size = k.size(meshes);
     // real geometry: subunits 5.5 nm wide, each 2.75 nm on and turned −166.6° (two strands twisting slowly)
     const unit = size / 2 / 5.5 * 5.5 * 0.5, rise = unit * 1.0, turn = -166.6 * Math.PI / 180, rad = unit * 0.45, up = V(0, 1, 0);
-    const scale = 0.42, S = new THREE.Matrix4().makeScale(scale, scale, scale);
+    const scale = 0.3, S = new THREE.Matrix4().makeScale(scale, scale, scale);
     const place = (n, out) => {
       const R = new THREE.Matrix4().makeRotationAxis(up, n * turn);
       const T = new THREE.Matrix4().makeTranslation(c.x, c.y + (n - 1.5) * rise * scale, c.z);
@@ -245,11 +246,11 @@ const actin = {
     const own = rigAll(k), M = new THREE.Matrix4(), A = new THREE.Matrix4();
     const isAtp = m => /atp/i.test(m.name);
     const subs = [];
-    for (let n = -5; n <= 5; n++) if (n !== 0) subs.push({ n, g: copyOf(k, meshes, isAtp) });
+    for (let n = -4; n <= 5; n++) if (n !== 0) subs.push({ n, g: copyOf(k, meshes, isAtp) });
     const adp = new THREE.Color('#c48a3a'), atpC = new THREE.Color('#ffe14d');
     return {
       update(p, T) {
-        // subunits −5…0 are already in the filament; 1…5 arrive one after another at the barbed end
+        // subunits −4…0 are already in the filament; 1…5 arrive one after another at the barbed end
         place(0, M); own(M);
         for (const s of subs) {
           const t0 = 0.08 + (s.n - 1) * 0.15, t = s.n <= 0 ? 1 : smooth((p - t0) / 0.12);

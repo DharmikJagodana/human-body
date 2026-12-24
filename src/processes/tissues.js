@@ -67,15 +67,16 @@ const bone = {
     const size = k.size(k.all.filter(m => m.visible)), R = k.rng(7);
     const top = V(0, 10, 0);
     // vessels run along the canals: arteries carry blood in from the periosteum end, veins out
-    for (const m of [...art, ...vein]) k.opacity(m, 0.6);
-    const aP = art.map(m => k.tube(m, top));
-    const vP = vein.map(m => k.tube(m, top, { toward: true }));
+    // each vessel mesh holds several separate vessels: one route per piece, so lines don't jump between them
+    const pieces = ms => ms.flatMap(m => k.split(m)).filter(q => k.size([q]) > size * 0.05);
+    const aM = pieces(art), vM = pieces(vein);
+    const aP = aM.map(m => k.tube(m, top)), vP = vM.map(m => k.tube(m, top, { toward: true }));
     for (const q of aP) if (q) k.trail(q, 0xff1f3d, { radius: size * 0.004, speed: 0.4, dash: size * 0.03, opacity: 0.8 });
     for (const q of vP) if (q) k.trail(q, 0x2f4dff, { radius: size * 0.004, speed: 0.4, dash: size * 0.03, opacity: 0.8 });
     const sA = k.stream(aP, 0xff2b45, { n: 40, size: size * 0.006, speed: size * 0.08, seed: 2 });
     const sV = k.stream(vP, 0x4a63ff, { n: 40, size: size * 0.006, speed: size * 0.08, seed: 3 });
     // nutrients and oxygen: from the canal out through the canaliculi to each osteocyte
-    const cP = k.pts(oc.length ? oc : cn, 3000), vesP = k.pts([...art, ...vein], 2000), NN = 90;
+    const cP = k.pts(oc.length ? oc : cn, 3000), vesP = k.pts(aM.length + vM.length ? [...aM, ...vM] : [...art, ...vein], 2000), NN = 90;
     const nut = k.swarm(NN, new THREE.SphereGeometry(size * 0.006, 6, 4), 0xffd23f, { emissive: 1.2 });
     const ns = Array.from({ length: NN }, () => { const b = pick(R, cP); return { a: near(vesP, b), b, t: R() }; });
     // red marrow: new blood cells into the veins

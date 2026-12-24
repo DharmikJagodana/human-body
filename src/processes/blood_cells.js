@@ -143,6 +143,8 @@ const eosinophil = {
     const { V, THREE } = k;
     const { c, r } = body(k, 0.3), gr = granules(k), rig = whole(k), D = new THREE.Matrix4();
     const dir = V(1, 0, 0);
+    for (const g of gr.filter((_, i) => i % 2)) g.m.visible = false;   // half of them, so the inside can be seen
+    k.onDispose(() => { for (const g of gr) g.m.visible = true; });
     // the worm's skin: a curved wall far bigger than the cell
     const worm = new THREE.Mesh(new THREE.CapsuleGeometry(r * 3, r * 10, 12, 48), new THREE.MeshStandardMaterial({ color: 0xd8c08a, roughness: 0.8 }));
     worm.position.copy(c).addScaledVector(dir, r * 4.1); k.add(worm);
@@ -156,7 +158,7 @@ const eosinophil = {
         const grip = smooth((p - 0.05) / 0.2) * (1 - smooth((p - 0.9) / 0.08)), rel = window01(p, 0.35, 0.85, 0.06), dmg = smooth((p - 0.4) / 0.45);
         // flattens against the worm
         k.stretchAbout(c.clone().addScaledVector(dir, r), dir, 1 - 0.2 * grip, 1 + 0.08 * grip, D); rig(D);
-        for (const g of near) { const t = smooth((p - 0.25) / 0.15) * (1 - smooth((p - 0.9) / 0.08)); g.m.position.copy(g.home).addScaledVector(dir, r * 0.25 * t); }
+        for (const g of near) { const t = smooth((p - 0.25) / 0.15) * (1 - smooth((p - 0.9) / 0.08)); g.m.position.copy(g.home).addScaledVector(dir, r * 0.1 * t); }
         for (let i = 0; i < N; i++) {
           const q = sp[i]; q.t = (q.t + dt * 0.6) % 1;
           if (rel < 0.05) { mbp.hide(i); continue; }
@@ -295,7 +297,9 @@ const platelet = {
     const { V, THREE } = k;
     const act = k.find(/activated/), rest = k.all.filter(m => !act.includes(m) && m.visible && !m.userData.keep);
     if (!act.length || !rest.length) return { update() {} };
-    const cR = k.center(rest), cA = k.center(act), r = k.size(rest) * 0.5;
+    // both shapes are shown in the middle of the view, the resting disc enlarged to fill it like the activated one
+    const cR0 = k.center(rest), cA = k.center(act), cR = k.center([...rest, ...act]), G = 1.5, r = k.size(rest) * 0.5 * G;
+    const toMid = new THREE.Matrix4().makeTranslation(cR.x - cR0.x, cR.y - cR0.y, cR.z - cR0.z);
     const rigR = rest.map(m => k.rig(m)), rigsA = act.map(m => k.rig(m)), rigA = { set: D => { for (const g of rigsA) g.set(D); } }, D = new THREE.Matrix4(), M = new THREE.Matrix4();
     // exposed collagen at the cut: a fibre bed under the platelet
     const below = cR.clone().add(V(0, -r * 0.55, 0)), R = k.rng(6), NC = 9;
@@ -314,11 +318,11 @@ const platelet = {
         // the disc drifts down onto the collagen, then is replaced by its activated, spread shape
         const drop = r * 0.5 * (1 - land);
         const sR = Math.max(1e-4, 1 - smooth((p - 0.4) / 0.12) + back);
-        M.makeTranslation(0, drop, 0); k.scaleAbout(cR, sR, sR, sR, D).premultiply(M);
+        M.makeTranslation(0, drop, 0); k.scaleAbout(cR, sR * G, sR * G, sR * G, D).multiply(toMid).premultiply(M);
         for (const g of rigR) g.set(D);
         const sA = Math.max(1e-4, smooth((p - 0.4) / 0.2) * (1 - back)), spread = 0.65 + 0.4 * smooth((p - 0.45) / 0.35);
         M.makeTranslation(cR.x - cA.x, cR.y - cA.y, cR.z - cA.z);
-        k.scaleAbout(cR, sA * spread * 0.9, sA * 0.9, sA * spread * 0.9, D).multiply(M); rigA.set(D);
+        k.scaleAbout(cR, sA * spread, sA, sA * spread, D).multiply(M); rigA.set(D);
         for (let i = 0; i < N; i++) {
           const a = as[i], t = (p - 0.3) / 0.45;
           if (t < 0 || t > 1) { adp.hide(i); continue; }
