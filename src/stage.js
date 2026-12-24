@@ -32,11 +32,13 @@ export function createStage({ canvas, labelLayer, reduced, ui, progress, showPro
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true; controls.dampingFactor = 0.08;
 
+  const ins = { l: 0, b: 0, tl: 0, tb: 0 };   // how far a card covers the view (see inset)
   function resize() {
     for (const L of labels) L.w = L.h = 0;   // measured again: the text size or the width may have changed
     const r = canvas.parentElement.getBoundingClientRect();
     renderer.setSize(r.width, r.height, false);
     camera.aspect = r.width / Math.max(1, r.height);
+    if (ins.l || ins.b) camera.setViewOffset(r.width, r.height, -ins.l / 2, ins.b / 2, r.width, r.height);
     camera.updateProjectionMatrix();
     if (lastFit) view(lastFit.pos, lastFit.target, true, lastFit.fit);
   }
@@ -200,6 +202,7 @@ export function createStage({ canvas, labelLayer, reduced, ui, progress, showPro
       controls.target.lerpVectors(camTween.t0, camTween.t1, e);
       if (camTween.k >= 1) camTween = null;
     }
+    stepInset(dt);
     controls.update();
     orient.update();
     onFrame(dt);
@@ -210,5 +213,16 @@ export function createStage({ canvas, labelLayer, reduced, ui, progress, showPro
   resize();
   requestAnimationFrame(frameLoop);
 
-  return { THREE, scene, camera, renderer, controls, load, label, clearLabels, view, resetView, resize, orient };
+  // ---------- a card over the view (a step's caption): the picture's centre moves into the space left free
+  function inset(l, b) { ins.tl = l; ins.tb = b; }
+  function stepInset(dt) {
+    if (ins.l === ins.tl && ins.b === ins.tb) return;
+    const k = reduced ? 1 : Math.min(1, dt * 6);
+    ins.l += (ins.tl - ins.l) * k; ins.b += (ins.tb - ins.b) * k;
+    if (Math.abs(ins.l - ins.tl) < 0.5 && Math.abs(ins.b - ins.tb) < 0.5) { ins.l = ins.tl; ins.b = ins.tb; }
+    const r = canvas.getBoundingClientRect();
+    if (!ins.l && !ins.b) camera.clearViewOffset();
+    else camera.setViewOffset(r.width, r.height, -ins.l / 2, ins.b / 2, r.width, r.height);
+  }
+  return { THREE, scene, camera, renderer, controls, load, label, clearLabels, view, resetView, resize, orient, inset };
 }

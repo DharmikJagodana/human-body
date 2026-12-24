@@ -30,6 +30,18 @@ function getStage() {
   })));
 }
 const resize = () => S?.resize();
+// a caption over the view moves the picture's centre into the space it leaves: up when it spans the bottom,
+// right when it sits as a narrow card on the left
+function captionInset() {
+  const box = $('caption'), st = $('stage');
+  if (!S || !box || !st) return;
+  if (box.hidden) return S.inset(0, 0);
+  const b = box.getBoundingClientRect(), r = st.getBoundingClientRect();
+  if (!b.width || !r.width) return S.inset(0, 0);
+  if (b.width > r.width * 0.6) S.inset(0, Math.max(0, r.bottom - b.top));
+  else S.inset(Math.max(0, b.right - r.left), 0);
+}
+new ResizeObserver(captionInset).observe($('caption'));
 
 // ---------- loading
 const progress = {};
@@ -100,7 +112,7 @@ let current = null, ctx = null, phaseIdx = -1, phasesList = [];
 const mk = (tag, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 const olPhases = mk('ol', 'phases');
 const dlFacts = mk('dl', 'facts');
-const mobile = matchMedia('(max-width: 820px)');
+const mobile = matchMedia('(max-width: 820px) and (orientation: portrait), (max-width: 560px)');
 
 function info({ tag = '', title = '', lead = '' }) {
   $('tag').textContent = tag; $('title').textContent = title; $('lead').textContent = lead; $('lead').hidden = !lead;

@@ -223,7 +223,7 @@ function buildReadout() {
   box.append(mk('p', 'ro-state', ''));
   // until the reader chooses, a phone starts folded: open, the chart would cover the model
   let saved = null; try { saved = localStorage.getItem('hb:ro-fold'); } catch { /* private mode */ }
-  const folded = saved === '1' || (saved === null && matchMedia('(max-width: 820px)').matches);
+  const folded = saved === '1' || (saved === null && matchMedia('(max-width: 820px) and (orientation: portrait), (max-width: 560px), (max-height: 520px)').matches);
   setFold(folded);
   box.hidden = false;
 }

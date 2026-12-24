@@ -498,7 +498,7 @@ function panel(ctx, it) {
   });
   const actions = [];
   if (tour) actions.push(tourBar(ctx));
-  if (it.steps?.length) {
+  if (it.steps?.length && !tour) {   // in a tour the stop leads; its steps stay in How it works
     const b = el('button', 'btn primary', stepPlay ? t('explore.stop_steps') : t('explore.play_n_steps', { n: num(it.steps.length) })); b.type = 'button'; b.id = 'playSteps';
     b.prepend(el('span', 'ico', stepPlay ? '■' : '▶'));
     b.addEventListener('click', () => { stepPlay ? stopSteps(ctx) : startSteps(ctx, 0); });
