@@ -245,8 +245,20 @@ async function go(ctx, id, dir = 0, newStack = null, fromTour = false) {
   // transition: old model swells (zoom in) or shrinks (zoom out) and fades; new one grows from the opposite size
   stopProcess();
   if (outgoing) { ctx.root.remove(outgoing.g); outgoing = null; }   // a jump during a transition: drop the older model
-  if (model) { if (dir) outgoing = { g: model, dir }; else ctx.root.remove(model); }
+  // body ↔ organ: the zoom swells or shrinks about where the organ sits in the body, not about the middle of the view
+  // (the point the camera frames on the organ, which can be off its middle: the brain's arteries run down the neck)
+  const prev = cur, isBody = x => x?.level === 'body';
+  // zoom: { aim: the point on the organ the camera frames (organ space), q: the same point in the body }
+  const organ = isBody(prev) ? it : isBody(it) ? prev : null, at = organ && organPoint(organ);
+  const aim = !at ? null : isBody(prev) ? aimOf(it, wrap).c : (model?.children[0]?.userData.aim || new THREE.Vector3()).clone();
+  const zoom = at ? { aim, q: at.clone().add(aim), at } : null;
+  if (model) { if (dir) outgoing = { g: model, dir, zoom }; else ctx.root.remove(model); }
+  if (zoom && isBody(prev) && outgoing && ctx.orbit) {   // move the body and the camera together so the organ's place is where the organ will be: nothing seems to jump
+    outgoing.g.position.copy(at).negate();
+    ctx.camera.position.sub(at); ctx.orbit.target.sub(at);
+  }
   model = new THREE.Group(); model.add(wrap); ctx.root.add(model);
+  model.userData.zoom = zoom;
   model.userData.dir = dir; tween = dir ? 0 : 1;
   setFade(model, dir ? 0 : 1);
   cur = it; anim = hasProcess(it.id) ? 'none' : it.anim || (it.level === 'atom' ? 'spin' : scanned(it) ? 'none' : 'spin');
@@ -308,6 +320,11 @@ function path(id) { // breadcrumb by walking parents
   while (x && guard++ < 10) { const par = Object.values(items).find(o => o.children.includes(x.id) && !p.includes(o.id)); if (!par) break; p.unshift(par.id); x = par; }
   return p;
 }
+/** Where a scanned organ sits in the whole body's view (the body is drawn 0.85 m lower: see bodySpace). */
+function organPoint(o) {
+  if (!o || o.level !== 'organ' || !scanned(o) || !o.min) return null;
+  return new THREE.Vector3().fromArray(o.min).add(new THREE.Vector3().fromArray(o.max)).multiplyScalar(0.5).add(new THREE.Vector3(0, -0.85, 0));
+}
 function bodySpace(obj, it) {
   const g = new THREE.Group(); g.add(obj);
   if (it.level === 'organ') { // centre the organ group
@@ -327,8 +344,8 @@ function modelBox(wrap) {
   });
   return b.isEmpty() ? new THREE.Box3().setFromObject(wrap) : b;
 }
-function frame(ctx, it, wrap, intro = false) {
-  if (it.level === 'atom') { ctx.view([0.5, 0.35, 1], [0, 0, 0], false, [1.5, 1.5]); return; }
+/** What the camera frames on a model: its box (or the part of it a view asks for), size and centre. */
+function aimOf(it, wrap) {
   const b = modelBox(wrap), s = new THREE.Vector3(); b.getSize(s);
   const vr = tour?.proc?.[it.id], vw = (vr && VIEWS[it.id + ':' + vr]) || VIEWS[it.id];   // a model whose animation needs another angle, or room in front (the eye's light path)
   if (vw?.grow) { b.max.x += s.x * vw.grow[0]; b.max.y += s.y * vw.grow[1]; b.max.z += s.z * vw.grow[2]; b.getSize(s); }
@@ -337,14 +354,20 @@ function frame(ctx, it, wrap, intro = false) {
     b.max.set(m.x + s.x * vw.part[0][1], m.y + s.y * vw.part[1][1], m.z + s.z * vw.part[2][1]); b.getSize(s);
   }
   const c = new THREE.Vector3(); b.getCenter(c);
+  return { s, c, vw };
+}
+function frame(ctx, it, wrap, intro = false) {
+  if (it.level === 'atom') { ctx.view([0.5, 0.35, 1], [0, 0, 0], false, [1.5, 1.5]); return; }
+  const { s, c, vw } = aimOf(it, wrap);
+  wrap.userData.aim = c.clone();   // where the zoom back out to the body starts from
   const dirv = vw?.dir || (it.level === 'body' ? [0, 0.05, 1] : it.level === 'organ' ? [0.45, 0.25, 1] : [0.3, 0.3, 1]);
   const len = Math.hypot(...dirv);
   const pos = [c.x + dirv[0] / len, c.y + dirv[1] / len, c.z + dirv[2] / len], fit = it.level === 'body' ? [Math.max(s.x, s.z) * 1.05, s.y * 1.05] : [Math.max(s.x, s.z, s.length() * 0.62) * 1.1, Math.max(s.y, s.length() * 0.62) * 1.1];
   // an organ first shown where it sits in the see-through body, then the camera moves in
   if (intro && bodyOn && it.level === 'organ' && scanned(it) && !ctx.reduced && !vw) {
     const w = Math.min(1.9, Math.max(0.6, Math.max(s.x, s.y, s.z) * 2.8));
-    ctx.view(pos, c.toArray(), true, [w, w]);
-    const token = goToken, canvas = document.getElementById('gl');
+    ctx.view(pos, c.toArray(), !outgoing?.zoom, [w, w]);   // from the body: glide there; otherwise start there
+    const token = goToken, canvas = document.getElementById('gl'), wait = outgoing?.zoom ? 2100 : 1500;
     let touched = false; const mark = () => { touched = true; };
     for (const ev of ['pointerdown', 'wheel', 'keydown']) canvas.addEventListener(ev, mark, { once: true });
     setTimeout(() => {
@@ -352,7 +375,7 @@ function frame(ctx, it, wrap, intro = false) {
       if (token !== goToken || !ctx.alive() || cur !== it) return;
       // the reader (or a shared part link) has moved on: only remember it as where "reset view" goes
       if (touched || stepPlay?.n || solo != null || quiz) ctx.setHome(pos, c.toArray(), fit); else ctx.view(pos, c.toArray(), false, fit);
-    }, 1500);
+    }, wait);
     return;
   }
   ctx.view(pos, c.toArray(), false, fit);
@@ -1031,10 +1054,19 @@ const module = {
     if (tween < 1) {
       tween = Math.min(1, tween + rdt * 1.4);
       const e = smooth(tween), dir = model.userData.dir || 1;
-      model.scale.setScalar(dir > 0 ? 0.15 + 0.85 * e : 4 - 3 * e);
+      const sc = dir > 0 ? 0.15 + 0.85 * e : 4 - 3 * e;
+      model.scale.setScalar(sc);
+      // every swell and shrink happens about the point the camera frames on the organ (z.aim), so it stays put
+      const z = model.userData.zoom;
+      if (z && cur.level === 'body') model.position.copy(z.aim).addScaledVector(z.q, -sc).multiplyScalar(1 - e);   // the body comes back: the organ's place slides home
+      else if (z) model.position.copy(z.aim).multiplyScalar(1 - sc);
       setFade(model, e);
       if (outgoing) {
-        outgoing.g.scale.setScalar(dir > 0 ? 1 + 5 * e : 1 - 0.85 * e);
+        const so = dir > 0 ? 1 + 5 * e : 1 - 0.85 * e;
+        outgoing.g.scale.setScalar(so);
+        const oz = outgoing.zoom;
+        if (oz && cur.level !== 'body') outgoing.g.position.copy(oz.aim).addScaledVector(oz.q, -so);   // the body going: it swells about the organ
+        else if (oz) outgoing.g.position.copy(oz.aim).multiplyScalar(1 - so);
         setFade(outgoing.g, 1 - e);
         if (tween >= 1) { ctx.root.remove(outgoing.g); outgoing = null; }
       }
