@@ -565,6 +565,9 @@ button.gl,.phases button.gl{display:inline;width:auto;padding:0;margin:0;border:
 .lbl.measure span{background:#ff3d71;color:#fff;border-color:#ff3d71;font-weight:600}
 .cap-size{margin:6px 0 0;font:calc(13px*var(--ts))/1.45 var(--f-mono);color:var(--fog)}
 
+.toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:8;display:flex;flex-direction:column;gap:6px;max-width:min(420px,calc(100% - 24px));padding:10px 14px;border-radius:12px;background:var(--ink);color:var(--mount);font:calc(14px*var(--ts))/1.4 var(--f-body);box-shadow:0 6px 24px rgb(0 0 0 / .18)}
+.toast input{font:calc(12px*var(--ts)) var(--f-mono);padding:6px 8px;border-radius:8px;border:0;width:100%;min-width:260px}
+
 /* ---------- landscape phones and small tablets: the model beside a narrower panel */
 @media (max-width:1100px) and (orientation:landscape) and (min-width:561px){
   .app{grid-template-columns:minmax(0,1fr) min(384px,42vw)}
@@ -576,8 +579,9 @@ button.gl,.phases button.gl{display:inline;width:auto;padding:0;margin:0;border:
 @media (orientation:landscape) and (max-height:520px) and (min-width:561px){
   :root{--top:46px}
   .orient{display:none}
-  .tools{top:8px;right:8px;gap:3px}
-  .tools .tool{width:32px;height:32px}
+  .tools{top:6px;right:8px;gap:2px}
+  .tools .tool{width:29px;height:29px}
+  .tools .tool svg{width:17px;height:17px}
   .scalebar{right:auto;left:10px;bottom:10px;align-items:flex-start}
   .stage:has(.caption:not([hidden])) .scalebar{display:none}
   .rail{left:10px}

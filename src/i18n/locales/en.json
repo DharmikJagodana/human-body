@@ -1105,5 +1105,10 @@
  "measure.size_molecule": "Size: {dims}",
  "measure.size_about": "About {dims} (a typical size)",
  "measure.typical_adult": "typical adult {lo}–{hi} cm long",
- "measure.scale": "Scale"
+ "measure.scale": "Scale",
+ "share.button": "Share this view",
+ "share.button_title": "Share this view: a link that opens it exactly as it is now",
+ "share.copied": "Link copied. It opens this exact view: the same angle, step and measurement.",
+ "share.copy_this": "Copy this link to share this exact view:",
+ "share.link": "Link to this view"
 }

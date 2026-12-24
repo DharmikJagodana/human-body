@@ -6,7 +6,7 @@ import { t, tx, N_, num } from '../i18n/index.js';
 import { href, parse, record } from '../router.js';
 import { rememberPlace, takePlace } from '../stale.js';
 import { ORGAN_LABELS } from '../organ-labels.js';
-import { hasProcess, startProcess, stopProcess, updateProcess, processStep, holdMoment } from '../processes/index.js';
+import { hasProcess, startProcess, stopProcess, updateProcess, processStep, holdMoment, processPhase, seekProcess } from '../processes/index.js';
 import { realScale, updateScaleBar, makeMeasure, partSize as realDims, sizeLine } from './measure.js';
 
 let THREE;
@@ -370,6 +370,60 @@ async function go(ctx, id, dir = 0, newStack = null, fromTour = false) {
   const want = !tour && !dir && new URLSearchParams(location.search).get('part');
   const i = want ? partList.findIndex(e => e.names.has(want)) : -1;
   if (i >= 0) Promise.resolve(started).then(() => setTimeout(() => { if (token === goToken && cur === it && ctx.alive()) showPart(ctx, i); }, 400));
+  if (!tour && !dir) Promise.resolve(started).then(() => openMoment(ctx, it, token));
+}
+
+// ------------------------------------------------------------ share a moment
+// A link that opens this exact view: the model, the camera, the step or part shown, where the animation is in its
+// cycle (opened paused there) and a measurement: /explore/heart/?step=3&t=0.42&cam=…&m=…
+const r4 = v => +v.toPrecision(5);
+export function momentLink(ctx) {
+  if (!cur || !model) return null;
+  const u = new URL(location.origin + hashOf(cur.id));
+  const q = u.searchParams;
+  if (stepPlay?.n) q.set('step', String(stepPlay.i + 1));
+  else if (solo != null && partList[solo]) q.set('part', [...partList[solo].names][0]);
+  const ph = processPhase(); if (ph != null) q.set('t', ph.toFixed(3));
+  q.set('cam', [...ctx.camera.position.toArray(), ...ctx.orbit.target.toArray()].map(r4).join(','));
+  const m = ruler?.points; if (m) q.set('m', m.flat().map(r4).join(','));
+  return u.href.replace(/%2C/g, ',');   // commas are safe in a query and easier to read
+}
+/** Share button: the phone's share sheet where there is one, otherwise copy the link and say so. */
+async function shareMoment(ctx) {
+  const url = momentLink(ctx); if (!url) return;
+  const title = t('common.name_human_body_explorer', { name: tr(cur, 'title') });
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+    try { await navigator.share({ title, url }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  try { await navigator.clipboard.writeText(url); toast(t('share.copied')); }
+  catch { toast(t('share.copy_this'), url); }
+}
+let toastTimer = 0;
+function toast(text, url = null) {
+  let box = document.getElementById('toast');
+  if (!box) { box = el('div', 'toast'); box.id = 'toast'; box.setAttribute('role', 'status'); document.getElementById('stage').append(box); }
+  box.replaceChildren(el('span', '', text));
+  if (url) { const inp = el('input'); inp.value = url; inp.readOnly = true; inp.setAttribute('aria-label', t('share.link')); box.append(inp); setTimeout(() => inp.select(), 0); }
+  box.hidden = false; clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { box.hidden = true; }, url ? 12000 : 3500);
+}
+function openMoment(ctx, it, token) {
+  const q = new URLSearchParams(location.search), live = () => token === goToken && cur === it && ctx.alive();
+  const nums = k => { const v = (q.get(k) || '').split(',').map(Number); return v.length > 1 && v.every(isFinite) ? v : null; };
+  const step = +q.get('step'), ph = q.get('t'), cam = nums('cam'), m = nums('m');
+  if (!step && ph == null && !cam && !m) return;
+  setTimeout(() => {   // after a shared part (400 ms) has been shown
+    if (!live()) return;
+    if (step >= 1 && it.steps?.[step - 1]) startSteps(ctx, step - 1, true);
+    if (ph != null && isFinite(+ph)) { seekProcess(+ph); dispatchEvent(new CustomEvent('hb:play', { detail: false })); }   // i18n-ignore: an event name
+    if (m?.length === 6 && real) {
+      setMeasuring(ctx, true);
+      const w = new THREE.Vector3(); let said = '';
+      for (const k of [0, 3]) said = ruler?.add(real.obj.localToWorld(w.fromArray(m, k))) || said;
+      if (said) measureCaption(ctx, said);
+    }
+    if (cam?.length === 6) setTimeout(() => { if (live()) ctx.view(cam.slice(0, 3), cam.slice(3), true); }, 700);   // after the step's or part's own camera move
+  }, 450);
 }
 let goToken = 0, partLabels = [], tour = null, stepPlay = null, dimmed = false;
 /** Shown once, on the first model a visitor opens: how to turn it, pick a part, play the steps. */
@@ -1180,6 +1234,8 @@ const module = {
     ({ items, anatomy, thumbs } = await loadCatalog());
     const bb = document.getElementById('bodyBtn');
     if (bb) { bb.setAttribute('aria-pressed', String(bodyOn)); bb.onclick = () => setBodyContext(!bodyOn); }
+    const sh = document.getElementById('shareBtn');
+    if (sh) sh.onclick = () => shareMoment(ctx);
     const mb = document.getElementById('measureBtn');
     if (mb) { mb.setAttribute('aria-pressed', 'false'); mb.onclick = () => setMeasuring(ctx, !measuring); }
     partsIndex = anatomy?.parts || [];

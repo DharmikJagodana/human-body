@@ -128,6 +128,8 @@ function stepWindow() {
 let hold = null;
 /** A tour stop shows one moment of this model's cycle ([p0, p1]): replay it while the stop is showing.
  *  Given before or after the model's animation starts; null lets the whole cycle run again. */
+/** Where the running process is in its cycle (0–1), or null with none running: for a shared link to this moment. */
+export function processPhase() { return run ? ((run.T % run.def.period) / run.def.period) : null; }
 export function holdMoment(id, w) {
   hold = id && w && w[1] - w[0] < 0.98 ? { id, w } : null;
   if (hold && run?.id === id) seekProcess(w[0]);

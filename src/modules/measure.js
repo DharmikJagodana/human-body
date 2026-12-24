@@ -83,6 +83,8 @@ export function makeMeasure(ctx, obj, scale) {
     clear,
     dispose() { clear(); group.removeFromParent(); dot.dispose(); rod.dispose(); dotMat.dispose(); },
     get count() { return pts.length; },
+    /** The two points in the model's own space, for a shared link; null until both are set. */
+    get points() { return pts.length === 2 ? pts.map(p => p.toArray()) : null; },
   };
 }
 
