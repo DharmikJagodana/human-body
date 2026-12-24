@@ -33,9 +33,9 @@ export default {
     const dp = k.pts(dia, 3000), dMin = Math.min(...dp.map(p => p.y)), dMax = Math.max(...dp.map(p => p.y));
     const rim = centroid(dp); rim.y = dMin;
     const dRig = k.rig(dia);
-    k.opacity(dia, 0.85);
-    for (const m of lungs) k.opacity(m, 0.22);
-    for (const m of k.find(/trachea|bronch/i)) if (!/artery|arteries|vein/i.test(m.userData.label)) k.opacity(m, 0.4);   // glassy airways: the air shows inside
+    k.tissue(dia, 0.4, 0.9);
+    for (const m of lungs) k.tissue(m, 0.14, 0.7);
+    for (const m of k.find(/trachea|bronch/i)) if (!/artery|arteries|vein/i.test(m.userData.label)) k.tissue(m, 0.3, 0.8);   // glassy airways: the air shows inside
 
     // air: each puff follows the trachea, a main bronchus and ends deep in that lung's bronchial tree
     const R = k.rng(3), N = 160;

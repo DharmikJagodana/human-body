@@ -175,7 +175,7 @@ const auditoryPath = {
     const stg = { l: F(/part of left superior temporal gyrus/i), r: F(/part of right superior temporal gyrus/i) };
     if (!stem.length || !ic.l.length || !mgb.l.length || !stg.l.length) return { update() {} };
     const keep = new Set([...stem, ...ic.l, ...ic.r, ...br.l, ...br.r, ...mgb.l, ...mgb.r, ...stg.l, ...stg.r]);
-    for (const m of k.all) if (!keep.has(m)) k.opacity(m, Math.min(m.material.opacity, /arter|vein|sinus/i.test(m.userData.label || '') ? 0.05 : 0.12));
+    for (const m of k.all) if (!keep.has(m)) { const v = /arter|vein|sinus/i.test(m.userData.label || ''); k.tissue(m, Math.min(m.material.opacity, v ? 0.04 : 0.09), v ? 0.3 : 0.6); }
     for (const m of stem) k.opacity(m, 0.35);
     for (const m of [...stg.l, ...stg.r]) {   // darker, so the cortex's glow shows
       k.opacity(m, 0.7); const c0 = m.material.color.clone(); m.material.color.set('#7f6aa8'); k.onDispose(() => m.material.color.copy(c0));

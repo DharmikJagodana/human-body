@@ -1,5 +1,5 @@
 // The pancreas and the spleen at work, on the real BodyParts3D parts.
-import { keys, centroid, smooth } from './kit.js';
+import { keys, centroid, smooth, rbcGeometry } from './kit.js';
 import { N_ } from '../i18n/index.js';
 
 const far = (k, m, from) => k.center(m).clone().sub(from).multiplyScalar(3).add(from);   // a point well beyond a vessel's outer end
@@ -126,8 +126,8 @@ const spleen = {
     const inside = () => sc.clone().lerp(sp[Math.floor(R() * sp.length)], 0.25 + 0.55 * R());
     const newCell = () => { const old = R() < 0.17; return { old, way: new k.Path([hil, inside(), inside(), out]), u: 0, eat: 0 }; };
     const cells = Array.from({ length: N }, () => { const c = newCell(); c.u = R(); return c; });
-    const young = k.swarm(N, new THREE.SphereGeometry(0.0022, 10, 8), 0xe8303f, { emissive: 0.4 });
-    const oldS = k.swarm(N, new THREE.SphereGeometry(0.0022, 10, 8), 0x5a1428, { emissive: 0.2 });
+    const young = k.swarm(N, rbcGeometry(0.0044), 0xd0202e, { emissive: 0.2 });   // red cells, as discs
+    const oldS = k.swarm(N, rbcGeometry(0.0044), 0x5a1428, { emissive: 0.15 });
     const iron = k.swarm(N, new THREE.SphereGeometry(0.001, 8, 6), 0xffb21a, { emissive: 1 });
     const P = V();
     return {

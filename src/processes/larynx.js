@@ -46,8 +46,8 @@ export default {
     // the epiglottis hinges at its stalk (its lowest point), tipping back over the inlet
     const ep = epi ? k.pts(epi, 2000) : [], stalk = ep.length ? ep.reduce((a, q) => (q.y < a.y ? q : a)) : null, eRig = epi ? k.rig(epi) : null;
     const across = V(1, 0, 0);
-    for (const m of [thy, L('Cricoid cartilage'), L('Thyroid gland (reconstructed)')].filter(Boolean)) k.opacity(m, 0.35);   // i18n-ignore: part names, matched not shown
-    for (const m of byLab(/thyrohyoid membrane|sternothyroid|thyrohyoid$|cricothyroid/i)) k.opacity(m, 0.25);
+    for (const m of [thy, L('Cricoid cartilage'), L('Thyroid gland (reconstructed)')].filter(Boolean)) k.tissue(m, 0.3, 0.85);   // i18n-ignore: part names, matched not shown
+    for (const m of byLab(/thyrohyoid membrane|sternothyroid|thyrohyoid$|cricothyroid/i)) k.tissue(m, 0.1, 0.55);
 
     // air: up the trachea, through the gap between the folds, out above
     const glottis = centroid([piv.L, piv.R, back('L'), back('R')]);

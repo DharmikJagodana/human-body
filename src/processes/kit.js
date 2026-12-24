@@ -174,10 +174,12 @@ export function inject(mat, { wave = false, squeeze = false } = {}) {
     uFront: { value: -9 }, uFront2: { value: -9 }, uWidth: { value: 0.04 }, uSq: { value: 0 },
     // standing rings (segmentation): uRings rings along the path; set A and the set between them (B) take turns
     uRings: { value: 0 }, uRingA: { value: 0 }, uRingB: { value: 0 },
+    // see-through tissue: how much more opaque the silhouette is than the face-on middle (1 = even)
+    uRim: { value: 1 },
   };
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, u);
-    const decl = 'uniform float uFront, uFront2, uWidth, uSq, uGlow, uRings, uRingA, uRingB; uniform vec3 uFlat, uGlowCol;\n';
+    const decl = 'uniform float uFront, uFront2, uWidth, uSq, uGlow, uRings, uRingA, uRingB, uRim; uniform vec3 uFlat, uGlowCol;\n';
     const band = '(exp(-pow((vS - uFront) / uWidth, 2.0)) + exp(-pow((vS - uFront2) / uWidth, 2.0)) + uRingA * pow(max(0.0, cos(6.2832 * vS * uRings)), 8.0) + uRingB * pow(max(0.0, -cos(6.2832 * vS * uRings)), 8.0))';
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + decl +
       (wave || squeeze ? 'attribute float aS; varying float vS;\n' : '') + (squeeze ? 'attribute vec3 aC;\n' : ''))
@@ -185,7 +187,8 @@ export function inject(mat, { wave = false, squeeze = false } = {}) {
         (squeeze ? 'float sqb = ' + band + ';\ntransformed = mix(transformed, aC, clamp(uSq * sqb, 0.0, 0.9));\n' : ''));
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + decl + (wave || squeeze ? 'varying float vS;\n' : ''))
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uFlat;\n' +
-        (wave ? 'totalEmissiveRadiance += uGlowCol * uGlow * ' + band + ';\n' : ''));
+        (wave ? 'totalEmissiveRadiance += uGlowCol * uGlow * ' + band + ';\n' : ''))
+      .replace('#include <opaque_fragment>', 'diffuseColor.a = min(1.0, diffuseColor.a * mix(1.0, uRim, pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.0)));\n#include <opaque_fragment>');
   };
   mat.customProgramCacheKey = () => 'hbproc' + (wave ? 'w' : '') + (squeeze ? 's' : '');
   mat.needsUpdate = true;
@@ -207,6 +210,16 @@ export function bindPath(mesh, space, path, { squeeze = false } = {}) {
   g.userData.pathTag = tag;
 }
 
+/** A red blood cell: the biconcave disc, from the Evans–Fung profile (thickness 2.6 µm at the rim, 0.8 µm at the
+ *  dimple for a 7.8 µm cell), as a lathe of `diameter`. */
+export function rbcGeometry(diameter, segs = 20) {
+  const C0 = 0.207, C1 = 2.003, C2 = -1.123, n = 10, prof = [];
+  const h = r => Math.sqrt(Math.max(0, 1 - r * r)) * (C0 + C1 * r * r + C2 * r ** 4);
+  for (let i = 0; i <= n; i++) { const r = Math.sin((i / n) * Math.PI / 2); prof.push(new THREE.Vector2(r, -h(r))); }
+  for (let i = n - 1; i >= 0; i--) { const r = Math.sin((i / n) * Math.PI / 2); prof.push(new THREE.Vector2(r, h(r))); }
+  const g = new THREE.LatheGeometry(prof, segs); g.scale(diameter / 2, diameter / 2, diameter / 2);
+  return g;
+}
 /** Join a non-indexed geometry's duplicate corners, so its normals are smooth. */
 function weld(g) {
   const P = g.attributes.position, map = new Map(), pos = [], idx = [];
@@ -287,6 +300,9 @@ export function makeKit(space, item) {
       m.userData.op0 = op; m.userData.tr0 = op < 1; mesh.userData.baseOpacity = op;
       if (op < 1) mesh.renderOrder = 2;
     },
+    /** See-through tissue that keeps its shape: `base` opacity face-on, rising to `edge` at the silhouette, like a
+     *  thin translucent organ seen in x-ray mode (flow inside it still shows). */
+    tissue(mesh, base, edge = Math.min(0.9, base * 4)) { k.opacity(mesh, base); k.glow(mesh).uRim.value = edge / base; },
     color(mesh, hex) { mesh.material.color.set(hex); mesh.userData.baseColor = mesh.material.color.clone(); },
     glow: (mesh, opts) => mesh.material.userData.proc || (mesh.material.userData.proc = inject(mesh.material, opts)),
     centreline, bindPath: (mesh, path, opts) => bindPath(mesh, space, path, opts), Path, pca, components,

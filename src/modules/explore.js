@@ -126,7 +126,9 @@ async function addBodyContext(ctx, it, obj, wrap, token) {
   const g = new THREE.Group(); g.name = 'body-context';
   g.userData.keep = true; g.userData.context = true; g.position.copy(obj.position); g.visible = bodyOn;
   glassMats.clear();
-  const skinMat = glassMaterial(0.55, 0.015), boneMat = glassMaterial(0.32, 0.01);
+  // in the head the face, ears and skull stack many edges in front of a small organ: a thinner outline there
+  const head = /^(brain|eye|skull|mouth|larynx)$/.test(it.id) ? 0.6 : 1;
+  const skinMat = glassMaterial(0.55 * head, 0.015), boneMat = glassMaterial(0.32 * head, 0.01);
   for (const [part, mat] of [[skin, skinMat], [bones, boneMat]]) {
     if (!part) continue;
     // one merged mesh per layer: the shell is never picked, and hundreds of bones as one draw call keep phones smooth

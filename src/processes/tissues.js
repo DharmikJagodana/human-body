@@ -9,7 +9,7 @@
 //                open to lose heat; when cold, the loops close and arrector pili muscles lift the hairs.
 //   spleen_pulp  blood from the central arteriole runs into the red pulp cords and must squeeze between the
 //                ring fibres into the sinusoids; old, stiff red cells get stuck and macrophages eat them.
-import { keys, smooth, centroid, window01 } from './kit.js';
+import { keys, smooth, centroid, window01, rbcGeometry } from './kit.js';
 import { N_ } from '../i18n/index.js';
 
 const pick = (R, pts) => pts[Math.floor(R() * pts.length)];
@@ -31,8 +31,10 @@ const artery = {
     const rigs = wall.map(m => k.rig(m)), D = new THREE.Matrix4(), M = new THREE.Matrix4();
     const ul = lam.map(m => k.glow(m)), R = k.rng(3), NB = 140;
     // the lumen: blood beside the endothelium, flowing along the vessel (y)
-    const blood = k.swarm(NB, new THREE.SphereGeometry(size * 0.012, 8, 6), 0xe8303f, { emissive: 0.35 });
-    const bs = Array.from({ length: NB }, () => ({ u: R(), x: xIn - size * (0.03 + 0.25 * R()), z: z0 + (z1 - z0) * R() }));
+    const blood = k.swarm(NB, rbcGeometry(size * 0.03), 0xd0202e, { emissive: 0.12 });   // red cells: biconcave discs that tumble as they go
+    const bs = Array.from({ length: NB }, () => ({ u: R(), x: xIn - size * (0.03 + 0.25 * R()), z: z0 + (z1 - z0) * R(),
+      q: new THREE.Quaternion().setFromEuler(new THREE.Euler(R() * 6.3, R() * 6.3, 0)), spin: new THREE.Vector3(R() - 0.5, R() - 0.5, R() - 0.5).normalize(), w: 0.5 + R() }));
+    const Q = new THREE.Quaternion();
     const vv = [k.find(/vasa vasorum artery/), k.find(/vasa vasorum vein/)];
     const sA = k.stream(vv[0].map(m => k.tube(m, V(xOut, c.y, c.z))), 0xff2b45, { n: 20, size: size * 0.005, speed: size * 0.05, seed: 2 });
     const sV = k.stream(vv[1].map(m => k.tube(m, V(xIn, c.y, c.z))), 0x4a63ff, { n: 20, size: size * 0.005, speed: size * 0.05, seed: 3 });
@@ -44,7 +46,7 @@ const artery = {
         k.stretchAbout(V(xOut, c.y, c.z), V(1, 0, 0), 1 - 0.1 * s, 1 + 0.01 * s, D); rigs.forEach(r => r.set(D));
         for (const g of ul) g.uFlat.value.setRGB(0.55, 0.45, 0.05).multiplyScalar(0.7 * s);
         u += dt * (0.3 + 1.6 * s);   // blood surges in systole and keeps moving in diastole (the recoil)
-        bs.forEach((b, i) => blood.set(i, P.set(b.x - size * 0.03 * s, y0 + (y1 - y0) * ((b.u + u * 0.25) % 1), b.z)));
+        bs.forEach((b, i) => blood.set(i, P.set(b.x - size * 0.03 * s, y0 + (y1 - y0) * ((b.u + u * 0.25) % 1), b.z), 1, Q.setFromAxisAngle(b.spin, u * b.w).premultiply(b.q)));
         blood.commit(); sA.step(dt * 3); sV.step(dt * 3);
       },
       readout: {
@@ -81,7 +83,7 @@ const bone = {
     const ns = Array.from({ length: NN }, () => { const b = pick(R, cP); return { a: near(vesP, b), b, t: R() }; });
     // red marrow: new blood cells into the veins
     const mP = k.pts(mar, 1500), NM = 30;
-    const cells = k.swarm(NM, new THREE.SphereGeometry(size * 0.008, 8, 6), 0xe8303f, { emissive: 0.4 });
+    const cells = k.swarm(NM, rbcGeometry(size * 0.018), 0xd0202e, { emissive: 0.15 });
     const ms = Array.from({ length: NM }, () => { const a = pick(R, mP); return { a, b: near(vesP, a), t: R() }; });
     const uo = oc.map(m => k.glow(m)), P = V();
     return {
@@ -211,7 +213,7 @@ const spleenPulp = {
       return { old: R() < 0.15, way: new k.Path([start, a1, p1, c1, s1, s1.clone().lerp(s2, 0.3)]), m: near(mP, c1), u: 0 };
     };
     const N = 70, cs = Array.from({ length: N }, () => { const c = newCell(); c.u = R(); return c; });
-    const geo = new THREE.CylinderGeometry(size * 0.018, size * 0.018, size * 0.007, 14);
+    const geo = rbcGeometry(size * 0.036);
     const young = k.swarm(N, geo, 0xe8303f, { emissive: 0.35 }), old = k.swarm(N, geo, 0x5a1428, { emissive: 0.2 });
     const um = mac.map(m => k.glow(m)), P = V(), Q = new THREE.Quaternion();
     return {

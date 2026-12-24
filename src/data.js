@@ -11,7 +11,7 @@ export const LEVELS = ['body', 'organ', 'tissue', 'cell', 'organelle', 'molecule
  *  part frames only a piece of the model (the ear's middle and inner ear). */
 export const VIEWS = { eye: { dir: [-1, 0.18, 0.12], grow: [0, 0, 0.75] }, brain: { dir: [0.55, -0.55, -0.65] }, rhodopsin: { grow: [0, 0.4, 0] },
   'brain:hearing': { dir: [0.2, -0.12, 1] },
-  ear: { dir: [-0.45, 0.4, -1], part: [[0.44, 0.74], [0.44, 0.66], [0.25, 0.75]] }, organ_of_corti: { dir: [0.08, 0.16, 1], part: [[0.22, 1], [0, 1], [0, 1]] } };
+  ear: { dir: [-0.45, 0.4, -1], part: [[0.44, 0.74], [0.44, 0.66], [0.25, 0.75]] }, organ_of_corti: { dir: [0.55, 0.5, 1], part: [[0.22, 1], [0, 1], [0, 1]] } };
 export const DEFAULT_SYSTEMS = ['skeleton', 'heart', 'respiratory', 'digestive', 'urinary', 'nervous', 'arteries', 'veins', 'lymphoid', 'reproductive'];
 /** The model files an item's view downloads first: for the whole body, its systems that start switched on. */
 export const modelFiles = it => (it.level === 'body' ? (anatomy?.systems || []).filter(s => DEFAULT_SYSTEMS.includes(s.id)).map(s => s.file)

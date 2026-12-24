@@ -84,7 +84,7 @@ const visualPath = {
     const occ = { l: L('Left occipital lobe'), r: L('Right occipital lobe') }, sc = [...L('Left superior colliculus'), ...L('Right superior colliculus')];   // i18n-ignore: part names
     if (!chiasm.length || !tracts.l.length || !occ.l.length) return { update() {} };
     const keep = new Set([...chiasm, ...tracts.l, ...tracts.r, ...lgn.l, ...lgn.r, ...occ.l, ...occ.r, ...sc]);
-    for (const m of k.all) if (!keep.has(m)) k.opacity(m, Math.min(m.material.opacity, /arter|vein|sinus/i.test(m.userData.label || '') ? 0.06 : 0.14));
+    for (const m of k.all) if (!keep.has(m)) { const v = /arter|vein|sinus/i.test(m.userData.label || ''); k.tissue(m, Math.min(m.material.opacity, v ? 0.05 : 0.1), v ? 0.3 : 0.6); }   // the folds keep their shape; the pathway shows through
     for (const m of [...occ.l, ...occ.r]) k.opacity(m, 0.55);
     const cc = k.center(chiasm), size = k.size(k.all);
     // colour by half of the view: the left brain sees the right half (blue), the right brain the left half (gold)

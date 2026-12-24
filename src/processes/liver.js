@@ -26,7 +26,7 @@ export default {
     const hilum = centroid(trunks.map(m => k.center(m)));
     const hv = k.find(/hepatic vein/i);
     const cava = k.pts(hv, 3000).reduce((a, q) => (q.y > a.y ? q : a));   // the hepatic veins meet the vena cava at the top
-    for (const m of k.find(/^liver|caudate lobe of liver/i)) { k.opacity(m, 0.16); k.color(m, '#9b4a3c'); }
+    for (const m of k.find(/^liver|caudate lobe of liver/i)) { k.tissue(m, 0.12, 0.75); k.color(m, '#8a3626'); }   // the liver keeps its shape; the flow shows through
 
     const OUTSIDE = /pre-hepatic portal vein|^hepatic portal vein|common hepatic artery|hepatic artery proper/i;   // i18n-ignore: part names, matched not shown
     const lab = m => m.userData.label || '';
@@ -41,14 +41,14 @@ export default {
     if (gb) k.opacity(gb, 0.7);
 
     // the main routes drawn as lines
-    const line = (paths, col) => paths.forEach(pth => pth && k.trail(pth, col, { radius: 0.0016, speed: 0.6, dash: 0.012, opacity: 0.9 }));
+    const line = (paths, col) => paths.forEach(pth => pth && k.trail(pth, col, { radius: 0.0014, speed: 0.6, dash: 0.012, opacity: 0.55 }));
     const mainOf = (paths, ms, rx) => paths.filter((p, i) => rx.test(lab(ms[i])));
     const portalMs = k.find(/portal vein/i), arteryMs = k.find(/hepatic artery/i);
     line(mainOf(portal, portalMs, /^(pre-hepatic portal vein|hepatic portal vein|right portal vein|left portal vein)$/i), 0x7a4dff);
     line(mainOf(artery, arteryMs, /^(common hepatic artery|hepatic artery proper)$/i), 0xff1f3d);
     line(mainOf(veins, hv, /^(right|middle|left) hepatic vein$/i), 0x2f4dff);
     line([...mainOf(bile, bileMs, /^(common|right|left) hepatic duct$/i), cystic], 0x9bb000);
-    for (const m of [...portalMs, ...arteryMs, ...hv, ...bileMs]) k.opacity(m, 0.25);   // glassy vessels: the blood and bile show inside
+    for (const m of [...portalMs, ...arteryMs, ...hv, ...bileMs]) k.tissue(m, 0.18, 0.6);   // glassy vessels: the blood and bile show inside
 
     const s = {
       portal: k.stream(portal, 0x8e5cff, { n: 100, size: 0.0022, speed: 0.03, seed: 1 }),
