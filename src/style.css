@@ -98,6 +98,7 @@ body.home-mode .app{display:none}
 .lbl.pick i{background:var(--eosin);box-shadow:0 0 0 5px rgb(var(--eosin-c) / .25)}
 .lbl.pick span{border-color:var(--eosin);font-weight:700}
 .lbl.hide{opacity:0;pointer-events:none}
+.lbl.flip{flex-direction:row-reverse}
 .loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;pointer-events:none;transition:opacity .35s ease}
 .loading[hidden]{display:none}
 .loading.out{opacity:0}
@@ -288,10 +289,12 @@ body.home-mode .app{display:none}
   .tools{top:10px;right:10px;gap:6px}
   .tool{width:40px;height:40px}
   .caption{left:10px;right:10px;bottom:28px;max-height:52%;overflow-y:auto;padding:14px 14px 12px}
+  /* with a caption up, reset and full screen step aside so no button sits under it (they return when it closes) */
+  .stage:has(.caption:not([hidden])) :is(#resetView,#presentBtn,.orient){display:none}
   .cap-title{font-size:calc(19px*var(--ts))}
   .cap-text{font-size:calc(14.5px*var(--ts))}
   .lbl{font-size:calc(12.5px*var(--ts))}
-  .lbl span{padding:2px 8px}
+  .lbl span{padding:2px 8px;white-space:normal;max-width:min(170px,44vw);line-height:1.3;border-radius:12px}
 }
 @media (max-width:480px){.brand span{display:none}.top{gap:6px;padding-inline:10px}.nav a{padding:8px 7px}.lang,.top .tool{flex-shrink:0}.lang select{padding:6px 8px;font-size:calc(13px*var(--ts))}}
 

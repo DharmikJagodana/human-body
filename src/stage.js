@@ -33,6 +33,7 @@ export function createStage({ canvas, labelLayer, reduced, ui, progress, showPro
   controls.enableDamping = true; controls.dampingFactor = 0.08;
 
   function resize() {
+    for (const L of labels) L.w = L.h = 0;   // measured again: the text size or the width may have changed
     const r = canvas.parentElement.getBoundingClientRect();
     renderer.setSize(r.width, r.height, false);
     camera.aspect = r.width / Math.max(1, r.height);
@@ -102,13 +103,17 @@ export function createStage({ canvas, labelLayer, reduced, ui, progress, showPro
       _v.project(camera);
       let vis = ui.showLabels && !L.hidden && _v.z < 1 && Math.abs(_v.x) < 1.05 && Math.abs(_v.y) < 1.05 && (!L.obj || L.obj.visible !== false);
       const sx = (_v.x * 0.5 + 0.5) * r.width, sy = (-_v.y * 0.5 + 0.5) * r.height;
+      const w = vis ? (L.w ||= L.el.offsetWidth || 120) : 0, h = vis ? (L.h ||= L.el.offsetHeight || 22) : 0;
+      const right = r.width - (r.width < 600 ? 58 : 6);   // on a phone the buttons run down the right edge
+      const flip = vis && sx + w > right && sx - w > 6;   // no room on the right: the name goes on the dot's left
+      const x0 = flip ? sx - w : sx;
       if (vis && labels.length > 3 && !L.el.classList.contains('pick')) {          // drop labels that would overlap one already placed
-        const w = (L.w ||= L.el.offsetWidth || 120);
-        if (placed.some(p => Math.abs(p[1] - sy) < 22 && sx < p[0] + p[2] && p[0] < sx + w)) vis = false;
-        else placed.push([sx, sy, w]);
+        if (placed.some(p => Math.abs(p[1] - sy) < (p[3] + h) / 2 && x0 < p[0] + p[2] && p[0] < x0 + w)) vis = false;
+        else placed.push([x0, sy, w, h]);
       }
       L.el.classList.toggle('hide', !vis);
-      if (vis) L.el.style.transform = `translate(${sx}px, ${sy}px) translate(-7px,-50%)`;
+      L.el.classList.toggle('flip', flip);
+      if (vis) L.el.style.transform = flip ? `translate(${sx}px, ${sy}px) translate(calc(7px - 100%),-50%)` : `translate(${sx}px, ${sy}px) translate(-7px,-50%)`;
     }
   }
 
