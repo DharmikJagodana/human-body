@@ -112,6 +112,13 @@ const module = {
       a.append(strip, txt);
       tgrid.append(a);
     }
+    // teachers can chain their own views into a lesson (src/modules/lessons.js)
+    const make = el('a', 'tourcard make'); make.href = href('lessons');
+    const mtxt = el('span', 'tc-text');
+    mtxt.append(el('b', '', t('lesson.card_title')), el('small', '', t('lesson.card_text')), el('span', 'tc-n', t('lesson.card_cta')));
+    const plus = el('span', 'tstrip make-plus'); plus.setAttribute('aria-hidden', 'true'); plus.textContent = '+';   // i18n-ignore: a drawn plus sign
+    make.append(plus, mtxt);
+    tgrid.append(make);
     tsec.append(th, tgrid);
     view.append(tsec);
 

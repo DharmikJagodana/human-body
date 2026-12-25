@@ -161,7 +161,8 @@ for (const p of pages.values()) {
   for (const sec of text.split('<h2>').slice(1)) {
     for (const l of dup([...sec.matchAll(/href="([^"]+)"/g)].map(m => m[1]))) err(u, `${l} is linked twice in the same section`);
   }
-  if (p.noindex && indexedLangs.includes(p.lang) && u !== '/404/') err(u, `noindex, but "${p.lang}" is an indexed language`);
+  // a lesson link's page holds its lesson in the #code only: it stays out of search results in every language
+  if (p.noindex && indexedLangs.includes(p.lang) && u !== '/404/' && !/^(\/[a-z]{2}(-[a-z]+)?)?\/lesson\/$/.test(u)) err(u, `noindex, but "${p.lang}" is an indexed language`);
 
   // links in the page text
   for (const [, href] of all(p.article, /<a [^>]*href="([^"]+)"/g)) {

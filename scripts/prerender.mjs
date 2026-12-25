@@ -235,9 +235,27 @@ function glossaryPage(lang) {
       crumbsLd(trail)] } });
 }
 
+// making a lesson (/lessons/), and the page a lesson link opens (/lesson/#code: its content is in the link, so it is
+// left out of search results)
+function lessonsPage(lang) {
+  const url = SITE + href('lessons', null, lang.code), name = t('lesson.make_title');
+  const trail = [[t('seo.home'), href('home')], [name, href('lessons')]];
+  const b = crumbsHtml(trail) + `<h1>${esc(name)}</h1><p>${esc(t('lesson.make_intro'))}</p><ol>${['lesson.how_1', 'lesson.how_2', 'lesson.how_3'].map(k => `<li>${esc(t(k))}</li>`).join('')}</ol>`
+    + `<p><a href="${href('tours')}">${esc(t('common.guided_tours'))}</a> · <a href="${href('library')}">${esc(t('common.library'))}</a></p>` + disclaimer();
+  const title = t('common.name_human_body_explorer', { name });
+  return page({ kind: 'lessons', lang, title, description: t('seo.lessons_description'), body: b,
+    ld: { '@context': 'https://schema.org', '@graph': [site(lang), webPage(url, title, null, { breadcrumb: { '@id': url + '#trail' } }), crumbsLd(trail)] } });
+}
+function lessonPage(lang) {
+  const name = t('seo.lesson_title');
+  return page({ kind: 'lesson', lang, title: t('common.name_human_body_explorer', { name }), description: t('seo.lessons_description'),
+    body: `<h1>${esc(name)}</h1><p><a href="${href('lessons')}">${esc(t('lesson.make_own'))}</a></p>`, ld: { '@context': 'https://schema.org', '@graph': [site(lang)] } })
+    .replace('</head>', '<meta name="robots" content="noindex">\n</head>');
+}
+
 // ---------- every page in every ready language
 const urls = [];   // [kind, id]
-urls.push(['home', null], ['tours', null], ['library', null], ['glossary', null]);
+urls.push(['home', null], ['tours', null], ['library', null], ['glossary', null], ['lessons', null]);
 for (const k of order) urls.push(['explore', k]);
 for (const T of TOURS) urls.push(['tour', T.id]);
 let n = 0;
@@ -248,6 +266,8 @@ for (const lang of LANGS) {
   write(join(pre, 'tours'), homePage('tours', lang));
   write(join(pre, 'library'), homePage('library', lang));
   write(join(pre, 'glossary'), glossaryPage(lang));
+  write(join(pre, 'lessons'), lessonsPage(lang));
+  write(join(pre, 'lesson'), lessonPage(lang));
   write(join(pre, 'explore'), itemPage(items.body, lang).replace(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${SITE + href('explore', 'body', lang.code)}">`));
   for (const k of order) write(href('explore', k, lang.code).slice(1), itemPage(items[k], lang));
   for (const T of TOURS) write(href('tour', T.id, lang.code).slice(1), tourPage(T, lang));

@@ -12,6 +12,7 @@ const $ = id => document.getElementById(id);
 const MODULES = {
   explore: () => import('./modules/explore.js'),
   gallery: () => import('./modules/gallery.js'),
+  lessons: () => import('./modules/lessons.js'),
 };
 
 // ---------- the 3D view, loaded on first use
@@ -282,10 +283,19 @@ function pick(ray) {
 }
 
 // ---------- routing
-const ROUTES = { home: 'gallery', tours: 'gallery', library: 'gallery', glossary: 'gallery', explore: 'explore', tour: 'explore' };
+const ROUTES = { home: 'gallery', tours: 'gallery', library: 'gallery', glossary: 'gallery', explore: 'explore', tour: 'explore', lessons: 'lessons', lesson: 'lessons' };
 let loadToken = 0, exploreMod = null;
 let routed = false;
+// a lesson being followed shows its own strip on the explorer's pages (src/lessons/bar.js, loaded only then)
+function lessonBar() {
+  let on = false; try { on = !!sessionStorage.getItem('hb:lesson'); } catch { /* private mode */ }
+  if (on || document.getElementById('lessonBar')) import('./lessons/bar.js').then(m => m.draw()).catch(() => {});
+}
 async function route() {
+  await routeView();
+  lessonBar();
+}
+async function routeView() {
   const first = !routed; routed = true;
   const key = parse().kind;
   const mod = ROUTES[key];
@@ -297,6 +307,7 @@ async function route() {
   const focusHeading = () => { if (first) return; const h = mod === 'explore' ? $('title') : document.querySelector('#homeView h1'); h?.focus({ preventScroll: mod === 'explore' }); };
   if (mod === 'explore' && current && current === exploreMod && ctx) { await exploreMod.route?.(ctx); focusHeading(); return; }
   if (mod === 'gallery' && current?.isGallery && ctx) { current.route?.(ctx); return; }
+  if (mod === 'lessons' && current?.isLessons && ctx) { await current.route(ctx); return; }
   const token = ++loadToken;
   if (current) { current.dispose?.(ctx); if (ctx.root) S.scene.remove(ctx.root); }
   S?.clearLabels();

@@ -375,10 +375,10 @@ async function go(ctx, id, dir = 0, newStack = null, fromTour = false) {
   const started = hasProcess(it.id) ? startProcess(it, obj, () => token === goToken && ctx.alive() && cur === it, tour?.proc?.[it.id]) : null;
   // a shared link to one part: /explore/heart/?part=Anterior_leaflet_of_mitral_valve
   // (once the animation has set up its own look and the camera has been placed)
-  const want = !tour && !dir && new URLSearchParams(location.search).get('part');
+  const want = !tour && new URLSearchParams(location.search).get('part');
   const i = want ? partList.findIndex(e => e.names.has(want)) : -1;
   if (i >= 0) Promise.resolve(started).then(() => setTimeout(() => { if (token === goToken && cur === it && ctx.alive()) showPart(ctx, i); }, 400));
-  if (!tour && !dir) Promise.resolve(started).then(() => openMoment(ctx, it, token));
+  if (!tour) Promise.resolve(started).then(() => openMoment(ctx, it, token));   // a shared view: /explore/heart/?step=2&cam=…
 }
 
 // ------------------------------------------------------------ share a moment
@@ -399,6 +399,10 @@ export function momentLink(ctx) {
 /** Share button: the phone's share sheet where there is one, otherwise copy the link and say so. */
 async function shareMoment(ctx) {
   const url = momentLink(ctx); if (!url) return;
+  try {   // remembered, so a teacher can add it to a lesson (src/modules/lessons.js)
+    const k = 'hb:shared', list = JSON.parse(localStorage.getItem(k) || '[]').filter(x => x !== url);
+    localStorage.setItem(k, JSON.stringify([url, ...list].slice(0, 12)));
+  } catch { /* private mode */ }
   const title = t('common.name_human_body_explorer', { name: tr(cur, 'title') });
   if (navigator.share && matchMedia('(pointer: coarse)').matches) {
     try { await navigator.share({ title, url }); return; } catch (e) { if (e.name === 'AbortError') return; }
@@ -1308,7 +1312,7 @@ const module = {
     const r = parse();
     if (r.kind === 'tour') return startTour(ctx, r.id);
     const id = idFromHash() || 'body';
-    if (id === cur?.id) return;
+    if (id === cur?.id) { if (/[?&](step|part|t|cam|m)=/.test(location.search)) go(ctx, id, 0, stack.slice()); return; }   // another view of the same model
     const i = stack.indexOf(id);
     if (i >= 0) go(ctx, id, -1, stack.slice(0, i + 1)); else go(ctx, id, stack.length && items[stack.at(-1)]?.children.includes(id) ? 1 : 0);
   },
