@@ -1,4 +1,8 @@
 import { defineConfig } from 'vite';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { createHash } from 'node:crypto';
+const __dirname = new URL('.', import.meta.url).pathname;
 
 /** Writes the files the 3D view needs (the engine and the explore screen, with what they import) into each page as
  *  <meta name="hb-prefetch">, so a text page can fetch them while idle without running them (src/app.js). */
@@ -20,9 +24,39 @@ function prefetchList() {
   };
 }
 
+// The offline files (src/sw.js, src/offline.js): dist/sw.js with this build's version, and dist/offline.json listing
+// the app's files (its entry, every other app file, each language's text on its own) and the size of every model,
+// picture and decoder file, so the app can save a lesson or the whole site and say how much it will download.
+function offlineFiles() {
+  return {
+    name: 'hb-offline',
+    apply: 'build',
+    generateBundle(_, bundle) {
+      const out = Object.values(bundle), size = f => (f.type === 'chunk' ? Buffer.byteLength(f.code) : f.source.length);
+      const item = f => ({ u: '/' + f.fileName, s: size(f) });
+      const localeOf = c => c.type === 'chunk' && c.moduleIds.length === 1 && (c.moduleIds[0].match(/\/i18n\/locales\/([\w-]+)\.json$/) || [])[1];
+      const entry = out.find(c => c.type === 'chunk' && c.isEntry);
+      const entryFiles = new Set([entry.fileName, ...entry.imports, ...(entry.viteMetadata?.importedCss || [])]);
+      const locales = {}, core = [];
+      for (const f of out) {
+        if (!/\.(js|css)$/.test(f.fileName)) continue;
+        const l = localeOf(f);
+        if (l) locales[l] = item(f); else core.push(item(f));
+      }
+      const files = {};
+      const walk = (dir, rel) => { for (const n of readdirSync(dir)) { const p = join(dir, n), r = rel + '/' + n;
+        if (statSync(p).isDirectory()) walk(p, r); else if (/^\/(models|draco|thumbs)\//.test(r) && n !== 'thumbs.json') files[r] = statSync(p).size; } };
+      walk(join(__dirname, 'public'), '');
+      const version = createHash('sha256').update(core.map(f => f.u).join() + Object.values(locales).map(f => f.u).join()).digest('hex').slice(0, 12);
+      this.emitFile({ type: 'asset', fileName: 'offline.json', source: JSON.stringify({ version, entry: core.filter(f => entryFiles.has(f.u.slice(1))), core, locales, files }) });
+      this.emitFile({ type: 'asset', fileName: 'sw.js', source: readFileSync(join(__dirname, 'src/sw.js'), 'utf8').replace('__VERSION__', version) });
+    },
+  };
+}
+
 export default defineConfig({
   base: '/',
   build: { target: 'es2022', chunkSizeWarningLimit: 1200 },
   server: { port: 5173 },
-  plugins: [prefetchList()],
+  plugins: [prefetchList(), offlineFiles()],
 });

@@ -212,7 +212,9 @@ async function player() {
   const start = btn(done ? t('lesson.start_again') : t('lesson.start'), 'btn primary lz-start');
   start.onclick = () => begin(0);
   const own = el('a', 'lz-own', t('lesson.make_own')); own.href = href('lessons');
-  sec.append(start, ol, own);
+  const off = el('div', 'lz-offline');
+  import('../offline.js').then(m => { if (view?.contains(off)) off.append(m.saveButton(L.s)); }).catch(() => {});
+  sec.append(start, ol, off, own);
   view.append(outer);
   function begin(i) {
     store.set('s', ACTIVE_KEY, { code, L, i });

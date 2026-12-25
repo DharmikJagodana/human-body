@@ -32,6 +32,8 @@ const module = {
     });
     sec.prepend(nav);
     view.replaceChildren(sec); window.scrollTo(0, 0);
+    const slot = sec.querySelector('#offlinePanel');
+    if (slot) import('../offline.js').then(m => { if (slot.isConnected) slot.replaceWith(m.panel()); }).catch(() => {});
     document.title = p.title;
     if (document.activeElement === document.body) h1?.focus({ preventScroll: true });
   },

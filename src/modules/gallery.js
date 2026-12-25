@@ -177,7 +177,7 @@ const module = {
     const foot = el('footer', 'credits');
     foot.append(el('p', 'disclaimer', t('common.learning_only_not_medical_advice')),
       el('p', '', t('gallery.anatomy_bodyparts3d_database_center_life')));
-    for (const [k, label] of [['glossary', 'gloss.footer_link'], ['systems', 'systems.title'], ['elements', 'elements.title'], ['support', 'support.title']]) {
+    for (const [k, label] of [['glossary', 'gloss.footer_link'], ['systems', 'systems.title'], ['elements', 'elements.title'], ['offline', 'offline.title'], ['support', 'support.title']]) {
       const a = el('a', 'gl-foot', t(label)); a.href = href(k); foot.append(a);
     }
     const gh = el('a', '', t('gallery.open_source_on_github')); gh.href = 'https://github.com/DharmikJagodana/human-body'; gh.rel = 'noopener';

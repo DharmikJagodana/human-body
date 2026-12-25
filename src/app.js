@@ -284,7 +284,7 @@ function pick(ray) {
 }
 
 // ---------- routing
-const ROUTES = { home: 'gallery', tours: 'gallery', library: 'gallery', glossary: 'gallery', explore: 'explore', tour: 'explore', lessons: 'lessons', lesson: 'lessons', systems: 'pages', elements: 'pages', support: 'pages' };
+const ROUTES = { home: 'gallery', tours: 'gallery', library: 'gallery', glossary: 'gallery', explore: 'explore', tour: 'explore', lessons: 'lessons', lesson: 'lessons', systems: 'pages', elements: 'pages', support: 'pages', offline: 'pages' };
 let loadToken = 0, exploreMod = null;
 let routed = false;
 // a lesson being followed shows its own strip on the explorer's pages (src/lessons/bar.js, loaded only then)
@@ -462,6 +462,21 @@ addEventListener('keydown', e => {
   }
 });
 
+// ---------- offline: the service worker keeps what is opened (src/sw.js); the browser's install offer is kept for the
+// /offline/ page's Install button (src/offline.js); a note in the header says when the connection is gone
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__hbInstall = e; });
+function offlineWatch() {
+  if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+    const reg = () => navigator.serviceWorker.register('/sw.js').catch(() => {});
+    if (document.readyState === 'complete') reg(); else addEventListener('load', reg, { once: true });
+  }
+  const pill = mk('span', 'offline-pill', t('offline.pill'));
+  pill.title = t('offline.pill_title'); pill.setAttribute('role', 'status'); pill.hidden = navigator.onLine;
+  $('toprest').prepend(pill);
+  addEventListener('online', () => { pill.hidden = true; });
+  addEventListener('offline', () => { pill.hidden = false; });
+}
+
 // ---------- languages: a menu of plain links to the same page in each language, each with its flag
 function languageMenu() {
   if (LANGS.length < 2) return;
@@ -508,6 +523,7 @@ function languageMenu() {
   document.querySelector('a.brand').href = href('home');   // the header's links stay in this language
   for (const a of document.querySelectorAll('#nav a')) a.href = href(a.dataset.key);
   languageMenu();
+  offlineWatch();
   applyTheme(document.documentElement.dataset.theme);
   applyTextSize(document.documentElement.dataset.ts || '');
   interceptLinks();
@@ -519,6 +535,8 @@ function languageMenu() {
   const prefetch = () => (window.requestIdleCallback || setTimeout)(() => {
     if (S) return;
     for (const u of document.querySelector('meta[name="hb-prefetch"]')?.content.split(' ').filter(Boolean) || []) {
+      // with the offline service worker in charge, a plain fetch also keeps the file for use without internet
+      if (navigator.serviceWorker?.controller) { fetch(u).catch(() => {}); continue; }
       const l = document.createElement('link'); l.rel = 'prefetch'; l.as = 'script'; l.crossOrigin = ''; l.href = u; document.head.append(l);
     }
   }, { timeout: 5000 });

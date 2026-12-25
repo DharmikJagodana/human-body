@@ -56,7 +56,7 @@ export function stopFromLink(link, unslug) {
   try {
     const u = new URL(String(link).trim(), location.origin);
     if (u.origin !== location.origin) return null;
-    const m = u.pathname.match(/^(?:\/[a-z]{2})?\/explore\/([\w-]+)\/?$/);
+    const m = u.pathname.match(/^(?:\/[a-z]{2,3}(?:-[a-z]+)?)?\/explore\/([\w-]+)\/?$/);
     return m ? { i: unslug(m[1]), q: cleanQuery(u.search) } : null;
   } catch { return null; }
 }

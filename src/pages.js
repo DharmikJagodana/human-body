@@ -3,6 +3,7 @@
 //   /systems/          the body systems, what each one does         /systems/digestive/   one system and its models
 //   /elements/         what the body is made of: its elements and atoms
 //   /support/          how to support the project (GitHub Sponsors) and other ways to help
+//   /offline/          using it without internet: install as an app, save lessons or everything (src/offline.js)
 // Each builder returns { title, h1, description, trail: [[name, url]…], html } (html without the trail).
 import { t, tx, N_, num } from './i18n/index.js';
 import { href } from './router.js';
@@ -103,10 +104,23 @@ function supportPage() {
   return { title: t('common.name_human_body_explorer', { name: h1 }), h1, description: t('seo.support_description'), trail, html };
 }
 
+// ---------------------------------------------------------------- offline (the controls are added in the app: src/offline.js)
+function offlinePage() {
+  const h1 = t('offline.title'), trail = [home(), [h1, href('offline')]];
+  const li = k => `<li>${esc(t(k))}</li>`;
+  const html = `<h1>${esc(h1)}</h1><p>${esc(t('offline.intro'))}</p>`
+    + `<h2>${esc(t('offline.h_how'))}</h2><ul>${li(N_('offline.how_1'))}${li(N_('offline.how_2'))}${li(N_('offline.how_3'))}</ul>`
+    + `<div id="offlinePanel"></div>`   // i18n-ignore: an empty slot for the offline controls
+    + `<h2>${esc(t('offline.h_install'))}</h2><ul>${li(N_('offline.install_android'))}${li(N_('offline.install_ios'))}${li(N_('offline.install_desktop'))}</ul>`
+    + `<p>${a(href('lessons'), t('lesson.make_own'))}</p>`;
+  return { title: t('offline.page_title'), h1, description: t('seo.offline_description'), trail, html };
+}
+
 /** The page for an address, or null if there is none (an unknown system). */
 export function textPage(kind, id, { items, anatomy }) {
   if (kind === 'systems') return id ? systemPage(anatomy, items, id) : systemsHub(anatomy);
   if (kind === 'elements') return elementsPage(items);
   if (kind === 'support') return supportPage();
+  if (kind === 'offline') return offlinePage();
   return null;
 }

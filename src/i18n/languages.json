@@ -112,5 +112,196 @@
     "machine": true,
     "region": "ID",
     "flag": "ID"
+  },
+  {
+    "code": "mr",
+    "name": "मराठी",
+    "english": "Marathi",
+    "dir": "ltr",
+    "machine": true,
+    "font": "Noto Sans Devanagari",
+    "region": "IN",
+    "flag": "IN"
+  },
+  {
+    "code": "ta",
+    "name": "தமிழ்",
+    "english": "Tamil",
+    "dir": "ltr",
+    "machine": true,
+    "font": "Noto Sans Tamil",
+    "region": "IN",
+    "flag": "IN"
+  },
+  {
+    "code": "te",
+    "name": "తెలుగు",
+    "english": "Telugu",
+    "dir": "ltr",
+    "machine": true,
+    "font": "Noto Sans Telugu",
+    "region": "IN",
+    "flag": "IN"
+  },
+  {
+    "code": "kn",
+    "name": "ಕನ್ನಡ",
+    "english": "Kannada",
+    "dir": "ltr",
+    "machine": true,
+    "font": "Noto Sans Kannada",
+    "region": "IN",
+    "flag": "IN"
+  },
+  {
+    "code": "ml",
+    "name": "മലയാളം",
+    "english": "Malayalam",
+    "dir": "ltr",
+    "machine": true,
+    "font": "Noto Sans Malayalam",
+    "region": "IN",
+    "flag": "IN"
+  },
+  {
+    "code": "pa",
+    "name": "ਪੰਜਾਬੀ",
+    "english": "Punjabi",
+    "dir": "ltr",
+    "machine": true,
+    "font": "Noto Sans Gurmukhi",
+    "region": "IN",
+    "flag": "IN"
+  },
+  {
+    "code": "ur",
+    "name": "اردو",
+    "english": "Urdu",
+    "dir": "rtl",
+    "machine": true,
+    "font": "Noto Nastaliq Urdu",
+    "region": "PK",
+    "flag": "PK"
+  },
+  {
+    "code": "ne",
+    "name": "नेपाली",
+    "english": "Nepali",
+    "dir": "ltr",
+    "machine": true,
+    "font": "Noto Sans Devanagari",
+    "region": "NP",
+    "flag": "NP"
+  },
+  {
+    "code": "ko",
+    "name": "한국어",
+    "english": "Korean",
+    "dir": "ltr",
+    "machine": true,
+    "font": "Noto Sans KR",
+    "region": "KR",
+    "flag": "KR"
+  },
+  {
+    "code": "it",
+    "name": "Italiano",
+    "english": "Italian",
+    "dir": "ltr",
+    "machine": true,
+    "region": "IT",
+    "flag": "IT"
+  },
+  {
+    "code": "tr",
+    "name": "Türkçe",
+    "english": "Turkish",
+    "dir": "ltr",
+    "machine": true,
+    "region": "TR",
+    "flag": "TR"
+  },
+  {
+    "code": "vi",
+    "name": "Tiếng Việt",
+    "english": "Vietnamese",
+    "dir": "ltr",
+    "machine": true,
+    "region": "VN",
+    "flag": "VN"
+  },
+  {
+    "code": "th",
+    "name": "ไทย",
+    "english": "Thai",
+    "dir": "ltr",
+    "machine": true,
+    "font": "Noto Sans Thai",
+    "region": "TH",
+    "flag": "TH"
+  },
+  {
+    "code": "pl",
+    "name": "Polski",
+    "english": "Polish",
+    "dir": "ltr",
+    "machine": true,
+    "region": "PL",
+    "flag": "PL"
+  },
+  {
+    "code": "nl",
+    "name": "Nederlands",
+    "english": "Dutch",
+    "dir": "ltr",
+    "machine": true,
+    "region": "NL",
+    "flag": "NL"
+  },
+  {
+    "code": "uk",
+    "name": "Українська",
+    "english": "Ukrainian",
+    "dir": "ltr",
+    "machine": true,
+    "region": "UA",
+    "flag": "UA"
+  },
+  {
+    "code": "fa",
+    "name": "فارسی",
+    "english": "Persian",
+    "dir": "rtl",
+    "machine": true,
+    "font": "Vazirmatn",
+    "region": "IR",
+    "flag": "IR"
+  },
+  {
+    "code": "sw",
+    "name": "Kiswahili",
+    "english": "Swahili",
+    "dir": "ltr",
+    "machine": true,
+    "region": "TZ",
+    "flag": "TZ"
+  },
+  {
+    "code": "fil",
+    "name": "Filipino",
+    "english": "Filipino",
+    "dir": "ltr",
+    "machine": true,
+    "region": "PH",
+    "flag": "PH"
+  },
+  {
+    "code": "ms",
+    "name": "Bahasa Melayu",
+    "english": "Malay",
+    "dir": "ltr",
+    "machine": true,
+    "region": "MY",
+    "flag": "MY"
   }
 ]

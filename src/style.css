@@ -473,6 +473,10 @@ kbd{font:500 calc(13px*var(--ts)) var(--f-mono);padding:2px 7px;border-radius:6p
    the Latin display type; add a language's code here when it is added to src/i18n/languages.json */
 :root:is(:lang(hi),:lang(gu)) :is(.brand,.cap-title,.sheet h1,.facts dt,.hero h1,.hsec h2,.tc-text b,.seo h1,.seo h2,.keyhelp h2){line-height:1.38}
 :root:is(:lang(hi),:lang(gu)) :is(.rail .mag,.rail li.on .len){line-height:1.35}
+/* Urdu Nastaliq slopes down each word and reaches far below the line: give every text line more room */
+:root:lang(ur) body{line-height:2}
+:root:lang(ur) :is(p,li,dd,dt,td,th,label,figcaption,.lead,.lbody,.lbody b,.ztext b,.descent b,.cap-text,.cap-title,.gl-def,.lb-note,.parts-intro,.ro-state,.hint ul,.rail .nm,.lbl span,.tc-text b){line-height:2.05}
+:root:lang(ur) :is(h1,h2,h3,.brand,.sheet h1,.hero h1,.hsec h2){line-height:1.75}
 
 /* ---------- orientation marker: which way the body faces (A front, S head end, L patient's left) */
 .orient{position:absolute;left:18px;bottom:16px;width:96px;height:96px;border-radius:50%;background:rgb(var(--mount-c) / .55);backdrop-filter:blur(6px);border:1px solid var(--rule)}
@@ -689,3 +693,16 @@ a.lz-stop-top:hover b{color:var(--eosin)}
 :is(.seo,.textpage) tbody th{white-space:nowrap}
 :is(.seo,.textpage) td:nth-child(2),:is(.seo,.textpage) td:nth-child(3),:is(.seo,.textpage) td:nth-child(4){white-space:nowrap;font-variant-numeric:tabular-nums}
 .textpage .btn.sponsor{display:inline-flex;text-decoration:none}
+/* many languages: columns on wider screens, so the whole list fits without a long scroll */
+@media (min-width:720px){.lang-list:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;width:min(660px,calc(100vw - 32px));max-height:min(78vh,640px)}}
+@media (min-width:480px) and (max-width:719.98px){.lang-list:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;width:min(460px,calc(100vw - 24px))}}
+/* offline: the header note, the save buttons and the /offline/ controls (src/offline.js) */
+.offline-pill{align-self:center;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--eosin) 14%,transparent);color:var(--eosin);font:600 calc(12.5px*var(--ts)) var(--f-body);white-space:nowrap}
+.offline-pill[hidden]{display:none}
+.off-panel{margin-block:22px;padding:18px;border:1px solid var(--edge);border-radius:14px;background:var(--mount);display:grid;gap:12px;justify-items:start}
+.off-panel:empty{display:none}
+.off-save{display:grid;gap:8px;justify-items:start;width:100%}
+.off-bar{width:100%;max-width:420px;height:8px;accent-color:var(--eosin)}
+.off-msg,.off-used{margin:0;color:var(--fog);font-size:calc(14px*var(--ts))}
+.off-msg:empty{display:none}
+.lz-offline{margin-block:18px}

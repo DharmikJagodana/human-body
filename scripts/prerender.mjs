@@ -150,18 +150,20 @@ const pathTo = k => { const out = []; for (let c = items[k]; c; c = items[c.pare
 
 function itemPage(it, lang) {
   const name = tr(it, 'title'), summary = tr(it, 'summary');
+  // section headings use the short name ("Alveoli", not "Alveoli: where gas exchange happens"), so they don't all read alike
+  const short = name.split(/\s*(?::\s|：)/)[0].replace(/\s*[(（][^()（）]*[)）]$/, '') || name;
   const trail = [[t('seo.home'), href('home')], ...pathTo(it.id).map(k => [shortTitle(items[k]), href('explore', k)])];
   const facts = trFacts(it);
   const tours = TOURS.filter(T => T.chain.includes(it.id));
   let b = crumbsHtml(trail) + `<h1>${esc(name)}</h1>`
     + `<p>${esc([t(LEVEL_NAME[it.level]), sizeOf(it), / \(([^()]+)\)$/.test(nameWithEnglish(it)) && !/[A-Za-z]/.test(name) ? t('seo.in_english', { name: nameWithEnglish(it).match(/ \(([^()]+)\)$/)[1] }) : ''].filter(Boolean).join(' · '))}</p>`
     + `<p>${esc(summary)}</p>`;
-  if (it.steps?.length) b += `<h2>${esc(t('seo.h_how', { name }))}</h2><ol>${it.steps.map(([a, c]) => `<li><strong>${esc(tx(a))}.</strong> ${esc(tx(c))}</li>`).join('')}</ol>`;
-  if (facts.length) b += `<h2>${esc(t('seo.h_numbers', { name }))}</h2><dl>${facts.map(([a, c]) => `<dt>${esc(a)}</dt><dd>${esc(c)}</dd>`).join('')}</dl>`;
-  if (it.children?.length) b += `<h2>${esc(t('seo.h_made', { name }))}</h2>${linkList(it.children)}`;
+  if (it.steps?.length) b += `<h2>${esc(t('seo.h_how', { name: short }))}</h2><ol>${it.steps.map(([a, c]) => `<li><strong>${esc(tx(a))}.</strong> ${esc(tx(c))}</li>`).join('')}</ol>`;
+  if (facts.length) b += `<h2>${esc(t('seo.h_numbers', { name: short }))}</h2><dl>${facts.map(([a, c]) => `<dt>${esc(a)}</dt><dd>${esc(c)}</dd>`).join('')}</dl>`;
+  if (it.children?.length) b += `<h2>${esc(t('seo.h_made', { name: short }))}</h2>${linkList(it.children)}`;
   // every page that contains it (iron is in haemoglobin, myoglobin and heme), its own parent first
   const within = [...new Set([it.parent, ...order.filter(k => items[k].children?.includes(it.id))])].filter(k => k && items[k] && k !== it.id);
-  if (within.length) b += `<h2>${esc(t('seo.h_where', { name }))}</h2>${linkList(within)}`;
+  if (within.length) b += `<h2>${esc(t('seo.h_where', { name: short }))}</h2>${linkList(within)}`;
   const systems = it.level === 'body' ? anatomy.systems.filter(s => SYSTEM_MODELS[s.id]) : systemsWith(anatomy, it.id);
   if (systems.length) b += `<h2><a href="${href('systems')}">${esc(t('systems.title'))}</a></h2><ul>${systems.map(s => `<li><a href="${href('systems', s.id)}">${esc(tx(s.title))}</a></li>`).join('')}</ul>`;
   if (it.level === 'atom') b += `<p><a href="${href('elements')}">${esc(t('elements.title'))}</a></p>`;
@@ -215,7 +217,7 @@ function homePage(kind, lang) {
   }).join('');
   const h1 = kind === 'tours' ? t('common.guided_tours') : kind === 'library' ? t('common.library') : t('common.zoom_your_whole_body_down');
   const b = `<h1>${esc(h1)}</h1><p>${esc(intro)}</p>` + (kind === 'library' ? lib + toursHtml : toursHtml + lib)
-    + `<p><a href="${href('glossary')}">${esc(t('gloss.footer_link'))}</a> · <a href="${href('systems')}">${esc(t('systems.title'))}</a> · <a href="${href('elements')}">${esc(t('elements.title'))}</a> · <a href="${href('support')}">${esc(t('support.title'))}</a></p>` + disclaimer();
+    + `<p><a href="${href('glossary')}">${esc(t('gloss.footer_link'))}</a> · <a href="${href('systems')}">${esc(t('systems.title'))}</a> · <a href="${href('elements')}">${esc(t('elements.title'))}</a> · <a href="${href('offline')}">${esc(t('offline.title'))}</a> · <a href="${href('support')}">${esc(t('support.title'))}</a></p>` + disclaimer();
   const title = kind === 'home' ? t('common.human_body_explorer_whole_body') : t('common.name_human_body_explorer', { name: h1 });
   const description = kind === 'library' ? t('seo.library_description', { n: Object.keys(items).length })
     : kind === 'tours' ? t('seo.tours_description', { n: TOURS.length }) : clip(intro);
@@ -268,7 +270,7 @@ function textPageHtml(kind, id, lang) {
 
 // ---------- every page in every ready language
 const urls = [];   // [kind, id]
-urls.push(['home', null], ['tours', null], ['library', null], ['glossary', null], ['lessons', null], ['systems', null], ['elements', null], ['support', null]);
+urls.push(['home', null], ['tours', null], ['library', null], ['glossary', null], ['lessons', null], ['systems', null], ['elements', null], ['support', null], ['offline', null]);
 for (const s of anatomy.systems) if (SYSTEM_MODELS[s.id]) urls.push(['systems', s.id]);
 for (const k of order) urls.push(['explore', k]);
 for (const T of TOURS) urls.push(['tour', T.id]);
@@ -282,7 +284,7 @@ for (const lang of LANGS) {
   write(join(pre, 'glossary'), glossaryPage(lang));
   write(join(pre, 'lessons'), lessonsPage(lang));
   write(join(pre, 'lesson'), lessonPage(lang));
-  for (const [kind, id] of urls) if (kind === 'systems' || kind === 'elements' || kind === 'support') write(href(kind, id, lang.code).slice(1), textPageHtml(kind, id, lang));
+  for (const [kind, id] of urls) if (kind === 'systems' || kind === 'elements' || kind === 'support' || kind === 'offline') write(href(kind, id, lang.code).slice(1), textPageHtml(kind, id, lang));
   write(join(pre, 'explore'), itemPage(items.body, lang).replace(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${SITE + href('explore', 'body', lang.code)}">`));
   for (const k of order) write(href('explore', k, lang.code).slice(1), itemPage(items[k], lang));
   for (const T of TOURS) write(href('tour', T.id, lang.code).slice(1), tourPage(T, lang));

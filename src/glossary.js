@@ -84,7 +84,12 @@ const SUFFIX = {
 };
 // Arabic joins the article and some prepositions to the word: الشريان, والشريان, بالشريان, للشريان
 const PREFIX = { ar: '(?:وال|بال|فال|كال|لل|ال|و|ب|ل|ف)?' };
-const NOSPACE = new Set(['zh', 'ja']);   // no spaces between words: a term is found wherever it stands
+const NOSPACE = new Set(['zh', 'ja', 'th']);   // no spaces between words: a term is found wherever it stands
+// languages that join endings straight onto a word (Tamil இதயத்தில், Korean 심장은, Turkish kalbin): a form may be followed
+// by a few more letters
+const JOINED = new Set(['ta', 'te', 'kn', 'ml', 'mr', 'ko', 'tr', 'pa', 'ne', 'ur', 'fa']);
+// a term followed by these letters is another word, not an ending (retina → retinal, the molecule in rhodopsin)
+const NOT_ENDING = /^(?:ಲ್|ல்|ల్|ൽ|ाल|ਲ|ال|ل)/u;   // i18n-ignore: script letters, not text
 const cache = {};
 const unmark = s => s.replace(/[⟦⟧]/g, '');   // the pseudo-locale's brackets (CI fixture)
 function matcher(lang = getLang()) {
@@ -95,7 +100,7 @@ function matcher(lang = getLang()) {
   const alt = [...byForm.keys()].sort((a, b) => b.length - a.length).map(esc).join('|');
   // groups: 1 a joined prefix (Arabic), 2 the term, then a case ending; only the term is underlined
   const re = NOSPACE.has(lang) ? new RegExp(`()(${alt})`, 'giu')
-    : new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])(${PREFIX[lang] || ''})(${alt})${SUFFIX[lang] || ''}(?![\\p{L}\\p{M}\\p{N}])`, 'giu');
+    : new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])(${PREFIX[lang] || ''})(${alt})${SUFFIX[lang] || (JOINED.has(lang) ? '[\\p{L}\\p{M}\\u200c]{0,6}' : '')}(?![\\p{L}\\p{M}\\p{N}])`, 'giu');
   return (cache[lang] = { re, byForm });
 }
 
@@ -117,6 +122,7 @@ export function gloss(roots) {
       while ((m = re.exec(text))) {
         const [all, pre, term] = m, id = byForm.get(term.toLowerCase());
         if (!id || seen.has(id)) continue;
+        if (JOINED.has(getLang()) && id === 'retina' && NOT_ENDING.test(all.slice(pre.length + term.length))) continue;
         seen.add(id);
         parts.push(text.slice(last, m.index) + pre);
         const b = document.createElement('button');

@@ -162,7 +162,7 @@ for (const p of pages.values()) {
     for (const l of dup([...sec.matchAll(/href="([^"]+)"/g)].map(m => m[1]))) err(u, `${l} is linked twice in the same section`);
   }
   // a lesson link's page holds its lesson in the #code only: it stays out of search results in every language
-  if (p.noindex && indexedLangs.includes(p.lang) && u !== '/404/' && !/^(\/[a-z]{2}(-[a-z]+)?)?\/lesson\/$/.test(u)) err(u, `noindex, but "${p.lang}" is an indexed language`);
+  if (p.noindex && indexedLangs.includes(p.lang) && u !== '/404/' && !/^(\/[a-z]{2,3}(-[a-z]+)?)?\/lesson\/$/.test(u)) err(u, `noindex, but "${p.lang}" is an indexed language`);
 
   // links in the page text
   for (const [, href] of all(p.article, /<a [^>]*href="([^"]+)"/g)) {
@@ -212,8 +212,9 @@ for (const f of ['llms.txt', 'llms-full.txt', '404.html', 'favicon.svg', 'site.w
 if (existsSync(join(DIST, '404.html')) && !/noindex/.test(readFileSync(join(DIST, '404.html'), 'utf8'))) err('404.html', 'should be noindex');
 
 // ---------- report
-for (const w of warnings.slice(0, 15)) console.log('warn  ' + w);
-if (warnings.length > 15) console.log(`warn  … and ${warnings.length - 15} more`);
+// ALL_WARNINGS=1 lists them all
+for (const w of warnings.slice(0, process.env.ALL_WARNINGS ? Infinity : 15)) console.log('warn  ' + w);
+if (warnings.length > 15 && !process.env.ALL_WARNINGS) console.log(`warn  … and ${warnings.length - 15} more`);
 if (errors.length) {
   for (const e of errors.slice(0, 60)) console.log('FAIL  ' + e);
   if (errors.length > 60) console.log(`FAIL  … and ${errors.length - 60} more`);
