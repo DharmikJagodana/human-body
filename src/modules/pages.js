@@ -17,10 +17,12 @@ const module = {
     document.querySelector('main.app').after(view);
     this.route(ctx);
   },
-  route() {
+  async route() {
     if (!view) return;
     const { kind, id } = parse();
-    const p = textPage(kind, id, cat) || textPage('systems', null, cat);   // an unknown system: the list of systems
+    const names = kind === 'glossary' ? (await import('virtual:term-names')).default : null;   // a word in every language
+    if (!view) return;
+    const p = textPage(kind, id, { ...cat, names }) || textPage('systems', null, cat);   // an unknown system or word: the list of systems
     const sec = document.createElement('article'); sec.className = 'textpage';
     sec.innerHTML = p.html;   // built from our own catalog and translations, every value escaped (src/pages.js)
     const h1 = sec.querySelector('h1'); if (h1) h1.tabIndex = -1;

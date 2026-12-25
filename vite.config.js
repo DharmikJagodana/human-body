@@ -54,9 +54,29 @@ function offlineFiles() {
   };
 }
 
+// virtual:term-names: every glossary word in every language, { atrium: { en: 'Atrium', hi: '…' } }, for a word's own
+// page (src/pages.js); built from the locale files so it never goes out of step with them
+function termNames() {
+  const ID = 'virtual:term-names', RID = '\0' + ID, dir = join(__dirname, 'src/i18n/locales');
+  return {
+    name: 'hb-term-names',
+    resolveId: id => (id === ID ? RID : null),
+    load(id) {
+      if (id !== RID) return null;
+      const out = {};
+      for (const f of readdirSync(dir).filter(n => n.endsWith('.json'))) {
+        const lang = f.slice(0, -5), d = JSON.parse(readFileSync(join(dir, f), 'utf8'));
+        this.addWatchFile(join(dir, f));
+        for (const [k, v] of Object.entries(d)) { const m = k.match(/^gloss\.(\w+)$/); if (m && v && !/_(def|forms)$|^(title|intro|kicker|see_3d|all_terms|footer_link)$/.test(m[1])) (out[m[1]] ||= {})[lang] = v; }
+      }
+      return 'export default ' + JSON.stringify(out);
+    },
+  };
+}
+
 export default defineConfig({
   base: '/',
   build: { target: 'es2022', chunkSizeWarningLimit: 1200 },
   server: { port: 5173 },
-  plugins: [prefetchList(), offlineFiles()],
+  plugins: [prefetchList(), offlineFiles(), termNames()],
 });

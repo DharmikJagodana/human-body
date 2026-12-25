@@ -1,12 +1,14 @@
 // Lessons, kept apart from the explorer's own flows:
 //   /lessons/          a teacher makes one: views collected from the explorer, each with a note, in order, and one link
+//   /lessons/<id>/     a ready-made lesson (src/lessons/ready.js): the same page as a shared one, with a way to change it
 //   /lesson/#<code>    a student opens that link: what the lesson covers, then each stop in the explorer with the
 //                      teacher's note (src/lessons/bar.js). The lesson is carried in the link (src/lessons/codec.js).
 import { loadCatalog, tr, LEVEL_NAME } from '../data.js';
-import { t, N_, num } from '../i18n/index.js';
+import { t, tx, N_, num } from '../i18n/index.js';
 import { href, parse, navigate, unslug } from '../router.js';
 import { LIMITS, DRAFT_KEY, ACTIVE_KEY, SHARED_KEY, encodeLesson, decodeLesson, cleanLesson, stopFromLink, stopDetails, store } from '../lessons/codec.js';
 import { stopHref } from '../lessons/bar.js';
+import { READY, readyById, readyLesson, agesText } from '../lessons/ready.js';
 
 let view = null, items = {}, thumbs = {};
 const el = (tag, cls = '', txt = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
@@ -16,7 +18,7 @@ const pic = id => { const s = el('span', 'eye sm'); if (thumbs[id]) { const im =
 /** "Step 2 · a part on its own · measured · own angle": what a stop shows besides the model. */
 function detailText(it, q) {
   const d = stopDetails(q), out = [];
-  if (d.step && it?.steps?.[d.step - 1]) out.push(t('lesson.d_step', { i: num(d.step), n: num(it.steps.length) }));
+  if (d.step && it?.steps?.[d.step - 1]) out.push(t('lesson.d_step', { i: num(d.step), n: num(it.steps.length) }), tx(it.steps[d.step - 1][0]));
   if (d.part) out.push(t('lesson.d_part', { part: d.part.replace(/_\d+$/, '').replace(/_/g, ' ') }));
   if (d.measured) out.push(t('lesson.d_measured'));
   if (d.moment && !d.step) out.push(t('lesson.d_moment'));
@@ -168,7 +170,7 @@ function builder() {
   };
   out.append(el('h2', 'lz-h2', t('lesson.share_h')), el('p', 'lz-hint', t('lesson.share_hint')), row(linkBox, copy), row(tryIt, reset), outMsg);
 
-  sec.append(head, how, meta, stopsHead, empty, list, adder, out);
+  sec.append(head, readyList(), how, meta, stopsHead, empty, list, adder, out);
   view.append(sec);
   drawStops(); refreshLink();
   addEventListener('storage', onStorage);
@@ -179,8 +181,17 @@ function builder() {
 
 // ---------------------------------------------------------------- following a lesson: what it covers, then start
 async function player() {
+  const p = parse();
+  if (p.kind === 'lessons') {
+    const R = readyById(p.id);
+    return show(R && readyLesson(R, known), 'ready-' + p.id, href('lessons', p.id), R);
+  }
   const code = location.hash.slice(1);
-  const L = code ? await decodeLesson(code, known) : null;
+  return show(code ? await decodeLesson(code, known) : null, code, href('lesson') + '#' + code, null);
+}
+/** A lesson's start page. code: what identifies it (its link code, or ready-<id>); back: its page's address; R: the
+ *  ready-made lesson it is, if it is one. */
+async function show(L, code, back, R) {
   const outer = el('section', 'hsec lessons lesson-intro'), sec = el('div', 'lz-wrap'); outer.append(sec);
   const h1 = el('h1'); h1.tabIndex = -1;
   if (!L) {
@@ -193,9 +204,9 @@ async function player() {
   const name = L.t || t('lesson.untitled');
   setTitle(name);
   const active = store.get('s', ACTIVE_KEY, null), done = active?.code === code && active.done;
-  store.set('s', ACTIVE_KEY, { code, L, i: -1 });
+  store.set('s', ACTIVE_KEY, { code, L, i: -1, back });
   h1.textContent = name;
-  const kicker = el('p', 'lz-kicker', t('lesson.kicker_n', { n: num(L.s.length) }));
+  const kicker = el('p', 'lz-kicker', [t('lesson.kicker_n', { n: num(L.s.length) }), R && agesText(R)].filter(Boolean).join(' · '));
   if (done) sec.append(el('p', 'lz-done', t('lesson.finished')));
   sec.append(kicker, h1);
   if (L.n) sec.append(el('p', 'lz-teacher', L.n));
@@ -214,26 +225,60 @@ async function player() {
   const own = el('a', 'lz-own', t('lesson.make_own')); own.href = href('lessons');
   const off = el('div', 'lz-offline');
   import('../offline.js').then(m => { if (view?.contains(off)) off.append(m.saveButton(L.s)); }).catch(() => {});
-  const ws = worksheetBox(L, code);
-  sec.append(start, ol, off, ws, own);
+  const ws = worksheetBox(L, code, back);
+  sec.append(start, ol, off, ws);
+  if (R) sec.append(changeBox(L));
+  sec.append(own);
   view.append(outer);
   const W = await import('../lessons/worksheet.js');
   const shots = W.shotsFor(code);
   if (shots) { outer.hidden = true; view.append(worksheetView(W, L, shots, () => { outer.hidden = false; h1.focus(); })); }
   function begin(i) {
-    store.set('s', ACTIVE_KEY, { code, L, i });
+    store.set('s', ACTIVE_KEY, { code, L, i, back });
     dispatchEvent(new CustomEvent('hb:play', { detail: true }));   // i18n-ignore: an event name
     navigate(stopHref(L.s[i]));
   }
   return h1;
 }
 
+// ---------------------------------------------------------------- ready-made lessons (src/lessons/ready.js)
+function readyList() {
+  const box = el('section', 'lz-ready'); box.setAttribute('aria-labelledby', 'readyTitle');
+  const h = el('h2', 'lz-h2', t('ready.h')); h.id = 'readyTitle';
+  box.append(h, el('p', 'lz-hint', t('ready.intro')));
+  const grid = el('ul', 'lz-ready-list');
+  for (const R of READY) {
+    const L = readyLesson(R, known); if (!L.s.length) continue;
+    const li = el('li'), a = el('a', 'lz-ready-card'); a.href = href('lessons', R.id);
+    const strip = el('span', 'lz-ready-pics'); strip.setAttribute('aria-hidden', 'true');
+    for (const id of [...new Set(L.s.map(s => s.i))].slice(0, 3)) strip.append(pic(id));
+    const txt = el('span', 'lz-ready-text');
+    txt.append(el('b', '', L.t), el('small', '', agesText(R) + ' · ' + t('gallery.n_stops', { n: num(L.s.length) })), el('span', '', L.n));
+    a.append(strip, txt); li.append(a); grid.append(li);
+  }
+  box.append(grid);
+  return box;
+}
+// copy a ready lesson into the lesson maker, to change it
+function changeBox(L) {
+  const box = el('div', 'lz-ws');
+  const go = btn(t('ready.change'), 'btn ghost');
+  go.onclick = () => {
+    const draft = store.get('l', DRAFT_KEY, null);
+    if (draft?.s?.length && !confirm(t('ready.replace_draft'))) return;
+    store.set('l', DRAFT_KEY, cleanLesson(L, known));
+    navigate(href('lessons'));
+  };
+  box.append(go, el('p', 'lz-hint', t('ready.change_hint')));
+  return box;
+}
+
 // ---------------------------------------------------------------- a printable worksheet (src/lessons/worksheet.js)
-function worksheetBox(L, code) {
+function worksheetBox(L, code, back) {
   const box = el('div', 'lz-ws');
   box.append(el('h2', 'lz-h2', t('ws.button')), el('p', 'lz-hint', t('ws.button_hint')));
   const make = btn(t('ws.make'), 'btn ghost');
-  make.onclick = async () => (await import('../lessons/worksheet.js')).makeShots(L, code);
+  make.onclick = async () => (await import('../lessons/worksheet.js')).makeShots(L, code, back);
   box.append(make);
   return box;
 }
@@ -276,7 +321,7 @@ const module = {
   async route(ctx) {
     if (!view) return;
     view._off?.(); view.replaceChildren(); window.scrollTo(0, 0);
-    const h = parse().kind === 'lesson' ? await player() : builder();
+    const p = parse(), h = p.kind === 'lesson' || p.id ? await player() : builder();
     if (ctx.alive?.() !== false && document.activeElement === document.body) h?.focus({ preventScroll: true });
   },
   dispose() { view?._off?.(); document.body.classList.remove('home-mode'); view?.remove(); view = null; },

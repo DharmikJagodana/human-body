@@ -1,6 +1,8 @@
 // Using the explorer without internet (the service worker is src/sw.js): saving a lesson or the whole site into the
 // "hb-saved" cache, how much is kept, removing it, and installing the site as an app. Loaded only where it is used:
 // the /offline/ page (src/modules/pages.js) and a lesson's start page (src/modules/lessons.js).
+import { READY } from './lessons/ready.js';
+import { TERMS } from './glossary.js';
 import { t, num, getLang } from './i18n/index.js';
 import { href } from './router.js';
 import { loadCatalog, DEFAULT_SYSTEMS } from './data.js';
@@ -31,11 +33,12 @@ export async function plan(stops) {
   const { items, order, anatomy } = await loadCatalog();
   let urls = await appFiles(m);
   if (stops) {
-    urls.push(href('lesson'));
+    urls.push(href('lesson'), location.pathname);   // a ready-made lesson has its own page
     for (const s of stops) urls.push(href('explore', s.i), ...modelFiles(items[s.i], anatomy), `/thumbs/${s.i}.jpg`);
   } else {
     urls.push(...Object.keys(m.files).filter(f => f.startsWith('/models/') || f.startsWith('/thumbs/')));
-    urls.push(href('tours'), href('library'), href('glossary'), href('lessons'), href('lesson'), href('systems'), href('elements'), ...order.map(k => href('explore', k)));
+    urls.push(href('tours'), href('library'), href('glossary'), href('lessons'), href('lesson'), href('systems'), href('elements'), ...order.map(k => href('explore', k)),
+      ...READY.map(R => href('lessons', R.id)), ...TERMS.map(([id]) => href('glossary', id)));
   }
   urls = [...new Set(urls)].filter(u => !u.startsWith('/thumbs/') || m.files[u] !== undefined);
   const sizes = Object.fromEntries([...m.core, ...Object.values(m.locales)].map(f => [f.u, f.s]));

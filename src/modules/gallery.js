@@ -178,7 +178,8 @@ const module = {
       const row = el('div'); row.id = 'g-' + g.id;
       const dd = el('dd', '', g.def);
       if (g.model && items[g.model]) { dd.append(el('br')); const a = el('a', '', t('gloss.see_3d') + ': ' + shortTitle(items[g.model])); a.href = hashOf(g.model); dd.append(a); }
-      row.append(el('dt', '', g.term), dd); dl.append(row);
+      const dt = el('dt'), wa = el('a', '', g.term); wa.href = href('glossary', g.id); dt.append(wa);
+      row.append(dt, dd); dl.append(row);
     }
     gsec.append(gh2, dl);
     view.append(gsec);

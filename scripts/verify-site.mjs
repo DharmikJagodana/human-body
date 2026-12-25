@@ -165,16 +165,18 @@ for (const p of pages.values()) {
   if (p.noindex && indexedLangs.includes(p.lang) && u !== '/404/' && !/^(\/[a-z]{2,3}(-[a-z]+)?)?\/lesson\/$/.test(u)) err(u, `noindex, but "${p.lang}" is an indexed language`);
 
   // links in the page text
-  for (const [, href] of all(p.article, /<a [^>]*href="([^"]+)"/g)) {
+  for (const [tag, href] of all(p.article, /<a [^>]*href="([^"]+)"[^>]*>/g)) {
     if (/^https?:/.test(href)) continue;
     if (!href.startsWith('/')) { err(u, `relative link ${href}`); continue; }
     if (!exists(href)) err(u, `link to ${href}, which does not exist`);
-    else if (langOfUrl(href) !== p.lang && !/\.\w+$/.test(href)) err(u, `link to ${href} leaves the page's language (${p.lang})`);
+    // a link to another language says so (hreflang), as the word pages' table of the word in every language does
+    else if (langOfUrl(href) !== p.lang && !/\.\w+$/.test(href) && !tag.includes(` hreflang="${langOfUrl(href)}"`)) err(u, `link to ${href} leaves the page's language (${p.lang})`);
   }
 
   // fixture language: nothing left in English
   if (fixture && p.lang === fixture) {
-    const text = p.article.replace(/<[^>]+>/g, '\n').split('\n').map(s => s.trim()).filter(Boolean);
+    // text marked as another language (a word page's table of the word in every language) is meant to stay as it is
+    const text = p.article.replace(new RegExp(`<(a|span|td)\\b[^>]*\\slang="(?!${fixture}")[\\w-]+"[^>]*>[^<]*</\\1>`, 'g'), '').replace(/<[^>]+>/g, '\n').split('\n').map(s => s.trim()).filter(Boolean);
     const english = text.filter(s => /[A-Za-z]{3}/.test(s) && !s.includes('⟦') && !/^[~≈]?[\d.,]+\s?(pm|nm|µm|mm|cm|m)$/.test(s));
     if (english.length) err(u, `${english.length} untranslated text(s), e.g. "${english[0].slice(0, 60)}"`);
     for (const s of [p.titles[0], p.description]) if (s && !s.includes('⟦')) err(u, `untranslated title or description: "${s.slice(0, 60)}"`);

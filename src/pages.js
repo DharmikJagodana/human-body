@@ -3,11 +3,14 @@
 //   /systems/          the body systems, what each one does         /systems/digestive/   one system and its models
 //   /elements/         what the body is made of: its elements and atoms
 //   /support/          how to support the project (GitHub Sponsors) and other ways to help
+//   /glossary/alveolus/ one body word: its meaning, its 3D model, the lessons it comes up in, and the word in every language
 //   /offline/          using it without internet: install as an app, save lessons or everything (src/offline.js)
 // Each builder returns { title, h1, description, trail: [[name, url]…], html } (html without the trail).
-import { t, tx, N_, num } from './i18n/index.js';
+import { t, tx, N_, num, LANGS, getLang, DEFAULT } from './i18n/index.js';
 import { href } from './router.js';
 import { tr, sizeText, ltr, LEVEL_NAME } from './data.js';
+import { TERMS } from './glossary.js';
+import { READY } from './lessons/ready.js';
 
 export const SPONSOR_URL = 'https://github.com/sponsors/DharmikJagodana';
 export const REPO_URL = 'https://github.com/DharmikJagodana/human-body';
@@ -116,8 +119,36 @@ function offlinePage() {
   return { title: t('offline.page_title'), h1, description: t('seo.offline_description'), trail, html };
 }
 
+// ---------------------------------------------------------------- one body word (names: virtual:term-names, vite.config.js)
+function termPage(items, names, id) {
+  const T = TERMS.find(x => x[0] === id);
+  if (!T) return null;
+  const [, model, termKey, defKey] = T, term = t(termKey), def = t(defKey), words = names?.[id] || {};
+  const trail = [home(), [t('gloss.title'), href('glossary')], [term, href('glossary', id)]];
+  let html = `<h1>${esc(term)}</h1>`
+    + (getLang() !== DEFAULT && words[DEFAULT] && words[DEFAULT] !== term ? `<p class="tp-en">${esc(t('gterm.english', { name: words[DEFAULT] }))}</p>` : '')
+    + `<p class="tp-def">${esc(def)}</p>`;
+  const it = model && items[model];
+  if (it) html += `<h2>${esc(t('gterm.see'))}</h2><p>${a(href('explore', model), tr(it, 'title'))} · ${esc(t(LEVEL_NAME[it.level]))} · ${esc(sizeOf(it))}</p><p>${esc(tr(it, 'summary'))}</p>`;
+  const lessons = model ? READY.filter(R => R.s.some(([i]) => i === model)) : [];
+  if (lessons.length) html += `<h2>${esc(t('gterm.lessons'))}</h2><ul>${lessons.map(R => `<li>${a(href('lessons', R.id), t(R.title))}</li>`).join('')}</ul>`;
+  // words shown with the same model, then the words beside it in the list
+  const i = TERMS.indexOf(T);
+  const near = [...TERMS.filter(x => x !== T && model && x[1] === model), ...[1, -1, 2, -2, 3, -3].map(d => TERMS[i + d]).filter(Boolean)];
+  const related = [...new Set(near)].filter(x => x !== T).slice(0, 8);
+  html += `<h2>${esc(t('gterm.related'))}</h2><ul>${related.map(x => `<li>${a(href('glossary', x[0]), t(x[2]))}</li>`).join('')}</ul>`;
+  const others = LANGS.filter(L => L.code !== getLang() && words[L.code]);
+  if (others.length) html += `<h2>${esc(t('gterm.langs', { term }))}</h2><div class="tablewrap" role="region" tabindex="0" aria-label="${esc(t('gterm.langs', { term }))}"><table class="tp-langs">`   // i18n-ignore: markup, its text comes from t()
+    + `<thead><tr><th scope="col">${esc(t('gterm.lang'))}</th><th scope="col">${esc(t('gterm.word'))}</th></tr></thead><tbody>`   // i18n-ignore: markup, its text comes from t()
+    + others.map(L => `<tr><th scope="row"><a href="${href('glossary', id, L.code)}" hreflang="${L.code}" lang="${L.code}" dir="${L.dir}">${esc(L.name)}</a></th><td><span lang="${L.code}" dir="${L.dir}">${esc(words[L.code])}</span></td></tr>`).join('')   // i18n-ignore: markup; language names are their own names
+    + `</tbody></table></div>`;
+  html += `<p>${a(href('glossary'), t('gterm.all'))}</p>`;
+  return { title: t('gterm.title', { term }), h1: term, description: it ? def + ' ' + tr(it, 'summary') : def, trail, html, about: term };   // the search snippet: the meaning, then what the model shows
+}
+
 /** The page for an address, or null if there is none (an unknown system). */
-export function textPage(kind, id, { items, anatomy }) {
+export function textPage(kind, id, { items, anatomy, names }) {
+  if (kind === 'glossary') return id ? termPage(items, names, id) : null;
   if (kind === 'systems') return id ? systemPage(anatomy, items, id) : systemsHub(anatomy);
   if (kind === 'elements') return elementsPage(items);
   if (kind === 'support') return supportPage();

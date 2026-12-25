@@ -302,7 +302,7 @@ async function route() {
 async function routeView() {
   const first = !routed; routed = true;
   const key = parse().kind;
-  const mod = ROUTES[key];
+  const mod = key === 'glossary' && parse().id ? 'pages' : ROUTES[key];   // one body word is a text page
   if (mod !== 'explore' && document.body.classList.contains('present')) setPresent(false);   // nothing to present on the home page
   for (const a of document.querySelectorAll('#nav a')) {
     const on = a.dataset.key === (key === 'tour' ? 'explore' : key);

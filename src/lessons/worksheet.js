@@ -31,7 +31,7 @@ async function settled(abort) {
 }
 
 /** Visits each stop and keeps its picture, then comes back to the lesson page. */
-export async function makeShots(L, code) {
+export async function makeShots(L, code, back = href('lesson') + '#' + code) {
   const abort = { stop: false };
   const card = el('div', 'ws-making'); card.setAttribute('role', 'status');
   const box = el('div', 'ws-making-box'), msg = el('p', '', ''), bar = el('progress', 'off-bar');
@@ -57,7 +57,7 @@ export async function makeShots(L, code) {
     if (!abort.stop) ready = { code, shots };
   } finally {
     card.remove();
-    navigate(href('lesson') + '#' + code);
+    navigate(back);
   }
 }
 

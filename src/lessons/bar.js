@@ -13,7 +13,7 @@ const el = (tag, cls = '', txt = '') => { const e = document.createElement(tag);
 
 function go(A, i) {
   if (i < 0) return;
-  if (i >= A.L.s.length) { store.set('s', ACTIVE_KEY, { ...A, i: -1, done: true }); navigate(href('lesson') + '#' + A.code); return; }
+  if (i >= A.L.s.length) { store.set('s', ACTIVE_KEY, { ...A, i: -1, done: true }); navigate(A.back || href('lesson') + '#' + A.code); return; }
   store.set('s', ACTIVE_KEY, { ...A, i });
   dispatchEvent(new CustomEvent('hb:play', { detail: true }));   // i18n-ignore: an event name (a stop may have paused the motion)
   navigate(stopHref(A.L.s[i]));
