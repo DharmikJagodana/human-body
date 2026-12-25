@@ -3,7 +3,7 @@
 //   /lesson/#<code>    a student opens that link: what the lesson covers, then each stop in the explorer with the
 //                      teacher's note (src/lessons/bar.js). The lesson is carried in the link (src/lessons/codec.js).
 import { loadCatalog, tr, LEVEL_NAME } from '../data.js';
-import { t, num } from '../i18n/index.js';
+import { t, N_, num } from '../i18n/index.js';
 import { href, parse, navigate, unslug } from '../router.js';
 import { LIMITS, DRAFT_KEY, ACTIVE_KEY, SHARED_KEY, encodeLesson, decodeLesson, cleanLesson, stopFromLink, stopDetails, store } from '../lessons/codec.js';
 import { stopHref } from '../lessons/bar.js';
@@ -38,7 +38,7 @@ function builder() {
   head.append(h1, el('p', '', t('lesson.make_intro')));
 
   const how = el('ol', 'lz-how');
-  for (const k of ['lesson.how_1', 'lesson.how_2', 'lesson.how_3']) how.append(el('li', '', t(k)));
+  for (const k of [N_('lesson.how_1'), N_('lesson.how_2'), N_('lesson.how_3')]) how.append(el('li', '', t(k)));
 
   // title and introduction
   const meta = el('div', 'lz-meta');
