@@ -2,7 +2,7 @@
 // answer engines, link previews and readers without JavaScript get the text, and the app takes over in the browser.
 //   dist/index.html, dist/tours/, dist/library/, dist/glossary/, dist/explore/<id>/, dist/tour/<id>/   (English)
 //   dist/<lang>/…                                                                        (each ready language)
-//   dist/sitemap.xml (with hreflang), robots.txt, llms.txt, llms-full.txt, 404.html, thumbs/<id>.jpg
+//   dist/sitemap.xml (an index of dist/sitemap-<lang>.xml, with hreflang), robots.txt, llms.txt, llms-full.txt, 404.html, thumbs/<id>.jpg
 // Text comes from the same places as the app (src/data.js, src/steps.js, src/i18n), through the same t().
 import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -324,12 +324,19 @@ await useLang(DEFAULT);
 // ---------- 404, sitemap, robots, llms
 writeFileSync(join(DIST, '404.html'), template.replace('<!--seo-head-->', '<meta name="robots" content="noindex">')
   .replace('<!--seo-body-->', `<h1>${esc(t('seo.page_not_found'))}</h1><p><a href="/">${esc(t('seo.go_start'))}</a> · <a href="/library/">${esc(t('common.library'))}</a></p>`));
-writeFileSync(join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+// one sitemap per language (each page lists all its languages, so one file for all of them grows with the square of
+// the languages and passed the host's 25 MiB file limit), and sitemap.xml as the index of them
+for (const L of langs) writeFileSync(join(DIST, `sitemap-${L.code}.xml`), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-${langs.flatMap(L => urls.map(([kind, id]) => `<url><loc>${SITE + href(kind, id, L.code)}</loc><lastmod>${today}</lastmod>${kind === 'explore' || kind === 'tour'
+${urls.map(([kind, id]) => `<url><loc>${SITE + href(kind, id, L.code)}</loc><lastmod>${today}</lastmod>${kind === 'explore' || kind === 'tour'
   ? `<image:image><image:loc>${(kind === 'explore' ? image(id) : image(TOURS.find(T => T.id === id).chain[1])).url}</image:loc></image:image>` : ''}${langs.length > 1
-  ? langs.map(A => `<xhtml:link rel="alternate" hreflang="${A.code}" href="${SITE + href(kind, id, A.code)}"/>`).join('') + `<xhtml:link rel="alternate" hreflang="x-default" href="${SITE + href(kind, id, DEFAULT)}"/>` : ''}</url>`)).join('\n')}
+  ? langs.map(A => `<xhtml:link rel="alternate" hreflang="${A.code}" href="${SITE + href(kind, id, A.code)}"/>`).join('') + `<xhtml:link rel="alternate" hreflang="x-default" href="${SITE + href(kind, id, DEFAULT)}"/>` : ''}</url>`).join('\n')}
 </urlset>
+`);
+writeFileSync(join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${langs.map(L => `<sitemap><loc>${SITE}/sitemap-${L.code}.xml</loc><lastmod>${today}</lastmod></sitemap>`).join('\n')}
+</sitemapindex>
 `);
 writeFileSync(join(DIST, 'robots.txt'), `# Everyone, including AI assistants and answer engines, is welcome to read and cite this site.
 User-agent: *

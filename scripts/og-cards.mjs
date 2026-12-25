@@ -16,8 +16,8 @@ const PORT = 9334;
 const W = 1200, H = 630;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-// every English explore page in the built sitemap
-const slugs = [...readFileSync(join(ROOT, 'dist/sitemap.xml'), 'utf8').matchAll(/<loc>https?:\/\/[^/]+\/explore\/([^/<]+)\/<\/loc>/g)].map(m => m[1]);
+// every English explore page in the built English sitemap
+const slugs = [...readFileSync(join(ROOT, 'dist/sitemap-en.xml'), 'utf8').matchAll(/<loc>https?:\/\/[^/]+\/explore\/([^/<]+)\/<\/loc>/g)].map(m => m[1]);
 const only = process.argv.slice(2);
 
 // Turns the explore view into a card: the stage alone, its magnification and size, the logo and the address.

@@ -47,7 +47,7 @@ jobs:
       - name: Report
         run: |
           echo "### Site" >> "$GITHUB_STEP_SUMMARY"
-          echo "- $(find dist -name index.html | wc -l) pages, $(grep -c '<loc>' dist/sitemap.xml) sitemap URLs" >> "$GITHUB_STEP_SUMMARY"
+          echo "- $(find dist -name index.html | wc -l) pages, $(cat dist/sitemap-*.xml | grep -o '<url>' | wc -l) sitemap URLs in $(ls dist/sitemap-*.xml | wc -l) sitemaps, largest $(ls -S dist/sitemap-*.xml | head -1 | xargs du -h | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
           echo "- Languages: $(node -p "['en', ...require('./src/i18n/languages.json').map(l => l.code)].join(', ')")" >> "$GITHUB_STEP_SUMMARY"
 
   # The same site with a second language (a pseudo-translation of every string), so the per-language rules are

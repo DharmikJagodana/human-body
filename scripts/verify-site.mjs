@@ -4,7 +4,7 @@
 //   - every language has every page; hreflang lists every indexed language + x-default, each pointing at a real
 //     page that lists the same set back (reciprocal), with x-default = the English page
 //   - links inside a page lead to pages that exist, and stay in the page's own language
-//   - sitemap.xml lists exactly the indexable pages, with the same alternates; robots.txt points at it
+//   - the sitemaps (sitemap.xml, an index of sitemap-<lang>.xml) list exactly the indexable pages, with the same alternates; robots.txt points at it
 //   - titles and descriptions are unique within a language; no heading, sentence or link is repeated on a page; pages of languages below the ready mark are noindex and not in the sitemap
 //   - with --fixture <code>: every text node of that language's pages is translated (no English slipped through)
 //
@@ -193,8 +193,15 @@ for (const l of codes.filter(c => c !== 'en')) {
 }
 
 // ---------- sitemap and robots
-const sm = existsSync(join(DIST, 'sitemap.xml')) ? readFileSync(join(DIST, 'sitemap.xml'), 'utf8') : '';
-if (!sm) err('sitemap.xml', 'missing');
+// sitemap.xml is the index of one sitemap per indexed language
+const read = f => (existsSync(join(DIST, f)) ? readFileSync(join(DIST, f), 'utf8') : '');
+const smIndex = read('sitemap.xml');
+if (!smIndex.includes('<sitemapindex')) err('sitemap.xml', 'missing, or not a sitemap index');
+const smFiles = all(smIndex, /<loc>([^<]+)<\/loc>/g).map(m => m[1].slice(SITE.length + 1));
+const wantFiles = indexedLangs.map(c => `sitemap-${c}.xml`);
+if (JSON.stringify([...smFiles].sort()) !== JSON.stringify([...wantFiles].sort())) err('sitemap.xml', `lists ${smFiles.join(', ')}; expected ${wantFiles.join(', ')}`);
+for (const f of smFiles) if (!read(f)) err(f, 'listed in sitemap.xml but missing');
+const sm = smFiles.map(read).join('\n');
 const smUrls = all(sm, /<url><loc>([^<]+)<\/loc>([\s\S]*?)<\/url>/g);
 const smSet = new Set(smUrls.map(m => m[1]));
 const selfCanonical = indexable.filter(p => p.canonicals[0] === SITE + p.url);
@@ -210,6 +217,13 @@ for (const [, loc, rest] of smUrls) {
 const robots = existsSync(join(DIST, 'robots.txt')) ? readFileSync(join(DIST, 'robots.txt'), 'utf8') : '';
 if (!robots.includes(`Sitemap: ${SITE}/sitemap.xml`)) err('robots.txt', 'missing or has no Sitemap line');
 if (/Disallow:\s*\/\s*$/m.test(robots)) err('robots.txt', 'blocks the whole site');
+// the host refuses a deploy with any file over 25 MiB (Cloudflare Pages); a sitemap may be at most 50 MB / 50,000 URLs
+const walkFiles = d => readdirSync(d).flatMap(f => { const p = join(d, f); return statSync(p).isDirectory() ? walkFiles(p) : [p]; });
+for (const f of walkFiles(DIST)) {
+  const size = statSync(f).size;
+  if (size > 25 * 1024 * 1024) err(relative(DIST, f), `${(size / 1048576).toFixed(1)} MiB: over the host's 25 MiB limit for one file`);
+}
+for (const f of smFiles) { const n = (read(f).match(/<url>/g) || []).length; if (n > 50000) err(f, `${n} URLs: over the 50,000 a sitemap may hold`); }
 for (const f of ['llms.txt', 'llms-full.txt', '404.html', 'favicon.svg', 'site.webmanifest', 'og.jpg', '_headers']) if (!existsSync(join(DIST, f))) err(f, 'missing');
 if (existsSync(join(DIST, '404.html')) && !/noindex/.test(readFileSync(join(DIST, '404.html'), 'utf8'))) err('404.html', 'should be noindex');
 
