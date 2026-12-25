@@ -46,7 +46,7 @@ export function inLanguage(code) {
 
 /** Move to an address inside the app without reloading. */
 export function navigate(url, { replace = false } = {}) {
-  if (url === location.pathname + location.hash) return;
+  if (url === location.pathname + location.search + location.hash) return;
   history[replace ? 'replaceState' : 'pushState'](null, '', url);
   dispatchEvent(new Event('hb:route'));
 }
@@ -77,6 +77,6 @@ export function interceptLinks() {
     if (u.origin !== location.origin || /\.\w+$/.test(u.pathname)) return;
     if (langFromPath(u.pathname) !== getLang()) return;   // another language: a full load
     e.preventDefault();
-    navigate(u.pathname + u.hash);   // a term in the glossary: /glossary/#g-atrium
+    navigate(u.pathname + u.search + u.hash);   // a term in the glossary: /glossary/#g-atrium; a word's part: /explore/leg/?part=Right_tibia
   });
 }

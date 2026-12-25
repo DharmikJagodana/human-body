@@ -9,7 +9,7 @@
 import { t, tx, N_, num, LANGS, getLang, DEFAULT } from './i18n/index.js';
 import { href } from './router.js';
 import { tr, sizeText, ltr, LEVEL_NAME } from './data.js';
-import { TERMS } from './glossary.js';
+import { TERMS, modelLink } from './glossary.js';
 import { READY } from './lessons/ready.js';
 
 export const SPONSOR_URL = 'https://github.com/sponsors/DharmikJagodana';
@@ -129,7 +129,10 @@ function termPage(items, names, id) {
     + (getLang() !== DEFAULT && words[DEFAULT] && words[DEFAULT] !== term ? `<p class="tp-en">${esc(t('gterm.english', { name: words[DEFAULT] }))}</p>` : '')
     + `<p class="tp-def">${esc(def)}</p>`;
   const it = model && items[model];
-  if (it) html += `<h2>${esc(t('gterm.see'))}</h2><p>${a(href('explore', model), tr(it, 'title'))} · ${esc(t(LEVEL_NAME[it.level]))} · ${esc(sizeOf(it))}</p><p>${esc(tr(it, 'summary'))}</p>`;
+  const part = T[5];
+  if (it) html += `<h2>${esc(t('gterm.see'))}</h2><p>${a(modelLink(T), tr(it, 'title'))} · ${esc(t(LEVEL_NAME[it.level]))} · ${esc(sizeOf(it))}</p>`
+    + (part ? `<p>${esc(t('gterm.part', { part: part.replace(/_/g, ' ') }))}</p>` : '')   // part names stay in English
+    + `<p>${esc(tr(it, 'summary'))}</p>`;
   const lessons = model ? READY.filter(R => R.s.some(([i]) => i === model)) : [];
   if (lessons.length) html += `<h2>${esc(t('gterm.lessons'))}</h2><ul>${lessons.map(R => `<li>${a(href('lessons', R.id), t(R.title))}</li>`).join('')}</ul>`;
   // words shown with the same model, then the words beside it in the list
