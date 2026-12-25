@@ -33,6 +33,9 @@ function getStage() {
   })));
 }
 const resize = () => S?.resize();
+// for the lesson worksheet (src/lessons/worksheet.js), which visits each stop and keeps a picture of it: is a model
+// still loading, and a picture of the view at a set size
+globalThis.hbView = { busy: () => ld.active || !S, renderAt: (w, h) => S.renderAt(w, h) };
 // a caption over the view moves the picture's centre into the space it leaves: up when it spans the bottom,
 // right when it sits as a narrow card on the left
 function captionInset() {

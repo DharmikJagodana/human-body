@@ -217,7 +217,7 @@ function homePage(kind, lang) {
   }).join('');
   const h1 = kind === 'tours' ? t('common.guided_tours') : kind === 'library' ? t('common.library') : t('common.zoom_your_whole_body_down');
   const b = `<h1>${esc(h1)}</h1><p>${esc(intro)}</p>` + (kind === 'library' ? lib + toursHtml : toursHtml + lib)
-    + `<p><a href="${href('glossary')}">${esc(t('gloss.footer_link'))}</a> · <a href="${href('systems')}">${esc(t('systems.title'))}</a> · <a href="${href('elements')}">${esc(t('elements.title'))}</a> · <a href="${href('offline')}">${esc(t('offline.title'))}</a> · <a href="${href('support')}">${esc(t('support.title'))}</a></p>` + disclaimer();
+    + `<p><a href="${href('glossary')}">${esc(t('gloss.footer_link'))}</a> · <a href="${href('systems')}">${esc(t('systems.title'))}</a> · <a href="${href('elements')}">${esc(t('elements.title'))}</a> · <a href="${href('lessons')}">${esc(t('lesson.make_title'))}</a> · <a href="${href('offline')}">${esc(t('offline.title'))}</a> · <a href="${href('support')}">${esc(t('support.title'))}</a></p>` + disclaimer();
   const title = kind === 'home' ? t('common.human_body_explorer_whole_body') : t('common.name_human_body_explorer', { name: h1 });
   const description = kind === 'library' ? t('seo.library_description', { n: Object.keys(items).length })
     : kind === 'tours' ? t('seo.tours_description', { n: TOURS.length }) : clip(intro);

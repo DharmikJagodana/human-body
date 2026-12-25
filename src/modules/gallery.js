@@ -119,7 +119,16 @@ const module = {
     const plus = el('span', 'tstrip make-plus'); plus.setAttribute('aria-hidden', 'true'); plus.textContent = '+';   // i18n-ignore: a drawn plus sign
     make.append(plus, mtxt);
     tgrid.append(make);
-    tsec.append(th, tgrid);
+    // what else a teacher can do with it, each in a line
+    const teach = el('div', 'teach');
+    teach.append(el('h3', '', t('teach.h')));
+    const tl = el('ul');
+    for (const [title, text, k] of [[N_('teach.lessons_t'), N_('teach.lessons_d'), 'lessons'], [N_('teach.offline_t'), N_('teach.offline_d'), 'offline'], [N_('teach.pictures_t'), N_('teach.pictures_d'), 'explore']]) {
+      const li = el('li'), a = el('a', '', t(title)); a.href = k === 'explore' ? href('explore', 'body') : href(k);
+      li.append(a, el('span', '', t(text))); tl.append(li);
+    }
+    teach.append(tl);
+    tsec.append(th, tgrid, teach);
     view.append(tsec);
 
     // ---- library
@@ -177,7 +186,7 @@ const module = {
     const foot = el('footer', 'credits');
     foot.append(el('p', 'disclaimer', t('common.learning_only_not_medical_advice')),
       el('p', '', t('gallery.anatomy_bodyparts3d_database_center_life')));
-    for (const [k, label] of [['glossary', 'gloss.footer_link'], ['systems', 'systems.title'], ['elements', 'elements.title'], ['offline', 'offline.title'], ['support', 'support.title']]) {
+    for (const [k, label] of [['glossary', 'gloss.footer_link'], ['systems', 'systems.title'], ['elements', 'elements.title'], ['lessons', 'lesson.make_title'], ['offline', 'offline.title'], ['support', 'support.title']]) {
       const a = el('a', 'gl-foot', t(label)); a.href = href(k); foot.append(a);
     }
     const gh = el('a', '', t('gallery.open_source_on_github')); gh.href = 'https://github.com/DharmikJagodana/human-body'; gh.rel = 'noopener';

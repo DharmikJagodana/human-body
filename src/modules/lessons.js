@@ -214,14 +214,53 @@ async function player() {
   const own = el('a', 'lz-own', t('lesson.make_own')); own.href = href('lessons');
   const off = el('div', 'lz-offline');
   import('../offline.js').then(m => { if (view?.contains(off)) off.append(m.saveButton(L.s)); }).catch(() => {});
-  sec.append(start, ol, off, own);
+  const ws = worksheetBox(L, code);
+  sec.append(start, ol, off, ws, own);
   view.append(outer);
+  const W = await import('../lessons/worksheet.js');
+  const shots = W.shotsFor(code);
+  if (shots) { outer.hidden = true; view.append(worksheetView(W, L, shots, () => { outer.hidden = false; h1.focus(); })); }
   function begin(i) {
     store.set('s', ACTIVE_KEY, { code, L, i });
     dispatchEvent(new CustomEvent('hb:play', { detail: true }));   // i18n-ignore: an event name
     navigate(stopHref(L.s[i]));
   }
   return h1;
+}
+
+// ---------------------------------------------------------------- a printable worksheet (src/lessons/worksheet.js)
+function worksheetBox(L, code) {
+  const box = el('div', 'lz-ws');
+  box.append(el('h2', 'lz-h2', t('ws.button')), el('p', 'lz-hint', t('ws.button_hint')));
+  const make = btn(t('ws.make'), 'btn ghost');
+  make.onclick = async () => (await import('../lessons/worksheet.js')).makeShots(L, code);
+  box.append(make);
+  return box;
+}
+function worksheetView(W, L, shots, back) {
+  const wrap = el('section', 'ws-view');
+  const bar = el('div', 'ws-bar');
+  const opts = { blank: false, answers: true };
+  const toggle = (text, k) => {
+    const l = el('label'), c = el('input'); c.type = 'checkbox'; c.checked = opts[k];
+    c.onchange = () => { opts[k] = c.checked; draw(); };
+    l.append(c, ' ' + text); return l;
+  };
+  const printBtn = btn(t('ws.print'), 'btn primary'); printBtn.onclick = () => printSheet();
+  const ret = btn(t('ws.back'), 'btn ghost'); ret.onclick = () => { wrap.remove(); back(); };
+  bar.append(printBtn, toggle(t('ws.blank'), 'blank'), toggle(t('ws.with_answers'), 'answers'), ret);
+  const tip = el('p', 'ws-tip', t('ws.tip'));
+  const holder = el('div', 'ws-paper');
+  wrap.append(bar, tip, holder);
+  function draw() { holder.replaceChildren(W.sheet(L, shots, items, thumbs, opts)); }
+  function printSheet() {
+    document.body.classList.add('printing-ws');
+    addEventListener('afterprint', () => document.body.classList.remove('printing-ws'), { once: true });
+    window.print();
+  }
+  draw();
+  setTimeout(() => printBtn.focus(), 0);
+  return wrap;
 }
 
 const module = {
