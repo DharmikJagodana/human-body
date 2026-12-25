@@ -14,7 +14,9 @@ export const VIEWS = { eye: { dir: [-1, 0.18, 0.12], grow: [0, 0, 0.75] }, brain
   ear: { dir: [-0.45, 0.4, -1], part: [[0.44, 0.74], [0.44, 0.66], [0.25, 0.75]] }, organ_of_corti: { dir: [0.55, 0.5, 1], part: [[0.22, 1], [0, 1], [0, 1]] } };
 export const DEFAULT_SYSTEMS = ['skeleton', 'heart', 'respiratory', 'digestive', 'urinary', 'nervous', 'arteries', 'veins', 'lymphoid', 'reproductive'];
 /** The model files an item's view downloads first: for the whole body, its systems that start switched on. */
-export const modelFiles = it => (it.level === 'body' ? (anatomy?.systems || []).filter(s => DEFAULT_SYSTEMS.includes(s.id)).map(s => s.file)
+/** The systems the whole body is first drawn with; the heavy vessel and nerve networks (about 4 MB) are added as they arrive. */
+export const BODY_FIRST = ['skeleton', 'heart', 'respiratory', 'digestive', 'urinary', 'lymphoid', 'reproductive'];
+export const modelFiles = it => (it.level === 'body' ? (anatomy?.systems || []).filter(s => DEFAULT_SYSTEMS.includes(s.id) && BODY_FIRST.includes(s.id)).map(s => s.file)
   : it.level === 'atom' || !it.file ? [] : [it.file]);
 export const LEVEL_NAME = { body: N_('common.whole_body'), organ: N_('common.organ'), tissue: N_('common.tissue'), cell: N_('common.cell'), organelle: N_('common.organelle'), molecule: N_('common.molecule'), atom: N_('common.atom') };
 const ALIAS = { kidney: 'kidneys', femur: 'leg', muscle: 'leg', skin_organ: 'body', artery: 'heart', blood_vessels: 'heart', bone: 'leg', digestive: 'small_intestine' };
@@ -50,6 +52,11 @@ const MOL_ELEMS = { water: ['O', 'H'], glucose: ['C', 'O', 'H'], atp: ['P', 'N',
 
 let catP = null;
 export function loadCatalog() { return (catP ||= catalogs()); }
+/** Every scanned part's name, label, system and centre: only the 3D view needs it, so it is fetched when a scanned model opens. */
+let partsP = null;
+export function loadParts() {
+  return (partsP ||= fetch(import.meta.env.BASE_URL + 'models/catalog_parts.json').then(r => (r.ok ? r.json() : { parts: [] })).then(j => j.parts || []).catch(() => (partsP = null, [])));
+}
 async function catalogs() {
   const get = f => fetch(import.meta.env.BASE_URL + 'models/' + f).then(r => r.ok ? r.json() : null).catch(() => null);
   const [an, ce, mo] = await Promise.all([get('catalog_anatomy.json'), get('catalog_cells.json'), get('catalog_molecules.json')]);

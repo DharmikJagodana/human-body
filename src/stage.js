@@ -13,10 +13,22 @@ import { createOrient } from './orient.js';
  *   progress: object, showProgress: () => void, onFrame: (dt: number) => void, onPick: (ray: THREE.Raycaster) => void,
  *   onSpace: () => void}} o
  */
+/** True where WebGL is drawn by the processor instead of a graphics chip (no driver, a virtual machine, a test robot):
+ *  every pixel then costs main-thread time, so the view draws fewer of them and skips smoothing and shadows. */
+function softwareGL() {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2') || document.createElement('canvas').getContext('webgl');
+    const dbg = gl?.getExtension('WEBGL_debug_renderer_info');
+    const name = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : '';
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+  } catch { return false; }
+}
 export function createStage({ canvas, labelLayer, reduced, ui, progress, showProgress, onFrame, onPick, onSpace }) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  const software = softwareGL();
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !software, alpha: true });
   renderer.setClearColor(0x000000, 0);
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(software ? 0.75 : Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -72,7 +84,7 @@ export function createStage({ canvas, labelLayer, reduced, ui, progress, showPro
     post = { ao, setSize: (w, h) => ao.setSize(w, h), render: () => ao.render(renderer, null, NONE) };
   }
   function stopPost() { postOff = true; if (post) { post.ao.dispose(); post = null; } }
-  const postOk = !reduced && typeof matchMedia === 'function' && !matchMedia('(max-width: 820px), (pointer: coarse)').matches
+  const postOk = !reduced && !software && typeof matchMedia === 'function' && !matchMedia('(max-width: 820px), (pointer: coarse)').matches
     && (navigator.hardwareConcurrency || 4) > 4 && !/[?&]ao=0/.test(location.search);
 
   // ---------- loading
@@ -219,7 +231,7 @@ export function createStage({ canvas, labelLayer, reduced, ui, progress, showPro
   // a device that cannot keep up draws fewer pixels: after a slow stretch, the resolution steps down (never below 1)
   let dpr = renderer.getPixelRatio(); const slow = [];
   function adapt(raw) {
-    if (raw > 0.25 || document.hidden || (dpr <= 1 && !post)) return;   // a throttled or hidden tab says nothing about speed
+    if (raw > 0.25 || document.hidden || (dpr <= 1 && !post) || software) return;   // a throttled or hidden tab says nothing about speed
     slow.push(raw); if (slow.length < 90) return;
     const med = slow.sort((a, b) => a - b)[45]; slow.length = 0;
     if (med > 0.028 && post) { stopPost(); return; }   // the contact shadows go first

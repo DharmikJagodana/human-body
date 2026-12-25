@@ -71,7 +71,10 @@ for (const p of pages.values()) {
   if (p.htmlLang !== p.lang) err(u, `<html lang="${p.htmlLang}"> but the URL is in "${p.lang}"`);
   if (p.titles.length !== 1 || !p.titles[0].trim()) err(u, `needs exactly one non-empty <title> (found ${p.titles.length})`);
   if (!p.description) err(u, 'no meta description');
-  else if (p.description.length < 50 || p.description.length > 170) warn(u, `meta description is ${p.description.length} characters (aim for 50–160)`);
+  else {   // measured as search results show it: a Chinese or Japanese character is about twice as wide
+    const w = [...p.description].reduce((n, c) => n + (/[\u1100-\u115F\u2E80-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFF60\uFFE0-\uFFE6]/.test(c) ? 2 : 1), 0);
+    if (w < 50 || w > 170) warn(u, `meta description is ${w} characters wide (aim for 50–160)`);
+  }
   if (!p.csp) err(u, 'no Content-Security-Policy');
   if (p.canonicals.length !== 1) { err(u, `needs exactly one canonical (found ${p.canonicals.length})`); continue; }
   const can = p.canonicals[0];

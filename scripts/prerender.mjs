@@ -39,7 +39,18 @@ const CSP = ["default-src 'self'", "script-src 'self' 'wasm-unsafe-eval' https:/
 const template = readFileSync(join(DIST, 'index.html'), 'utf8')
   .replace('<meta charset="utf-8">', `<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${CSP}">`);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const clip = (s, n = 158) => (s.length <= n ? s : s.slice(0, s.lastIndexOf(' ', n - 1)) + '…');
+// shortens to about n characters' width at a clause or word break; Chinese and Japanese have no spaces and their
+// characters are twice as wide in search results, so they count double and are cut after 。、，
+const wide = c => /[\u1100-\u115F\u2E80-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFF60\uFFE0-\uFFE6]/.test(c);
+function clip(s, n = 158) {
+  const ch = [...s]; let w = 0, i = 0;
+  for (; i < ch.length; i++) { w += wide(ch[i]) ? 2 : 1; if (w > n - 1) break; }
+  if (i >= ch.length) return s;
+  const head = ch.slice(0, i).join(''), sp = head.lastIndexOf(' ');
+  const pu = Math.max(...['。', '、', '，', '；', '！', '？', '।'].map(p => head.lastIndexOf(p)));
+  const cut = pu > head.length * 0.5 ? pu + 1 : sp > head.length * 0.5 ? sp : head.length;
+  return head.slice(0, cut).replace(/[、，；。\s]+$/, '') + '…';
+}
 const write = (path, html) => { const f = join(DIST, path, path.endsWith('.html') ? '' : 'index.html'); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, html); };
 
 // ---------- which languages are ready
@@ -72,6 +83,19 @@ const aboutOf = it => ({ '@type': { molecule: 'MolecularEntity', atom: 'Chemical
 
 // ---------- one page
 // Start downloading the page's 3D model (and the Draco decoder) with the HTML, not after the scripts have run
+// A first visit's "how to use the view" card, in the page itself so it shows with the first paint instead of after the
+// scripts (public/theme.js shows it only to a reader who has not closed it before; src/modules/explore.js wires it up)
+function hintCard(kind, id) {
+  const it = kind === 'explore' ? items[id || 'body'] : kind === 'tour' ? items[TOURS.find(T => T.id === id)?.chain[0]] : null;
+  if (!it) return '';
+  const scannedIt = it.level === 'body' || (it.level === 'organ' && !!it.min);
+  const li = (k, cls = '') => `<li${cls ? ` class="${cls}"` : ''}>${esc(t(k))}</li>`;
+  return `\n    <div class="hint" id="hint" data-static role="region" aria-labelledby="hint-title" data-nosnippet>` +
+    `<p class="hint-title" id="hint-title">${esc(t('explore.hint_title'))}</p><ul>` +
+    li('explore.hint_turn_touch', 'on-touch') + li('explore.hint_turn_mouse', 'on-mouse') + li('explore.hint_pick_touch', 'on-touch') + li('explore.hint_pick_mouse', 'on-mouse') +
+    (it.steps?.length ? li('explore.hint_play') : '') + (scannedIt ? li('explore.hint_orient') : '') + li('explore.hint_keys', 'on-mouse') +
+    `</ul><button class="btn primary" type="button">${esc(t('explore.hint_ok'))}</button></div>`;
+}
 function preloads(kind, id) {
   const it = kind === 'explore' ? items[id || 'body'] : kind === 'tour' ? items[TOURS.find(T => T.id === id)?.chain[0]] : null;
   const files = it ? modelFiles(it) : [];
@@ -109,7 +133,8 @@ ${langs.filter(L => L !== lang).map(L => `<meta property="og:locale:alternate" c
     .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
     .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(description)}">`)
     .replace('<!--seo-head-->', head)
-    .replace('<!--seo-body-->', body);
+    .replace('<!--seo-body-->', body)
+    .replace(/(<div id="labels"[^>]*><\/div>)/, m => m + hintCard(kind, id));
 }
 const site = lang => ({ '@type': 'WebSite', '@id': SITE + '/#site', name: t('common.human_body_explorer'), url: SITE + href('home', null, lang.code), inLanguage: lang.code, publisher: ME });
 // the page itself: its picture, trail and date, tied to the site

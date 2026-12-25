@@ -1,7 +1,7 @@
 // Explore: one continuous zoom from the real whole body (BodyParts3D) down through organs, tissues,
 // cells and molecules (PDB coordinates) to single atoms with their electron clouds.
 import { smooth } from '../lib.js';
-import { loadCatalog, LEVEL_NAME, ELEMENTS, TOURS, sizeText, tr, trFacts, shortTitle, DEFAULT_SYSTEMS, VIEWS } from '../data.js';
+import { loadCatalog, loadParts, BODY_FIRST, LEVEL_NAME, ELEMENTS, TOURS, sizeText, tr, trFacts, shortTitle, DEFAULT_SYSTEMS, VIEWS } from '../data.js';
 import { t, tx, N_, num } from '../i18n/index.js';
 import { href, parse, record } from '../router.js';
 import { rememberPlace, takePlace } from '../stale.js';
@@ -99,8 +99,13 @@ async function addSystem(ctx, g, s) {
 async function buildBody(ctx) {
   const g = new THREE.Group();
   const on = (anatomy?.systems || []).filter(s => sysVisible[s.id] ?? defaultOn(s.id));
-  await Promise.all(on.map(s => addSystem(ctx, g, s)));
+  // the body is drawn once its frame and organs are in; the vessel and nerve networks join it as they arrive
+  const first = on.filter(s => BODY_FIRST.includes(s.id)), late = on.filter(s => !BODY_FIRST.includes(s.id));
+  await Promise.all((first.length ? first : on).map(s => addSystem(ctx, g, s)));
   bodyGroup = g;
+  if (first.length) for (const s of late) loadingSystems[s.id] ||= addSystem(ctx, g, s).then(() => {
+    if (bodyGroup === g && document.getElementById('xray')?.getAttribute('aria-pressed') === 'true') module.xray(true, ctx);   // a late system joins the x-ray view
+  }).catch(() => {}).finally(() => delete loadingSystems[s.id]);
   return g;
 }
 /** Shows or hides a body system, downloading it first if it has not been yet. */
@@ -176,7 +181,7 @@ function shellGeometry(part, own) {
 /** Puts the see-through body around a scanned organ (in the background: the organ is shown first). */
 async function addBodyContext(ctx, it, obj, wrap, token) {
   if (it.level !== 'organ' || !scanned(it)) return;
-  const [skin, bones] = await Promise.all(['anat_skin', 'anat_skeleton'].map(f => ctx.load(f).catch(() => null)));
+  const [skin, bones] = await Promise.all(['anat_skin_lo', 'anat_skeleton_lo'].map(f => ctx.load(f).catch(() => null)));
   if (token !== goToken || !ctx.alive() || cur !== it || !wrap.parent) return;
   const own = new Set(); obj.traverse(o => { if (o.isMesh) own.add(o.name.replace(/_\d+$/, '')); });
   const g = new THREE.Group(); g.name = 'body-context';
@@ -318,11 +323,15 @@ async function go(ctx, id, dir = 0, newStack = null, fromTour = false) {
   const token = ++goToken;
   ctx.root.userData.busy = true;
   ctx.loading({ name: t('explore.loading_name', { name: tr(it, 'title') }), poster: thumbs[id] });
+  firstHint(ctx, it);   // a first visit reads how to use the view while the model downloads
+  if (!fromTour) ctx.info({ tag: [t(LEVEL_NAME[it.level]), tr(it, 'size')].filter(Boolean).join(' · '), title: tr(it, 'title'), lead: tr(it, 'summary') });   // the text needs no model: shown while it downloads
   let obj;
   try {
+    const parts = scanned(it) && !partsIndex.length ? loadParts().then(p => { partsIndex = p; byPart = null; }) : null;
     if (it.level === 'body') obj = await buildBody(ctx);
     else if (it.level === 'atom') obj = atomModel(it.elem);
     else obj = await ctx.load(it.file.replace('.glb', ''));
+    await parts;
   } catch (e) { console.error(e); ctx.loading({ error: t('explore.could_not_load_name', { name: tr(it, 'title') }) }); return; }
   if (token !== goToken || !ctx.alive()) return;
   ctx.loading(null);
@@ -360,7 +369,6 @@ async function go(ctx, id, dir = 0, newStack = null, fromTour = false) {
   panel(ctx, it);
   frame(ctx, it, wrap, true);
   ctx.orient(scanned(it) ? wrap : null);   // anatomy is in body space; cells and molecules have no front or back
-  firstHint(ctx, it);
   addBodyContext(ctx, it, obj, wrap, token);
   const bb = document.getElementById('bodyBtn'); if (bb) bb.hidden = !(it.level === 'organ' && scanned(it));
   // the real process (a heartbeat, a breath…) runs on the model's own parts
@@ -429,29 +437,35 @@ let goToken = 0, partLabels = [], tour = null, stepPlay = null, dimmed = false;
 /** Shown once, on the first model a visitor opens: how to turn it, pick a part, play the steps. */
 let hintEl = null;
 function firstHint(ctx, it) {
-  try { if (localStorage.getItem('hb:hint')) return; } catch { return; }
+  const built = document.getElementById('hint');   // the page's own copy (scripts/prerender.mjs), shown from the first paint
+  let seen = true; try { seen = !!localStorage.getItem('hb:hint'); } catch { /* private mode: never shown */ }
+  if (seen) { built?.remove(); return; }
   if (hintEl) return;
-  const touch = matchMedia('(pointer: coarse)').matches;
-  const box = el('div', 'hint'); box.setAttribute('role', 'region'); box.setAttribute('aria-labelledby', 'hint-title');
-  const h = el('p', 'hint-title', t('explore.hint_title')); h.id = 'hint-title';
-  const ul = el('ul');
-  const tips = [touch ? N_('explore.hint_turn_touch') : N_('explore.hint_turn_mouse'), touch ? N_('explore.hint_pick_touch') : N_('explore.hint_pick_mouse')];
-  if (it.steps?.length) tips.push(N_('explore.hint_play'));
-  if (scanned(it)) tips.push(N_('explore.hint_orient'));
-  if (!touch) tips.push(N_('explore.hint_keys'));
-  for (const k of tips) ul.append(el('li', '', t(k)));
-  const ok = el('button', 'btn primary', t('explore.hint_ok')); ok.type = 'button';
-  box.append(h, ul, ok);
+  let box = built, ok = built?.querySelector('button');
+  if (!box) {
+    const touch = matchMedia('(pointer: coarse)').matches;
+    box = el('div', 'hint'); box.setAttribute('role', 'region'); box.setAttribute('aria-labelledby', 'hint-title');
+    const h = el('p', 'hint-title', t('explore.hint_title')); h.id = 'hint-title';
+    const ul = el('ul');
+    const tips = [touch ? N_('explore.hint_turn_touch') : N_('explore.hint_turn_mouse'), touch ? N_('explore.hint_pick_touch') : N_('explore.hint_pick_mouse')];
+    if (it.steps?.length) tips.push(N_('explore.hint_play'));
+    if (scanned(it)) tips.push(N_('explore.hint_orient'));
+    if (!touch) tips.push(N_('explore.hint_keys'));
+    for (const k of tips) ul.append(el('li', '', t(k)));
+    ok = el('button', 'btn primary', t('explore.hint_ok')); ok.type = 'button';
+    box.append(h, ul, ok);
+  }
   const canvas = document.getElementById('gl');
   const close = () => {
     if (!hintEl) return;
     try { localStorage.setItem('hb:hint', '1'); } catch { /* private mode */ }
-    hintEl.remove(); hintEl = null;
+    hintEl.remove(); hintEl = null; delete document.documentElement.dataset.hint;
     canvas.removeEventListener('pointerdown', close); removeEventListener('keydown', onKey, true);
   };
   const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(); } };   // only the hint: not the step card behind it
   ok.addEventListener('click', () => { close(); canvas.focus({ preventScroll: true }); });
-  document.getElementById('labels').after(box); hintEl = box;   // straight after the 3D view in keyboard order
+  if (!built) document.getElementById('labels').after(box);
+  hintEl = box;   // straight after the 3D view in keyboard order
   setTimeout(() => { if (hintEl === box) canvas.addEventListener('pointerdown', close); }, 800);   // the reader has started: it has done its job
   addEventListener('keydown', onKey, true);
 }
@@ -1238,7 +1252,6 @@ const module = {
     if (sh) sh.onclick = () => shareMoment(ctx);
     const mb = document.getElementById('measureBtn');
     if (mb) { mb.setAttribute('aria-pressed', 'false'); mb.onclick = () => setMeasuring(ctx, !measuring); }
-    partsIndex = anatomy?.parts || [];
     const r = parse();
     if (r.kind === 'tour') startTour(ctx, r.id); else await go(ctx, idFromHash() || 'body', 0);
   },

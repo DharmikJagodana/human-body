@@ -500,7 +500,15 @@ function languageMenu() {
   interceptLinks();
   initGlossary();
   await route();
-  // the 3D engine is fetched while the reader looks at the home page, so opening a model is quick (not on Save-Data)
-  if (!S && hasWebGL && !navigator.connection?.saveData) (window.requestIdleCallback || setTimeout)(() => import('./stage.js'), { timeout: 4000 });
+  // the 3D engine's files are downloaded while the reader looks at a text page, so opening a model is quick; only
+  // downloaded, not run, so the page stays responsive (not on Save-Data or a slow connection)
+  const slowNet = navigator.connection?.saveData || /(^|-)2g$/.test(navigator.connection?.effectiveType || '');
+  const prefetch = () => (window.requestIdleCallback || setTimeout)(() => {
+    if (S) return;
+    for (const u of document.querySelector('meta[name="hb-prefetch"]')?.content.split(' ').filter(Boolean) || []) {
+      const l = document.createElement('link'); l.rel = 'prefetch'; l.as = 'script'; l.crossOrigin = ''; l.href = u; document.head.append(l);
+    }
+  }, { timeout: 5000 });
+  if (!S && hasWebGL && !slowNet) document.readyState === 'complete' ? prefetch() : addEventListener('load', prefetch, { once: true });
 })();
 }

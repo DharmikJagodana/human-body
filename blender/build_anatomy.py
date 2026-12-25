@@ -10,7 +10,8 @@ Produces
   blender/output/human_body_full.blend   every part at full resolution, one collection per body system
   models/anat_<system>.glb               decimated + Draco-compressed systems for the web app
   models/organ_<organ>.glb               full-resolution organ groups (heart, brain, lungs, ...)
-  models/catalog_anatomy.json            systems, organs, every part's name/system/centroid (glTF coords, metres)
+  models/catalog_anatomy.json            systems and organs
+  models/catalog_parts.json              every part's name/system/centroid (glTF coords, metres)
 
 All coordinates stay in body space (metres, feet on the floor at y=0, facing +Z in glTF) so every file lines up.
 Lungs, liver and thyroid are missing from the BodyParts3D 4.0 IS-A set; they are reconstructed as volumes that
@@ -448,8 +449,11 @@ def main():
         t, summ, facts = ORGAN_INFO[k]
         cat['organs'].append({'id': k, 'file': fn, 'title': t, 'summary': summ, 'facts': facts, 'count': len(objs),
                               'min': to3(mn), 'max': to3(mx), 'parts': [o.name for o in objs]})
+    # every part's name, system and centre is only needed by the 3D view, so it is a file of its own
+    with open(os.path.join(OUT, 'catalog_parts.json'), 'w') as f:
+        json.dump({'parts': cat.pop('parts')}, f, separators=(',', ':'))
     with open(os.path.join(OUT, 'catalog_anatomy.json'), 'w') as f:
-        json.dump(cat, f)
+        json.dump(cat, f, separators=(',', ':'))
     log('DONE', len(cat['parts']), 'parts')
 
 main()

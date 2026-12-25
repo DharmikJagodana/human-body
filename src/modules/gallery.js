@@ -26,11 +26,22 @@ function atomThumb(e) { // a small electron-cloud picture drawn on a canvas
     }
   }
   g.fillStyle = '#ff6b9d'; g.beginPath(); g.arc(180, 135, 6, 0, 7); g.fill();
-  return c.toDataURL('image/png');
+  return c;
+}
+// an atom's picture is drawn only when it comes near the screen, and encoded off the main thread (once per element)
+const atomUrls = new Map();
+const atomSeen = typeof IntersectionObserver === 'function' && new IntersectionObserver(es => {
+  for (const e of es) if (e.isIntersecting) { atomSeen.unobserve(e.target); paintAtom(e.target); }
+}, { rootMargin: '300px' });
+function paintAtom(im) {
+  const k = im.dataset.elem;
+  if (!atomUrls.has(k)) atomUrls.set(k, new Promise(res => atomThumb(k).toBlob(b => res(b ? URL.createObjectURL(b) : ''), 'image/webp', 0.82)));
+  atomUrls.get(k).then(u => { if (u) im.src = u; });
 }
 const img = (it, thumbs) => {
-  const im = el('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
-  im.src = thumbs[it.id] || (it.level === 'atom' ? atomThumb(it.elem) : '');
+  const im = el('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.width = 360; im.height = 270;   // the pictures' own size, so the layout never jumps
+  if (thumbs[it.id]) im.src = thumbs[it.id];
+  else if (it.level === 'atom') { im.dataset.elem = it.elem; atomSeen ? atomSeen.observe(im) : paintAtom(im); }
   return im;
 };
 const sizeOf = it => (it.scale_m ? sizeText(it.scale_m) : tr(it, 'size')).replace(/^(\u2066?)~/, '$1');
