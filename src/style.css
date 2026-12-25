@@ -436,10 +436,10 @@ body.home-mode .app{display:none}
 
 .lbl span[role=button]:focus-visible{outline:2px solid var(--eosin);outline-offset:2px}
 #gl:focus-visible{outline:2px solid var(--eosin);outline-offset:-2px}
-.seo{max-width:46rem;margin:0 auto;padding:24px 20px 64px;line-height:1.6}
-.seo h1{font:400 calc(clamp(28px,5vw,40px)*var(--ts))/1.15 var(--f-display);margin:0 0 12px}
-.seo h2{font:400 calc(22px*var(--ts))/1.25 var(--f-display);margin:28px 0 8px}
-.seo a{color:var(--eosin)}
+:is(.seo,.textpage){max-width:46rem;margin:0 auto;padding:24px 20px 64px;line-height:1.6}
+:is(.seo,.textpage) h1{font:400 calc(clamp(28px,5vw,40px)*var(--ts))/1.15 var(--f-display);margin:0 0 12px}
+:is(.seo,.textpage) h2{font:400 calc(22px*var(--ts))/1.25 var(--f-display);margin:28px 0 8px}
+:is(.seo,.textpage) a:not(.btn){color:var(--eosin)}
 .seo dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px}.seo dt{font-weight:700}.seo dd{margin:0}
 body.live .seo{display:none}
 .nojs{max-width:46rem;margin:0 auto 40px;padding:0 20px;color:var(--fog)}
@@ -673,3 +673,19 @@ a.lz-stop-top:hover b{color:var(--eosin)}
   .lessonbar{padding:8px 16px 10px}
   .lb-note{max-height:4.4em}
 }
+
+/* text pages: body systems, elements, support (src/pages.js) */
+.textpage{padding-top:clamp(20px,4vw,40px);font-size:calc(16px*var(--ts))}
+.textpage h1:focus{outline:none}
+.textpage h2 a{text-decoration:none}.textpage h2 a:hover{text-decoration:underline}
+.textpage ul{padding-inline-start:1.2em}.textpage li{margin-block:4px}
+.tp-crumbs{font-size:calc(13.5px*var(--ts));color:var(--fog);margin-block-end:14px}
+.tp-crumbs a{color:var(--fog)}.tp-crumbs [aria-current]{color:var(--ink);text-decoration:none}
+.tablewrap{overflow-x:auto;margin-inline:-4px;padding-inline:4px;border-radius:8px}
+.tablewrap:focus-visible{outline:2px solid var(--eosin);outline-offset:2px}
+:is(.seo,.textpage) table{border-collapse:collapse;width:100%;min-width:640px;font-size:calc(14.5px*var(--ts));line-height:1.45}
+:is(.seo,.textpage) :is(th,td){padding:9px 10px;border-block-end:1px solid var(--rule);text-align:start;vertical-align:top}
+:is(.seo,.textpage) thead th{font-size:calc(12.5px*var(--ts));font-weight:600;color:var(--fog);white-space:nowrap}
+:is(.seo,.textpage) tbody th{white-space:nowrap}
+:is(.seo,.textpage) td:nth-child(2),:is(.seo,.textpage) td:nth-child(3),:is(.seo,.textpage) td:nth-child(4){white-space:nowrap;font-variant-numeric:tabular-nums}
+.textpage .btn.sponsor{display:inline-flex;text-decoration:none}

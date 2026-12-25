@@ -1,7 +1,7 @@
 // Explore: one continuous zoom from the real whole body (BodyParts3D) down through organs, tissues,
 // cells and molecules (PDB coordinates) to single atoms with their electron clouds.
 import { smooth } from '../lib.js';
-import { loadCatalog, loadParts, BODY_FIRST, LEVEL_NAME, ELEMENTS, TOURS, sizeText, tr, trFacts, shortTitle, DEFAULT_SYSTEMS, VIEWS } from '../data.js';
+import { loadCatalog, loadParts, BODY_FIRST, LEVEL_NAME, ELEMENTS, TOURS, sizeText, tr, trFacts, shortTitle, seoTitle, DEFAULT_SYSTEMS, VIEWS } from '../data.js';
 import { t, tx, N_, num } from '../i18n/index.js';
 import { href, parse, record } from '../router.js';
 import { rememberPlace, takePlace } from '../stale.js';
@@ -363,7 +363,7 @@ async function go(ctx, id, dir = 0, newStack = null, fromTour = false) {
   picked = null; partLabels = [];
   stack = newStack || (dir > 0 && stack.length ? [...stack, id] : path(id));
   if (!(tour && parse().kind === 'tour')) record(hashOf(id));
-  document.title = t('common.name_human_body_explorer', { name: tr(it, 'title') });
+  document.title = seoTitle(it);
   ctx.describe(t('explore.3d_model_name_drag_use', { name: tr(it, 'title') }));
   ctx.openSheet(false);
   panel(ctx, it);

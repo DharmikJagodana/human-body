@@ -39,7 +39,7 @@ const cases = {
   'English left in a translated page': d => sub(d, XA, '<h1>⟦Heart⟧</h1>', '<h1>Heart</h1>'),
   'link leaves the language': d => sub(d, XA, 'href="/en-xa/explore/body/"', 'href="/explore/body/"'),
   'link to a missing page': d => sub(d, HEART, 'href="/explore/body/"', 'href="/explore/no-such-organ/"'),
-  'duplicate title': d => sub(d, 'explore/lungs/index.html', /<title>[^<]*<\/title>/.exec(readFileSync(join(d, 'explore/lungs/index.html'), 'utf8'))[0], '<title>Heart · Human body explorer</title>'),
+  'duplicate title': d => sub(d, 'explore/lungs/index.html', /<title>[^<]*<\/title>/.exec(readFileSync(join(d, 'explore/lungs/index.html'), 'utf8'))[0], /<title>[^<]*<\/title>/.exec(readFileSync(join(d, HEART), 'utf8'))[0]),
   'duplicate meta description': d => sub(d, 'explore/lungs/index.html', /<meta name="description" content="[^"]*">/.exec(readFileSync(join(d, 'explore/lungs/index.html'), 'utf8'))[0], /<meta name="description" content="[^"]*">/.exec(readFileSync(join(d, HEART), 'utf8'))[0]),
   'sentence repeated on a page': d => sub(d, HEART, '<h1>Heart</h1>', '<h1>Heart</h1><p>The same long sentence is written here twice on purpose.</p><p>The same long sentence is written here twice on purpose.</p>'),
   'same link twice in a section': d => sub(d, HEART, '<h2>', '<h2>Twice</h2><ul><li><a href="/explore/body/">a</a></li><li><a href="/explore/body/">b</a></li></ul><h2>'),

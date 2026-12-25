@@ -1,6 +1,7 @@
 // Shared catalog: every item from the whole body down to atoms, with parent/child links, steps and preview images.
 import { STEPS, TOURS } from './steps.js';
 import { t, tx, N_, registerContent } from './i18n/index.js';
+import EN_KEYS from './i18n/locales/en.json';
 import { contentKeys } from './i18n/datakeys.js';
 export { STEPS, TOURS };
 let items = {}, order = [], anatomy = null, thumbs = {};
@@ -112,5 +113,15 @@ export function tr(it, field) {
 }
 export const trFacts = it => (it?.facts || []).map(([a, b]) => [tx(a), tx(b)]);
 /** A short name: "Heart", "Whole body" (no "The", no brackets, no subtitle). */
+/** A model's English name beside its translation when the page's script has no Latin letters ("बेसोफिल (Basophil)"),
+ *  for readers who know the English word from class or are looking up what it means in their language. */
+export function nameWithEnglish(it) {
+  const head = s => s.replace(/\s*[:：].*$/, '');   // "Alveoli: where gas exchange happens" → "Alveoli"
+  const name = head(tr(it, 'title')), en = head(EN_KEYS[it.title] || it.title).replace(/ \(.*\)$/, '');
+  return en && !/[A-Za-z]/.test(name) ? `${name} (${en})` : name;
+}
+/** A model page's title, in the words people search with: "Alveolus: structure, function and location in 3D". */
+const SEO_TITLE = { organ: N_('seo.title_organ'), tissue: N_('seo.title_cell'), cell: N_('seo.title_cell'), organelle: N_('seo.title_cell'), molecule: N_('seo.title_molecule'), atom: N_('seo.title_atom') };
+export const seoTitle = it => (SEO_TITLE[it.level] ? t(SEO_TITLE[it.level], { name: nameWithEnglish(it) }) : t('common.name_human_body_explorer', { name: tr(it, 'title') }));
 export const shortTitle = it => (it.id === 'body' ? t('common.whole_body') : tr(it, 'title').replace(/^The /, '').replace(/ \(.*\)$/, '').replace(/:.*$/, ''));
 

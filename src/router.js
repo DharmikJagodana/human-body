@@ -1,6 +1,7 @@
 // Real addresses, one per page and language, so every page can be shared, indexed and pre-rendered:
 //   /                      home          /tours/   /library/   /glossary/
 //   /lessons/              make a lesson /lesson/#<code>   follow one (the lesson is in the code: src/lessons/codec.js)
+//   /systems/ /systems/digestive/ /elements/ /support/   text pages (src/pages.js)
 //   /explore/heart/        a model       /tour/oxygen/   a guided tour
 //   /hi/explore/heart/     the same page in another language (English has no prefix)
 // Old #explore-heart style links are rewritten to the new address on load.
@@ -18,7 +19,7 @@ const prefix = (lang = getLang()) => (lang === DEFAULT ? '' : '/' + lang);
 
 /** The address of a page: href('explore', 'red_blood_cell') → /explore/red-blood-cell/ */
 export function href(kind = 'home', id = null, lang = getLang()) {
-  const p = { home: '/', tours: '/tours/', library: '/library/', glossary: '/glossary/', lessons: '/lessons/', lesson: '/lesson/', explore: `/explore/${id ? slug(id) + '/' : ''}`, tour: `/tour/${id}/` }[kind] || '/';
+  const p = { home: '/', tours: '/tours/', library: '/library/', glossary: '/glossary/', lessons: '/lessons/', lesson: '/lesson/', systems: `/systems/${id ? slug(id) + '/' : ''}`, elements: '/elements/', support: '/support/', explore: `/explore/${id ? slug(id) + '/' : ''}`, tour: `/tour/${id}/` }[kind] || '/';
   return prefix(lang) + p;
 }
 
@@ -29,7 +30,8 @@ export function parse(path = location.pathname) {
   const [a, b] = segs;
   if (a === 'explore') return { kind: 'explore', id: b ? unslug(b) : 'body' };
   if (a === 'tour' && b) return { kind: 'tour', id: b };
-  if (a === 'tours' || a === 'library' || a === 'glossary' || a === 'lessons' || a === 'lesson') return { kind: a, id: null };
+  if (a === 'systems') return { kind: 'systems', id: b ? unslug(b) : null };
+  if (a === 'tours' || a === 'library' || a === 'glossary' || a === 'lessons' || a === 'lesson' || a === 'elements' || a === 'support') return { kind: a, id: null };
   return { kind: 'home', id: null };
 }
 

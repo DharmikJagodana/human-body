@@ -13,6 +13,7 @@ const MODULES = {
   explore: () => import('./modules/explore.js'),
   gallery: () => import('./modules/gallery.js'),
   lessons: () => import('./modules/lessons.js'),
+  pages: () => import('./modules/pages.js'),
 };
 
 // ---------- the 3D view, loaded on first use
@@ -283,7 +284,7 @@ function pick(ray) {
 }
 
 // ---------- routing
-const ROUTES = { home: 'gallery', tours: 'gallery', library: 'gallery', glossary: 'gallery', explore: 'explore', tour: 'explore', lessons: 'lessons', lesson: 'lessons' };
+const ROUTES = { home: 'gallery', tours: 'gallery', library: 'gallery', glossary: 'gallery', explore: 'explore', tour: 'explore', lessons: 'lessons', lesson: 'lessons', systems: 'pages', elements: 'pages', support: 'pages' };
 let loadToken = 0, exploreMod = null;
 let routed = false;
 // a lesson being followed shows its own strip on the explorer's pages (src/lessons/bar.js, loaded only then)
@@ -308,6 +309,7 @@ async function routeView() {
   if (mod === 'explore' && current && current === exploreMod && ctx) { await exploreMod.route?.(ctx); focusHeading(); return; }
   if (mod === 'gallery' && current?.isGallery && ctx) { current.route?.(ctx); return; }
   if (mod === 'lessons' && current?.isLessons && ctx) { await current.route(ctx); return; }
+  if (mod === 'pages' && current?.isPages && ctx) { current.route(ctx); return; }
   const token = ++loadToken;
   if (current) { current.dispose?.(ctx); if (ctx.root) S.scene.remove(ctx.root); }
   S?.clearLabels();

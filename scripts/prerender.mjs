@@ -27,9 +27,10 @@ const i18n = await vite.ssrLoadModule('/src/i18n/index.js');
 const data = await vite.ssrLoadModule('/src/data.js');
 const router = await vite.ssrLoadModule('/src/router.js');
 const { glossaryList } = await vite.ssrLoadModule('/src/glossary.js');
+const { textPage, systemsWith, SYSTEM_MODELS } = await vite.ssrLoadModule('/src/pages.js');
 const { t, tx, N_, LANGS, DEFAULT, useLang, getLang } = i18n;
-const { items, order, thumbs } = await data.loadCatalog();
-const { TOURS, tr, trFacts, shortTitle, LEVEL_NAME, sizeText, modelFiles } = data;
+const { items, order, thumbs, anatomy } = await data.loadCatalog();
+const { TOURS, tr, trFacts, shortTitle, LEVEL_NAME, sizeText, modelFiles, seoTitle, nameWithEnglish } = data;
 const { href } = router;
 
 // What the page may load: its own files, Google Fonts, the Draco decoder (WebAssembly in a blob worker), and
@@ -153,21 +154,24 @@ function itemPage(it, lang) {
   const facts = trFacts(it);
   const tours = TOURS.filter(T => T.chain.includes(it.id));
   let b = crumbsHtml(trail) + `<h1>${esc(name)}</h1>`
-    + `<p>${esc([t(LEVEL_NAME[it.level]), sizeOf(it)].filter(Boolean).join(' · '))}</p>`
+    + `<p>${esc([t(LEVEL_NAME[it.level]), sizeOf(it), / \(([^()]+)\)$/.test(nameWithEnglish(it)) && !/[A-Za-z]/.test(name) ? t('seo.in_english', { name: nameWithEnglish(it).match(/ \(([^()]+)\)$/)[1] }) : ''].filter(Boolean).join(' · '))}</p>`
     + `<p>${esc(summary)}</p>`;
-  if (it.steps?.length) b += `<h2>${esc(t('seo.how_does_work'))}</h2><ol>${it.steps.map(([a, c]) => `<li><strong>${esc(tx(a))}.</strong> ${esc(tx(c))}</li>`).join('')}</ol>`;
-  if (facts.length) b += `<h2>${esc(t('seo.key_numbers'))}</h2><dl>${facts.map(([a, c]) => `<dt>${esc(a)}</dt><dd>${esc(c)}</dd>`).join('')}</dl>`;
-  if (it.children?.length) b += `<h2>${esc(t('seo.what_made'))}</h2>${linkList(it.children)}`;
+  if (it.steps?.length) b += `<h2>${esc(t('seo.h_how', { name }))}</h2><ol>${it.steps.map(([a, c]) => `<li><strong>${esc(tx(a))}.</strong> ${esc(tx(c))}</li>`).join('')}</ol>`;
+  if (facts.length) b += `<h2>${esc(t('seo.h_numbers', { name }))}</h2><dl>${facts.map(([a, c]) => `<dt>${esc(a)}</dt><dd>${esc(c)}</dd>`).join('')}</dl>`;
+  if (it.children?.length) b += `<h2>${esc(t('seo.h_made', { name }))}</h2>${linkList(it.children)}`;
   // every page that contains it (iron is in haemoglobin, myoglobin and heme), its own parent first
   const within = [...new Set([it.parent, ...order.filter(k => items[k].children?.includes(it.id))])].filter(k => k && items[k] && k !== it.id);
-  if (within.length) b += `<h2>${esc(t('seo.where_found'))}</h2>${linkList(within)}`;
+  if (within.length) b += `<h2>${esc(t('seo.h_where', { name }))}</h2>${linkList(within)}`;
+  const systems = it.level === 'body' ? anatomy.systems.filter(s => SYSTEM_MODELS[s.id]) : systemsWith(anatomy, it.id);
+  if (systems.length) b += `<h2><a href="${href('systems')}">${esc(t('systems.title'))}</a></h2><ul>${systems.map(s => `<li><a href="${href('systems', s.id)}">${esc(tx(s.title))}</a></li>`).join('')}</ul>`;
+  if (it.level === 'atom') b += `<p><a href="${href('elements')}">${esc(t('elements.title'))}</a></p>`;
   // others beside it (the same parent, or else the same level), so every page links sideways as well as up and down
   const related = order.filter(k => k !== it.id && !within.includes(k) && !it.children?.includes(k)
     && (it.parent ? items[k].parent === it.parent : items[k].level === it.level)).slice(0, 8);
   if (related.length) b += `<h2>${esc(t('seo.related'))}</h2>${linkList(related)}`;
   if (tours.length) b += `<h2>${esc(t('common.guided_tours'))}</h2><ul>${tours.map(T => `<li><a href="${href('tour', T.id)}">${esc(tx(T.title))}</a>: ${esc(tx(T.blurb))}</li>`).join('')}</ul>`;
   b += disclaimer();
-  const title = t('common.name_human_body_explorer', { name });
+  const title = seoTitle(it);
   const url = SITE + href('explore', it.id), img = image(it.id), alt = [name, sizeOf(it)].filter(Boolean).join(' · ');
   return page({ kind: 'explore', id: it.id, lang, title, description: clip(summary), img, alt, body: b, ld: { '@context': 'https://schema.org', '@graph': [
     site(lang),
@@ -211,7 +215,7 @@ function homePage(kind, lang) {
   }).join('');
   const h1 = kind === 'tours' ? t('common.guided_tours') : kind === 'library' ? t('common.library') : t('common.zoom_your_whole_body_down');
   const b = `<h1>${esc(h1)}</h1><p>${esc(intro)}</p>` + (kind === 'library' ? lib + toursHtml : toursHtml + lib)
-    + `<p><a href="${href('glossary')}">${esc(t('gloss.footer_link'))}</a></p>` + disclaimer();
+    + `<p><a href="${href('glossary')}">${esc(t('gloss.footer_link'))}</a> · <a href="${href('systems')}">${esc(t('systems.title'))}</a> · <a href="${href('elements')}">${esc(t('elements.title'))}</a> · <a href="${href('support')}">${esc(t('support.title'))}</a></p>` + disclaimer();
   const title = kind === 'home' ? t('common.human_body_explorer_whole_body') : t('common.name_human_body_explorer', { name: h1 });
   const description = kind === 'library' ? t('seo.library_description', { n: Object.keys(items).length })
     : kind === 'tours' ? t('seo.tours_description', { n: TOURS.length }) : clip(intro);
@@ -253,9 +257,19 @@ function lessonPage(lang) {
     .replace('</head>', '<meta name="robots" content="noindex">\n</head>');
 }
 
+// the text pages: body systems, elements, support (src/pages.js, the same text as the app shows)
+function textPageHtml(kind, id, lang) {
+  const p = textPage(kind, id, { items, anatomy });
+  const url = SITE + href(kind, id, lang.code);
+  return page({ kind, id, lang, title: p.title, description: clip(p.description), body: crumbsHtml(p.trail) + p.html + disclaimer(),
+    ld: { '@context': 'https://schema.org', '@graph': [site(lang), webPage(url, p.title, null, { breadcrumb: { '@id': SITE + p.trail.at(-1)[1] + '#trail' },
+      ...(kind === 'systems' && id ? { about: { '@type': 'AnatomicalSystem', name: p.h1 } } : kind === 'elements' ? { about: { '@type': 'Thing', name: p.h1 } } : {}) }), crumbsLd(p.trail)] } });
+}
+
 // ---------- every page in every ready language
 const urls = [];   // [kind, id]
-urls.push(['home', null], ['tours', null], ['library', null], ['glossary', null], ['lessons', null]);
+urls.push(['home', null], ['tours', null], ['library', null], ['glossary', null], ['lessons', null], ['systems', null], ['elements', null], ['support', null]);
+for (const s of anatomy.systems) if (SYSTEM_MODELS[s.id]) urls.push(['systems', s.id]);
 for (const k of order) urls.push(['explore', k]);
 for (const T of TOURS) urls.push(['tour', T.id]);
 let n = 0;
@@ -268,6 +282,7 @@ for (const lang of LANGS) {
   write(join(pre, 'glossary'), glossaryPage(lang));
   write(join(pre, 'lessons'), lessonsPage(lang));
   write(join(pre, 'lesson'), lessonPage(lang));
+  for (const [kind, id] of urls) if (kind === 'systems' || kind === 'elements' || kind === 'support') write(href(kind, id, lang.code).slice(1), textPageHtml(kind, id, lang));
   write(join(pre, 'explore'), itemPage(items.body, lang).replace(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${SITE + href('explore', 'body', lang.code)}">`));
   for (const k of order) write(href('explore', k, lang.code).slice(1), itemPage(items[k], lang));
   for (const T of TOURS) write(href('tour', T.id, lang.code).slice(1), tourPage(T, lang));
@@ -307,8 +322,10 @@ ${TOURS.map(T => `- [${T.title}](${SITE + href('tour', T.id)}): ${T.blurb}`).joi
 ## Models
 ${order.map(k => `- [${items[k].title}](${SITE + href('explore', k)}): ${clip(tr(items[k], 'summary'), 140)}`).join('\n')}
 
-## Glossary
+## Glossary and reference
 - [Glossary](${SITE + href('glossary', null, DEFAULT)}): plain meanings of ${glossaryList().length} body words
+- [Body systems](${SITE + href('systems', null, DEFAULT)}): what each body system does, with its models
+- [What is the human body made of?](${SITE + href('elements', null, DEFAULT)}): the elements of the body, by mass and by number of atoms
 
 ## Full text
 - [llms-full.txt](${SITE}/llms-full.txt): every model's description, steps and numbers in one file
