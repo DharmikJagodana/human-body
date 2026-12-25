@@ -1291,5 +1291,17 @@
  "share.button_title": "Share this view: a link that opens it exactly as it is now",
  "share.copied": "Link copied. It opens this exact view: the same angle, step and measurement.",
  "share.copy_this": "Copy this link to share this exact view:",
- "share.link": "Link to this view"
+ "share.link": "Link to this view",
+ "snap.button": "Save image",
+ "snap.button_title": "Save a picture of this view in Full HD or 4K",
+ "snap.title": "Save a picture",
+ "snap.note": "For slides, notes and posters. Free to use: keep the credit line at the bottom.",
+ "snap.full_hd": "Full HD",
+ "snap.uhd": "4K",
+ "snap.labels": "Show labels",
+ "snap.clear": "Clear background (PNG, for slides)",
+ "snap.making": "Making the picture…",
+ "snap.saved": "Saved {name} ({mb} MB).",
+ "snap.too_big": "This device cannot draw a 4K picture, so {name} was saved in Full HD.",
+ "snap.failed": "The picture could not be made. Try Full HD, or close other tabs and try again."
 }

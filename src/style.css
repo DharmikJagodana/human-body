@@ -706,3 +706,22 @@ a.lz-stop-top:hover b{color:var(--eosin)}
 .off-msg,.off-used{margin:0;color:var(--fog);font-size:calc(14px*var(--ts))}
 .off-msg:empty{display:none}
 .lz-offline{margin-block:18px}
+/* save a picture (src/snapshot.js): a small card beside the view's buttons */
+.snap-menu{position:absolute;right:68px;top:14px;z-index:9;width:min(320px,calc(100% - 84px));padding:16px 16px 12px;border-radius:var(--r);background:var(--mount);border:1px solid var(--rule);box-shadow:0 18px 50px rgb(var(--shade-c) / .35);font-size:calc(14px*var(--ts))}
+.snap-menu h2{margin:0 28px 6px 0;font:500 calc(17px*var(--ts))/1.3 var(--f-display)}
+.snap-note{margin:0 0 12px;color:var(--fog);font-size:calc(13px*var(--ts));line-height:1.45}
+.snap-sizes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.snap-sizes button{display:grid;gap:2px;padding:10px 8px;border-radius:12px;border:1px solid var(--edge);background:var(--raised);text-align:center}
+.snap-sizes button:hover:not(:disabled){border-color:var(--eosin)}
+.snap-sizes button:disabled{opacity:.55;cursor:progress}
+.snap-sizes b{font-size:calc(16px*var(--ts))}
+.snap-sizes span{font:calc(11.5px*var(--ts)) var(--f-mono);color:var(--fog)}
+.snap-menu label{display:flex;align-items:center;gap:8px;padding:5px 0;cursor:pointer}
+.snap-menu input{accent-color:var(--eosin);width:17px;height:17px}
+.snap-msg{margin:6px 0 0;min-height:1.4em;color:var(--fog);font-size:calc(13px*var(--ts));line-height:1.4}
+.snap-msg:empty{display:none}
+.snap-x{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:0;background:none;font-size:22px;line-height:1;color:var(--fog)}
+.snap-x:hover{background:var(--raised);color:var(--text)}
+[dir=rtl] .snap-menu h2{margin:0 0 6px 28px}
+[dir=rtl] .snap-x{right:auto;left:8px}
+@media (max-width:600px){.snap-menu{right:58px;top:10px;width:calc(100% - 70px)}}

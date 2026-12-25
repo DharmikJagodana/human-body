@@ -272,5 +272,38 @@ export function createStage({ canvas, labelLayer, reduced, ui, progress, showPro
     if (!ins.l && !ins.b) camera.clearViewOffset();
     else camera.setViewOffset(r.width, r.height, -ins.l / 2, ins.b / 2, r.width, r.height);
   }
-  return { THREE, scene, camera, renderer, controls, load, label, clearLabels, view, resetView, resize, orient, inset };
+  // ---------- a picture of the view at a set size (Full HD, 4K), drawn once off screen: the visible canvas keeps its size.
+  // Returns a 2D canvas with the scene and where each shown label lands on it. Throws 'too-big' past the device's limit.
+  function renderAt(w, h) {
+    const gl = renderer.getContext(), vp = gl.getParameter(gl.MAX_VIEWPORT_DIMS), rb = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
+    if (w > Math.min(vp[0], rb) || h > Math.min(vp[1], rb)) throw new Error('too-big');   // i18n-ignore: an error code
+    const size = renderer.getSize(new THREE.Vector2()), pr = renderer.getPixelRatio(), fov = camera.fov, aspect = camera.aspect;
+    // the same picture, widened to the new shape: a wide view keeps its width, a tall phone view keeps its middle
+    const va = size.x / Math.max(1, size.y), ta = w / h, tanV = Math.tan(THREE.MathUtils.degToRad(fov / 2));
+    const k = va > ta ? va / ta : va >= 1 ? 1 : Math.max(0.6, va);
+    camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(tanV * k));
+    camera.clearViewOffset(); camera.aspect = ta; camera.updateProjectionMatrix();
+    renderer.setPixelRatio(1); renderer.setSize(w, h, false);
+    const out = document.createElement('canvas'); out.width = w; out.height = h;
+    const shown = [];
+    try {
+      post?.setSize(w, h);
+      renderer.render(scene, camera); post?.render();
+      out.getContext('2d').drawImage(canvas, 0, 0);   // straight after drawing, before the frame is cleared
+      for (const L of labels) {
+        if (!ui.showLabels || L.hidden || L.el.classList.contains('hide') || (L.obj && L.obj.visible === false)) continue;
+        _v.copy(L.pos); if (L.obj) L.obj.localToWorld(_v); _v.project(camera);
+        if (_v.z >= 1 || Math.abs(_v.x) > 1 || Math.abs(_v.y) > 1) continue;
+        shown.push({ text: L.el.textContent, x: (_v.x * 0.5 + 0.5) * w, y: (-_v.y * 0.5 + 0.5) * h, pick: L.el.classList.contains('pick'), el: L.el });
+      }
+    } finally {
+      camera.fov = fov; camera.aspect = aspect;
+      renderer.setPixelRatio(pr); renderer.setSize(size.x, size.y, false);
+      if (ins.l || ins.b) camera.setViewOffset(size.x, size.y, -ins.l / 2, ins.b / 2, size.x, size.y);
+      camera.updateProjectionMatrix();
+      post?.setSize(size.x, size.y);
+    }
+    return { canvas: out, labels: shown };
+  }
+  return { THREE, scene, camera, renderer, controls, load, label, clearLabels, view, resetView, resize, orient, inset, renderAt };
 }

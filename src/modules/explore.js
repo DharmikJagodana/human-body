@@ -397,6 +397,11 @@ export function momentLink(ctx) {
   return u.href.replace(/%2C/g, ',');   // commas are safe in a query and easier to read
 }
 /** Share button: the phone's share sheet where there is one, otherwise copy the link and say so. */
+/** What a saved picture says about itself: the part's name, a file name and where the model comes from. */
+function snapInfo() {
+  const source = scanned(cur) ? 'BodyParts3D © DBCLS' : cur.level === 'molecule' && /^(PDB|RCSB)/.test(cur.source || '') ? cur.source.replace(/^PDB /, 'RCSB PDB ').replace(/^RCSB ideal coordinates/, 'RCSB PDB') : '';   // i18n-ignore: source names
+  return { title: tr(cur, 'title'), slug: cur.id, source, labelsOn: document.getElementById('labelsBtn')?.getAttribute('aria-pressed') !== 'false' };
+}
 async function shareMoment(ctx) {
   const url = momentLink(ctx); if (!url) return;
   try {   // remembered, so a teacher can add it to a lesson (src/modules/lessons.js)
@@ -1254,6 +1259,8 @@ const module = {
     if (bb) { bb.setAttribute('aria-pressed', String(bodyOn)); bb.onclick = () => setBodyContext(!bodyOn); }
     const sh = document.getElementById('shareBtn');
     if (sh) sh.onclick = () => shareMoment(ctx);
+    const sn = document.getElementById('snapBtn');
+    if (sn) sn.onclick = async () => (await import('../snapshot.js')).openSnapshot(ctx, sn, () => snapInfo());
     const mb = document.getElementById('measureBtn');
     if (mb) { mb.setAttribute('aria-pressed', 'false'); mb.onclick = () => setMeasuring(ctx, !measuring); }
     const r = parse();
