@@ -194,6 +194,7 @@
  "offline.pill_title": "Kein Internet: Die Seiten und Modelle, die Sie gespeichert oder geöffnet haben, funktionieren weiterhin.",
  "page.3d_view": "3D-Ansicht",
  "page.human_body_explorer_home": "Entdecker des menschlichen Körpers, Startseite",
+ "page.nojs": "Dieser Entdecker braucht JavaScript und WebGL, um die 3D-Modelle zu zeigen. Der Text dieser Seite steht weiter oben.",
  "page.keyboard_shortcuts": "Tastenkürzel (?)",
  "page.labels": "Beschriftungen",
  "page.loading": "Wird geladen…",

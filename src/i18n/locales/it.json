@@ -194,6 +194,7 @@
  "offline.pill_title": "Nessuna connessione: le pagine e i modelli che hai salvato o aperto funzionano comunque.",
  "page.3d_view": "Vista 3D",
  "page.human_body_explorer_home": "Esploratore del corpo umano, home",
+ "page.nojs": "Questo esploratore ha bisogno di JavaScript e WebGL per mostrare i modelli 3D. Il testo di questa pagina è sopra.",
  "page.keyboard_shortcuts": "Scorciatoie da tastiera (?)",
  "page.labels": "Etichette",
  "page.loading": "Caricamento…",

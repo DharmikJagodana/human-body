@@ -194,6 +194,7 @@
  "offline.pill_title": "انٹرنیٹ نہیں: آپ کے محفوظ کیے یا کھولے گئے صفحات اور ماڈل اب بھی چلتے ہیں۔",
  "page.3d_view": "3D منظر",
  "page.human_body_explorer_home": "انسانی جسم ایکسپلورر، ہوم",
+ "page.nojs": "3D ماڈل دکھانے کے لیے اس ایکسپلورر کو JavaScript اور WebGL درکار ہیں۔ اس صفحے کا متن اوپر ہے۔",
  "page.keyboard_shortcuts": "کی بورڈ شارٹ کٹ (?)",
  "page.labels": "لیبل",
  "page.loading": "لوڈ ہو رہا ہے…",

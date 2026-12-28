@@ -194,6 +194,7 @@
  "offline.pill_title": "Không có internet: các trang và mô hình bạn đã lưu hoặc đã mở vẫn hoạt động.",
  "page.3d_view": "Chế độ xem 3D",
  "page.human_body_explorer_home": "Khám phá cơ thể người, trang chủ",
+ "page.nojs": "Trình khám phá này cần JavaScript và WebGL để hiển thị các mô hình 3D. Nội dung của trang ở phía trên.",
  "page.keyboard_shortcuts": "Phím tắt (?)",
  "page.labels": "Nhãn",
  "page.loading": "Đang tải…",

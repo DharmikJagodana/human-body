@@ -194,6 +194,7 @@
  "offline.pill_title": "ইন্টারনেট নেই: আপনার সেভ করা বা খোলা পৃষ্ঠা ও মডেল এখনও চলে।",
  "page.3d_view": "3D দৃশ্য",
  "page.human_body_explorer_home": "মানবদেহ অন্বেষক, প্রথম পাতা",
+ "page.nojs": "3D মডেল দেখাতে এই অন্বেষকের JavaScript ও WebGL দরকার। এই পাতার লেখা ওপরে আছে।",
  "page.keyboard_shortcuts": "কিবোর্ড শর্টকাট (?)",
  "page.labels": "লেবেল",
  "page.loading": "লোড হচ্ছে…",

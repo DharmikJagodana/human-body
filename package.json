@@ -10,6 +10,7 @@
     "url": "https://github.com/DharmikJagodana/human-body.git"
   },
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
     "draco": "node scripts/copy-draco.mjs",
     "predev": "npm run draco && node scripts/thumbs.mjs",
     "dev": "vite",

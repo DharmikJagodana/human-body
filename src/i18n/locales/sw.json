@@ -194,6 +194,7 @@
  "offline.pill_title": "Hakuna intaneti: kurasa na modeli ulizohifadhi au kufungua bado zinafanya kazi.",
  "page.3d_view": "Mwonekano wa 3D",
  "page.human_body_explorer_home": "Kichunguzi cha Mwili wa Binadamu, mwanzo",
+ "page.nojs": "Kichunguzi hiki kinahitaji JavaScript na WebGL ili kuonyesha miundo ya 3D. Maandishi ya ukurasa huu yako juu.",
  "page.keyboard_shortcuts": "Njia za mkato za kibodi (?)",
  "page.labels": "Lebo",
  "page.loading": "Inapakia…",

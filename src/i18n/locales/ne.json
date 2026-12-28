@@ -194,6 +194,7 @@
  "offline.pill_title": "इन्टरनेट छैन: तपाईंले सुरक्षित गरेका वा खोलेका पृष्ठ र मोडेलहरू अझै चल्छन्।",
  "page.3d_view": "3D दृश्य",
  "page.human_body_explorer_home": "मानव शरीर अन्वेषक, गृहपृष्ठ",
+ "page.nojs": "3D मोडेल देखाउन यो अन्वेषकलाई JavaScript र WebGL चाहिन्छ। यस पृष्ठको पाठ माथि छ।",
  "page.keyboard_shortcuts": "किबोर्ड सर्टकटहरू (?)",
  "page.labels": "लेबल",
  "page.loading": "लोड हुँदैछ…",

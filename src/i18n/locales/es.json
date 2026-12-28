@@ -194,6 +194,7 @@
  "offline.pill_title": "Sin internet: las páginas y modelos que guardaste o abriste siguen funcionando.",
  "page.3d_view": "Vista 3D",
  "page.human_body_explorer_home": "Explorador del cuerpo humano, inicio",
+ "page.nojs": "Este explorador necesita JavaScript y WebGL para mostrar los modelos 3D. El texto de esta página está arriba.",
  "page.keyboard_shortcuts": "Atajos de teclado (?)",
  "page.labels": "Etiquetas",
  "page.loading": "Cargando…",

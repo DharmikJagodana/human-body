@@ -194,6 +194,7 @@
  "offline.pill_title": "Tiada internet: halaman dan model yang anda simpan atau buka masih berfungsi.",
  "page.3d_view": "Paparan 3D",
  "page.human_body_explorer_home": "Penjelajah tubuh manusia, laman utama",
+ "page.nojs": "Penjelajah ini memerlukan JavaScript dan WebGL untuk memaparkan model 3D. Teks halaman ini ada di atas.",
  "page.keyboard_shortcuts": "Pintasan papan kekunci (?)",
  "page.labels": "Label",
  "page.loading": "Memuatkan…",

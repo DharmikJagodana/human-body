@@ -194,6 +194,7 @@
  "offline.pill_title": "无网络：你保存或打开过的页面和模型仍可使用。",
  "page.3d_view": "3D 视图",
  "page.human_body_explorer_home": "人体探索，首页",
+ "page.nojs": "此探索器需要 JavaScript 和 WebGL 才能显示 3D 模型。本页文字在上方。",
  "page.keyboard_shortcuts": "键盘快捷键（?）",
  "page.labels": "标签",
  "page.loading": "正在加载…",

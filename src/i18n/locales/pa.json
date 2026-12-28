@@ -194,6 +194,7 @@
  "offline.pill_title": "ਇੰਟਰਨੈੱਟ ਨਹੀਂ: ਤੁਹਾਡੇ ਸੇਵ ਕੀਤੇ ਜਾਂ ਖੋਲ੍ਹੇ ਪੰਨੇ ਅਤੇ ਮਾਡਲ ਅਜੇ ਵੀ ਚੱਲਦੇ ਹਨ।",
  "page.3d_view": "3D ਦ੍ਰਿਸ਼",
  "page.human_body_explorer_home": "ਮਨੁੱਖੀ ਸਰੀਰ ਐਕਸਪਲੋਰਰ, ਮੁੱਖ ਪੰਨਾ",
+ "page.nojs": "3D ਮਾਡਲ ਦਿਖਾਉਣ ਲਈ ਇਸ ਐਕਸਪਲੋਰਰ ਨੂੰ JavaScript ਅਤੇ WebGL ਦੀ ਲੋੜ ਹੈ। ਇਸ ਪੰਨੇ ਦੀ ਲਿਖਤ ਉੱਪਰ ਹੈ।",
  "page.keyboard_shortcuts": "ਕੀਬੋਰਡ ਸ਼ਾਰਟਕੱਟ (?)",
  "page.labels": "ਲੇਬਲ",
  "page.loading": "ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…",

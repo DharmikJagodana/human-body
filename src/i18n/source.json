@@ -194,6 +194,7 @@
  "offline.pill_title": "No internet: the pages and models you saved or opened still work.",
  "page.3d_view": "3D view",
  "page.human_body_explorer_home": "Human body explorer, home",
+ "page.nojs": "This explorer needs JavaScript and WebGL to show the 3D models. The text of this page is above.",
  "page.keyboard_shortcuts": "Keyboard shortcuts (?)",
  "page.labels": "Labels",
  "page.loading": "Loading…",

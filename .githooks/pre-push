@@ -1,0 +1,11 @@
+#!/bin/sh
+# Before a push: the same quick checks CI runs first (models, contrast, untranslated text, translation keys), about
+# 10 seconds, so a slip is caught here rather than after the push. Skip once with: git push --no-verify
+echo "pre-push: npm run check"
+if ! npm run check --silent > .git/pre-push.log 2>&1; then
+  grep -v ".json: [0-9]*/[0-9]* translated" .git/pre-push.log | tail -20
+  echo
+  echo "pre-push: the checks failed, so nothing was pushed (full output: .git/pre-push.log)."
+  exit 1
+fi
+echo "pre-push: checks passed"

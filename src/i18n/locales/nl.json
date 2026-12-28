@@ -194,6 +194,7 @@
  "offline.pill_title": "Geen internet: de pagina's en modellen die je hebt bewaard of geopend, werken nog steeds.",
  "page.3d_view": "3D-weergave",
  "page.human_body_explorer_home": "Ontdek het menselijk lichaam, startpagina",
+ "page.nojs": "Deze verkenner heeft JavaScript en WebGL nodig om de 3D-modellen te tonen. De tekst van deze pagina staat hierboven.",
  "page.keyboard_shortcuts": "Sneltoetsen (?)",
  "page.labels": "Labels",
  "page.loading": "Laden…",

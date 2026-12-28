@@ -194,6 +194,7 @@
  "offline.pill_title": "İnternet yok: kaydettiğin veya açtığın sayfalar ve modeller çalışmaya devam ediyor.",
  "page.3d_view": "3D görünüm",
  "page.human_body_explorer_home": "İnsan Vücudu Gezgini, ana sayfa",
+ "page.nojs": "Bu gezgin, 3B modelleri göstermek için JavaScript ve WebGL gerektirir. Bu sayfanın metni yukarıda.",
  "page.keyboard_shortcuts": "Klavye kısayolları (?)",
  "page.labels": "Etiketler",
  "page.loading": "Yükleniyor…",

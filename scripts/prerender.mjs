@@ -42,6 +42,14 @@ const CSP = ["default-src 'self'", "script-src 'self' 'wasm-unsafe-eval' https:/
   "font-src https://fonts.gstatic.com", "img-src 'self' data: blob:", "connect-src 'self' data: blob: https://cloudflareinsights.com", "object-src 'none'", "base-uri 'self'", "form-action 'self'"].join('; ');
 const template = readFileSync(join(DIST, 'index.html'), 'utf8')
   .replace('<meta charset="utf-8">', `<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${CSP}">`);
+// the page's fixed interface (skip link, header, button labels, the no-JavaScript line) in the page's language, as the
+// app's applyStatic() does once it runs: readers without JavaScript and search engines see it translated too
+const staticText = html => html
+  .replace(/(data-i18n="([\w.]+)"[^>]*>)[^<]*/g, (m, open, key) => open + esc(t(key)))
+  .replace(/<[^>]*\sdata-i18n-attr="([^"]+)"[^>]*>/g, (tag, pairs) => pairs.split(',').reduce((x, pair) => {
+    const [attr, key] = pair.split(':');
+    return x.replace(new RegExp(`(\\s${attr}=")[^"]*"`), (m, a) => a + esc(t(key)) + '"');
+  }, tag));
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 // shortens to about n characters' width at a clause or word break; Chinese and Japanese have no spaces and their
 // characters are twice as wide in search results, so they count double and are cut after 。、，
@@ -132,7 +140,7 @@ ${langs.filter(L => L !== lang).map(L => `<meta property="og:locale:alternate" c
 <meta name="twitter:image" content="${img.url}">
 <meta name="twitter:image:alt" content="${esc(alt)}">${langs.includes(lang) ? '' : '\n<meta name="robots" content="noindex">'}
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
-  return template
+  return staticText(template)
     .replace(/<html lang="[^"]*">/, `<html lang="${lang.code}" dir="${lang.dir || 'ltr'}">`)
     .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
     .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(description)}">`)

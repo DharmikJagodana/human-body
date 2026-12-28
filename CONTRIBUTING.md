@@ -14,6 +14,9 @@ npm run screenshots   # refresh the README images (needs Chrome, with the dev se
 
 Node 20 or newer. No backend: the site is static files.
 
+`npm install` also turns on a pre-push hook (`.githooks/pre-push`) that runs `npm run check` first, about 10 seconds,
+and stops the push if it fails. To skip it once: `git push --no-verify`.
+
 ## Where things live
 
 | Path | What |

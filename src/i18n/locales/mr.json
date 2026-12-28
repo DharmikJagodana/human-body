@@ -194,6 +194,7 @@
  "offline.pill_title": "इंटरनेट नाही: तुम्ही जतन केलेली किंवा उघडलेली पाने आणि मॉडेल अजूनही चालतात.",
  "page.3d_view": "3D दृश्य",
  "page.human_body_explorer_home": "मानवी शरीर एक्सप्लोरर, मुखपृष्ठ",
+ "page.nojs": "3D मॉडेल दाखवण्यासाठी या एक्सप्लोररला JavaScript आणि WebGL लागते. या पानाचा मजकूर वर आहे.",
  "page.keyboard_shortcuts": "कीबोर्ड शॉर्टकट (?)",
  "page.labels": "नावे",
  "page.loading": "लोड होत आहे…",

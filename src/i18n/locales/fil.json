@@ -194,6 +194,7 @@
  "offline.pill_title": "Walang internet: gumagana pa rin ang mga pahina at model na na-save o binuksan mo.",
  "page.3d_view": "3D view",
  "page.human_body_explorer_home": "Explorer ng katawan ng tao, home",
+ "page.nojs": "Kailangan ng explorer na ito ang JavaScript at WebGL para maipakita ang mga 3D model. Nasa itaas ang teksto ng pahinang ito.",
  "page.keyboard_shortcuts": "Mga keyboard shortcut (?)",
  "page.labels": "Mga label",
  "page.loading": "Nilo-load…",
