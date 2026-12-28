@@ -219,6 +219,219 @@ export const TERMS = [
   ['proton', 'atom_H', N_('gloss.proton'), N_('gloss.proton_def'), N_('gloss.proton_forms')],
 ];
 
+/** Each word's nearest relatives, most related first: shown under "Related words" on its page and in its card. */
+const RELATED = {
+  atrium: ['ventricle', 'valve', 'tricuspid_valve', 'mitral_valve', 'vena_cava'],
+  ventricle: ['atrium', 'valve', 'aorta', 'pulmonary_artery', 'heartbeat'],
+  valve: ['mitral_valve', 'tricuspid_valve', 'aortic_valve', 'atrium', 'vein'],
+  artery: ['aorta', 'capillary', 'vein', 'blood_pressure', 'coronary_artery'],
+  vein: ['vena_cava', 'capillary', 'artery', 'valve', 'portal_vein'],
+  capillary: ['artery', 'vein', 'red_blood_cell', 'gas_exchange', 'alveolus'],
+  aorta: ['aortic_valve', 'ventricle', 'artery', 'coronary_artery', 'blood_pressure'],
+  plasma: ['red_blood_cell', 'white_blood_cell', 'platelet', 'antibody', 'glucose'],
+  haemoglobin: ['heme', 'red_blood_cell', 'protein', 'gas_exchange', 'atom'],
+  heme: ['haemoglobin', 'red_blood_cell', 'molecule', 'atom'],
+  alveolus: ['gas_exchange', 'surfactant', 'bronchiole', 'capillary', 'lung'],
+  bronchi: ['trachea', 'bronchiole', 'lung', 'alveolus'],
+  trachea: ['bronchi', 'larynx', 'epiglottis', 'lung', 'cartilage'],
+  diaphragm: ['lung', 'rib', 'gas_exchange', 'skeletal_muscle'],
+  surfactant: ['alveolus', 'gas_exchange', 'lung', 'bronchiole'],
+  oesophagus: ['stomach', 'peristalsis', 'epiglottis', 'tongue', 'mucus'],
+  duodenum: ['stomach', 'small_intestine', 'bile_duct', 'pancreas', 'chyme'],
+  villus: ['microvilli', 'small_intestine', 'epithelium', 'capillary', 'ileum'],
+  bile: ['liver', 'gallbladder', 'bile_duct', 'duodenum', 'hepatocyte'],
+  pancreas: ['islet', 'insulin', 'glucagon', 'enzyme', 'duodenum'],
+  enzyme: ['protein', 'amino_acid', 'metabolism', 'gastric_acid', 'pancreas'],
+  chyme: ['stomach', 'gastric_acid', 'duodenum', 'peristalsis', 'small_intestine'],
+  mucus: ['stomach', 'epithelium', 'gastric_acid', 'trachea', 'oesophagus'],
+  nephron: ['glomerulus', 'podocyte', 'kidney', 'urine', 'ureter'],
+  glomerulus: ['nephron', 'podocyte', 'capillary', 'kidney', 'blood_pressure'],
+  ureter: ['kidney', 'bladder', 'urethra', 'urine', 'nephron'],
+  neuron: ['axon', 'dendrite', 'synapse', 'action_potential', 'myelin'],
+  axon: ['myelin', 'action_potential', 'neuron', 'synapse', 'motor_neuron'],
+  dendrite: ['neuron', 'synapse', 'axon', 'receptor'],
+  myelin: ['axon', 'action_potential', 'neuron', 'spinal_cord'],
+  synapse: ['neurotransmitter', 'receptor', 'neuron', 'dendrite', 'neuromuscular_junction'],
+  neurotransmitter: ['synapse', 'receptor', 'neuron', 'hormone'],
+  channel: ['ion', 'action_potential', 'membrane', 'sodium_potassium_pump', 'aquaporin'],
+  receptor: ['synapse', 'neurotransmitter', 'hormone', 'membrane', 'protein'],
+  retina: ['rods', 'cones', 'fovea', 'photoreceptor', 'optic_nerve'],
+  rods: ['cones', 'photoreceptor', 'rhodopsin', 'retina'],
+  cones: ['rods', 'photoreceptor', 'fovea', 'retina'],
+  rhodopsin: ['rods', 'photoreceptor', 'retina', 'protein'],
+  cornea: ['iris', 'lens', 'pupil', 'sclera', 'lacrimal_gland'],
+  cochlea: ['hair_cell', 'stereocilia', 'ossicles', 'eardrum', 'semicircular_canals'],
+  eardrum: ['ossicles', 'cochlea', 'hair_cell'],
+  ossicles: ['eardrum', 'cochlea', 'hair_cell', 'semicircular_canals'],
+  stereocilia: ['hair_cell', 'cochlea', 'semicircular_canals'],
+  sarcomere: ['actin', 'myosin', 'skeletal_muscle', 'cardiac_muscle', 'atp'],
+  actin: ['myosin', 'sarcomere', 'skeletal_muscle', 'protein'],
+  myosin: ['actin', 'sarcomere', 'atp', 'skeletal_muscle'],
+  tendon: ['achilles_tendon', 'ligament', 'collagen', 'skeletal_muscle', 'biceps'],
+  cartilage: ['patella', 'ligament', 'collagen', 'trachea', 'bone_marrow'],
+  collagen: ['tendon', 'ligament', 'cartilage', 'protein', 'dermis'],
+  membrane: ['cell', 'channel', 'receptor', 'aquaporin', 'cytoplasm'],
+  mitochondrion: ['atp', 'atp_synthase', 'metabolism', 'cell', 'organelle'],
+  nucleus: ['dna', 'chromosome', 'gene', 'cell', 'rna'],
+  ribosome: ['protein', 'rna', 'amino_acid', 'endoplasmic_reticulum'],
+  dna: ['gene', 'chromosome', 'base_pair', 'rna', 'nucleus'],
+  atp: ['atp_synthase', 'mitochondrion', 'metabolism', 'sodium_potassium_pump', 'myosin'],
+  protein: ['amino_acid', 'ribosome', 'enzyme', 'gene', 'collagen'],
+  amino_acid: ['protein', 'ribosome', 'rna', 'enzyme'],
+  insulin: ['glucose', 'glucagon', 'islet', 'pancreas', 'hormone'],
+  glucose: ['insulin', 'glycogen', 'glucagon', 'metabolism', 'atp'],
+  glycogen: ['glucose', 'liver', 'hepatocyte', 'glucagon', 'insulin'],
+  hormone: ['insulin', 'glucagon', 'pituitary', 'thyroid', 'adrenal_gland'],
+  antibody: ['antigen', 'lymphocyte', 'white_blood_cell', 'protein'],
+  epithelium: ['tissue', 'villus', 'mucus', 'epidermis', 'microvilli'],
+  molecule: ['atom', 'protein', 'dna', 'ion'],
+  atom: ['electron', 'proton', 'molecule', 'ion'],
+  tissue: ['cell', 'epithelium', 'organelle', 'skeletal_muscle'],
+  organelle: ['mitochondrion', 'nucleus', 'ribosome', 'golgi', 'lysosome'],
+  femur: ['hip_bone', 'tibia', 'patella', 'quadriceps', 'bone_marrow'],
+  tibia: ['fibula', 'femur', 'patella', 'ligament', 'gastrocnemius'],
+  fibula: ['tibia', 'femur', 'gastrocnemius', 'ligament'],
+  patella: ['femur', 'tibia', 'quadriceps', 'ligament', 'cartilage'],
+  hip_bone: ['femur', 'gluteus_maximus', 'vertebra', 'hamstrings'],
+  humerus: ['scapula', 'radius', 'ulna', 'biceps', 'triceps'],
+  radius: ['ulna', 'humerus', 'carpals', 'biceps'],
+  ulna: ['radius', 'humerus', 'carpals', 'triceps'],
+  scapula: ['clavicle', 'humerus', 'deltoid', 'rib'],
+  clavicle: ['scapula', 'sternum', 'humerus', 'deltoid'],
+  carpals: ['radius', 'ulna', 'phalanges', 'ligament'],
+  phalanges: ['carpals', 'radius', 'ulna', 'tendon'],
+  skull: ['mandible', 'maxilla', 'vertebra', 'cerebrum'],
+  mandible: ['maxilla', 'skull', 'molar', 'incisor', 'tongue'],
+  maxilla: ['mandible', 'skull', 'incisor', 'molar'],
+  vertebra: ['spinal_cord', 'rib', 'skull', 'hip_bone'],
+  rib: ['sternum', 'vertebra', 'diaphragm', 'lung'],
+  sternum: ['rib', 'clavicle', 'bone_marrow'],
+  bone_marrow: ['red_blood_cell', 'white_blood_cell', 'platelet', 'femur', 'sternum'],
+  incisor: ['canine_tooth', 'molar', 'mandible', 'maxilla'],
+  canine_tooth: ['incisor', 'molar', 'mandible', 'maxilla'],
+  molar: ['incisor', 'canine_tooth', 'mandible', 'tongue'],
+  tongue: ['molar', 'epiglottis', 'oesophagus', 'larynx', 'mandible'],
+  skeletal_muscle: ['sarcomere', 'tendon', 'neuromuscular_junction', 'motor_neuron', 'biceps'],
+  cardiac_muscle: ['heartbeat', 'sarcomere', 'smooth_muscle', 'skeletal_muscle', 'ventricle'],
+  smooth_muscle: ['peristalsis', 'artery', 'skeletal_muscle', 'cardiac_muscle'],
+  biceps: ['triceps', 'humerus', 'radius', 'tendon', 'skeletal_muscle'],
+  triceps: ['biceps', 'humerus', 'ulna', 'deltoid'],
+  deltoid: ['scapula', 'clavicle', 'humerus', 'triceps'],
+  quadriceps: ['hamstrings', 'femur', 'patella', 'gluteus_maximus'],
+  hamstrings: ['quadriceps', 'femur', 'gluteus_maximus', 'tibia'],
+  gastrocnemius: ['achilles_tendon', 'tibia', 'fibula', 'hamstrings'],
+  achilles_tendon: ['gastrocnemius', 'tendon', 'tibia', 'fibula'],
+  gluteus_maximus: ['hip_bone', 'hamstrings', 'quadriceps', 'femur'],
+  ligament: ['tendon', 'cartilage', 'patella', 'collagen'],
+  neuromuscular_junction: ['motor_neuron', 'synapse', 'skeletal_muscle', 'neurotransmitter'],
+  mitral_valve: ['tricuspid_valve', 'aortic_valve', 'valve', 'atrium', 'ventricle'],
+  tricuspid_valve: ['mitral_valve', 'valve', 'atrium', 'ventricle', 'vena_cava'],
+  aortic_valve: ['aorta', 'mitral_valve', 'valve', 'ventricle'],
+  pulmonary_artery: ['ventricle', 'lung', 'vena_cava', 'aorta'],
+  vena_cava: ['atrium', 'vein', 'tricuspid_valve', 'pulmonary_artery'],
+  coronary_artery: ['aorta', 'cardiac_muscle', 'artery', 'blood_clot'],
+  blood_pressure: ['artery', 'heartbeat', 'aorta', 'capillary'],
+  heartbeat: ['ventricle', 'atrium', 'cardiac_muscle', 'blood_pressure'],
+  red_blood_cell: ['haemoglobin', 'capillary', 'bone_marrow', 'plasma', 'spleen'],
+  white_blood_cell: ['neutrophil', 'lymphocyte', 'monocyte', 'antibody', 'bone_marrow'],
+  platelet: ['blood_clot', 'bone_marrow', 'plasma', 'red_blood_cell'],
+  blood_clot: ['platelet', 'plasma', 'coronary_artery'],
+  neutrophil: ['white_blood_cell', 'monocyte', 'eosinophil', 'basophil', 'lymphocyte'],
+  lymphocyte: ['antibody', 'antigen', 'white_blood_cell', 'spleen', 'neutrophil'],
+  monocyte: ['white_blood_cell', 'neutrophil', 'lymphocyte', 'lysosome'],
+  eosinophil: ['basophil', 'neutrophil', 'white_blood_cell'],
+  basophil: ['eosinophil', 'neutrophil', 'white_blood_cell'],
+  lung: ['alveolus', 'bronchi', 'diaphragm', 'gas_exchange', 'trachea'],
+  bronchiole: ['bronchi', 'alveolus', 'lung', 'smooth_muscle'],
+  gas_exchange: ['alveolus', 'capillary', 'haemoglobin', 'diffusion', 'lung'],
+  larynx: ['vocal_cords', 'epiglottis', 'trachea', 'thyroid'],
+  epiglottis: ['larynx', 'trachea', 'oesophagus', 'tongue'],
+  vocal_cords: ['larynx', 'epiglottis', 'trachea'],
+  thyroid: ['larynx', 'hormone', 'metabolism', 'pituitary'],
+  stomach: ['gastric_acid', 'chyme', 'oesophagus', 'duodenum', 'mucus'],
+  liver: ['hepatocyte', 'liver_lobule', 'bile', 'portal_vein', 'gallbladder'],
+  gallbladder: ['bile', 'bile_duct', 'liver', 'duodenum'],
+  bile_duct: ['bile', 'gallbladder', 'duodenum', 'liver'],
+  portal_vein: ['liver', 'liver_lobule', 'small_intestine', 'vein'],
+  hepatocyte: ['liver', 'liver_lobule', 'bile', 'glycogen', 'metabolism'],
+  liver_lobule: ['hepatocyte', 'liver', 'portal_vein', 'bile_duct'],
+  small_intestine: ['duodenum', 'jejunum', 'ileum', 'villus', 'peristalsis'],
+  jejunum: ['duodenum', 'ileum', 'small_intestine', 'villus'],
+  ileum: ['jejunum', 'small_intestine', 'large_intestine', 'villus'],
+  large_intestine: ['colon', 'appendix', 'rectum', 'gut_bacteria', 'ileum'],
+  colon: ['large_intestine', 'rectum', 'gut_bacteria', 'appendix'],
+  appendix: ['large_intestine', 'colon', 'ileum'],
+  rectum: ['colon', 'large_intestine', 'peristalsis', 'gut_bacteria'],
+  peristalsis: ['smooth_muscle', 'oesophagus', 'small_intestine', 'chyme'],
+  gastric_acid: ['stomach', 'chyme', 'mucus', 'enzyme'],
+  microvilli: ['villus', 'epithelium', 'small_intestine', 'membrane'],
+  gut_bacteria: ['colon', 'large_intestine', 'appendix'],
+  spleen: ['red_blood_cell', 'lymphocyte', 'white_blood_cell'],
+  islet: ['insulin', 'glucagon', 'pancreas', 'hormone'],
+  glucagon: ['insulin', 'glucose', 'glycogen', 'islet'],
+  kidney: ['nephron', 'ureter', 'urine', 'adrenal_gland', 'bladder'],
+  bladder: ['urine', 'ureter', 'urethra', 'kidney'],
+  urethra: ['bladder', 'urine', 'ureter'],
+  adrenal_gland: ['kidney', 'hormone', 'hypothalamus'],
+  urine: ['kidney', 'bladder', 'nephron', 'urethra'],
+  podocyte: ['glomerulus', 'nephron', 'kidney'],
+  cerebrum: ['cerebral_cortex', 'frontal_lobe', 'corpus_callosum', 'cerebellum'],
+  cerebral_cortex: ['cerebrum', 'frontal_lobe', 'temporal_lobe', 'occipital_lobe', 'motor_cortex'],
+  cerebellum: ['brainstem', 'cerebrum', 'pons'],
+  brainstem: ['medulla_oblongata', 'pons', 'spinal_cord', 'cerebellum'],
+  medulla_oblongata: ['brainstem', 'pons', 'spinal_cord', 'heartbeat'],
+  pons: ['brainstem', 'medulla_oblongata', 'cerebellum'],
+  hippocampus: ['amygdala', 'temporal_lobe', 'thalamus', 'cerebral_cortex'],
+  amygdala: ['hippocampus', 'hypothalamus', 'temporal_lobe'],
+  thalamus: ['hypothalamus', 'cerebral_cortex', 'hippocampus', 'brainstem'],
+  hypothalamus: ['pituitary', 'thalamus', 'hormone', 'amygdala'],
+  pituitary: ['hypothalamus', 'hormone', 'thyroid', 'adrenal_gland'],
+  corpus_callosum: ['cerebrum', 'cerebral_cortex', 'frontal_lobe'],
+  frontal_lobe: ['motor_cortex', 'cerebral_cortex', 'temporal_lobe', 'occipital_lobe'],
+  occipital_lobe: ['optic_nerve', 'cerebral_cortex', 'frontal_lobe', 'temporal_lobe'],
+  temporal_lobe: ['hippocampus', 'cochlea', 'cerebral_cortex', 'frontal_lobe'],
+  motor_cortex: ['frontal_lobe', 'motor_neuron', 'spinal_cord', 'cerebral_cortex'],
+  spinal_cord: ['vertebra', 'brainstem', 'motor_neuron', 'neuron'],
+  motor_neuron: ['neuromuscular_junction', 'spinal_cord', 'motor_cortex', 'axon'],
+  action_potential: ['axon', 'ion', 'channel', 'sodium_potassium_pump', 'myelin'],
+  iris: ['pupil', 'cornea', 'lens', 'sclera'],
+  pupil: ['iris', 'lens', 'cornea', 'retina'],
+  lens: ['cornea', 'iris', 'vitreous', 'retina'],
+  sclera: ['cornea', 'iris', 'vitreous', 'lacrimal_gland'],
+  vitreous: ['lens', 'retina', 'sclera'],
+  optic_nerve: ['retina', 'occipital_lobe', 'photoreceptor'],
+  lacrimal_gland: ['cornea', 'sclera', 'iris'],
+  fovea: ['cones', 'retina', 'photoreceptor'],
+  photoreceptor: ['rods', 'cones', 'retina', 'rhodopsin'],
+  semicircular_canals: ['cochlea', 'hair_cell', 'stereocilia', 'cerebellum'],
+  hair_cell: ['stereocilia', 'cochlea', 'semicircular_canals'],
+  cell: ['membrane', 'nucleus', 'cytoplasm', 'mitochondrion', 'organelle'],
+  cytoplasm: ['cell', 'membrane', 'organelle', 'ribosome'],
+  endoplasmic_reticulum: ['ribosome', 'golgi', 'protein', 'nucleus'],
+  golgi: ['endoplasmic_reticulum', 'lysosome', 'protein', 'organelle'],
+  lysosome: ['golgi', 'organelle', 'enzyme', 'monocyte'],
+  rna: ['dna', 'ribosome', 'gene', 'protein'],
+  gene: ['dna', 'chromosome', 'protein', 'base_pair'],
+  chromosome: ['dna', 'gene', 'nucleus'],
+  base_pair: ['dna', 'gene', 'rna'],
+  atp_synthase: ['atp', 'mitochondrion', 'protein'],
+  sodium_potassium_pump: ['atp', 'ion', 'action_potential', 'membrane'],
+  aquaporin: ['osmosis', 'membrane', 'channel', 'kidney'],
+  ion: ['channel', 'sodium_potassium_pump', 'action_potential', 'atom'],
+  osmosis: ['aquaporin', 'diffusion', 'membrane'],
+  diffusion: ['osmosis', 'gas_exchange', 'membrane'],
+  metabolism: ['atp', 'enzyme', 'glucose', 'mitochondrion'],
+  antigen: ['antibody', 'lymphocyte', 'white_blood_cell'],
+  dermis: ['epidermis', 'sweat_gland', 'hair_follicle', 'collagen'],
+  epidermis: ['dermis', 'epithelium', 'hair_follicle'],
+  sweat_gland: ['dermis', 'epidermis', 'hair_follicle'],
+  hair_follicle: ['dermis', 'epidermis', 'sweat_gland'],
+  electron: ['proton', 'atom', 'ion'],
+  proton: ['electron', 'atom', 'ion', 'atp_synthase'],
+};
+/** A word's related words, as TERMS entries. */
+export const relatedTerms = id => (RELATED[id] || []).map(r => TERMS.find(x => x[0] === r)).filter(Boolean);
+
 // ---------- finding the terms in text
 const SUFFIX = {
   gu: '(?:માંથી|માંની|માંનું|માંનો|માંના|માં|નાં|ના|ની|નો|નું|ને|થી|એ)?',
@@ -294,12 +507,13 @@ function close(refocus = true) {
 function place(btn) {
   const r = btn.getBoundingClientRect(), w = Math.min(340, innerWidth - 24);
   card.style.width = w + 'px';
-  card.style.left = Math.max(12, Math.min(r.left, innerWidth - w - 12)) + 'px';
+  const x = document.dir === 'rtl' ? r.right - w : r.left;   // lined up with where the word starts: its right edge in Arabic, Persian and Urdu
+  card.style.left = Math.max(12, Math.min(x, innerWidth - w - 12)) + 'px';
   const h = card.offsetHeight, below = r.bottom + 8 + h < innerHeight - 8;
   card.style.top = (below ? r.bottom + 8 : Math.max(8, r.top - h - 8)) + 'px';
 }
-function open(btn) {
-  const T = TERMS.find(x => x[0] === btn.dataset.g); if (!T) return;
+function open(btn, id = btn.dataset.g) {
+  const T = TERMS.find(x => x[0] === id); if (!T) return;
   if (!card) {
     card = mk('div', 'glcard'); card.id = 'glcard'; card.hidden = true; card.tabIndex = -1;
     card.setAttribute('role', 'dialog'); card.setAttribute('aria-labelledby', 'glcard-term'); card.setAttribute('aria-describedby', 'glcard-def');
@@ -315,9 +529,9 @@ function open(btn) {
     }, true);
     addEventListener('resize', () => close(false));
   }
-  if (from === btn && !card.hidden) { close(); return; }
+  if (from === btn && !card.hidden && id === btn.dataset.g) { close(); return; }
   close(false);
-  const [id, model, term, def, , part] = T;
+  const [, model, term, def, , part] = T;
   const x = mk('button', 'gl-x', '×'); x.type = 'button'; x.setAttribute('aria-label', t('app.close')); x.addEventListener('click', () => close());
   const h = mk('p', 'gl-term', t(term)); h.id = 'glcard-term';
   const p = mk('p', 'gl-def', t(def)); p.id = 'glcard-def';
@@ -325,7 +539,15 @@ function open(btn) {
   const here = parse().kind === 'explore' ? parse().id : null;
   if (model && (model !== here || part)) { const a = mk('a', '', t('gloss.see_3d')); a.href = modelLink(T); links.append(a); }
   const all = mk('a', '', t('gloss.all_terms')); all.href = href('glossary') + '#g-' + id; links.append(all);
-  card.replaceChildren(mk('p', 'gl-kicker', t('gloss.kicker')), h, p, links, x);
+  // three related words: each one turns the card into that word, so readers can browse without leaving the view
+  const rel = mk('p', 'gl-rel'), near = relatedTerms(id).slice(0, 3);
+  if (near.length) rel.append(mk('span', 'gl-rel-h', t('gterm.related')));
+  for (const R of near) {
+    const b = mk('button', 'gl-r', t(R[2])); b.type = 'button';
+    b.addEventListener('click', () => open(from, R[0]));
+    rel.append(b);
+  }
+  card.replaceChildren(mk('p', 'gl-kicker', t('gloss.kicker')), h, p, ...(near.length ? [rel] : []), links, x);
   card.hidden = false; from = btn; btn.setAttribute('aria-expanded', 'true'); btn.setAttribute('aria-controls', 'glcard');
   place(btn);
   card.focus({ preventScroll: true });

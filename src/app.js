@@ -1,7 +1,7 @@
 // Core: panel UI, loading screen, routing and keys. The 3D view (three.js) lives in stage.js and is loaded only
 // by pages that show a model, so the home page and the library open fast.
 import './style.css';
-import { t, N_, num, initI18n, LANGS, getLang } from './i18n/index.js';
+import { t, N_, num, initI18n, LANGS, getLang, inEnglish, numNodes } from './i18n/index.js';
 import { flag } from './flags.js';
 import { parse, langFromPath, upgradeHash, interceptLinks, navigate, inLanguage, href } from './router.js';
 import { isStale, reloadForNewBuild } from './stale.js';
@@ -37,7 +37,7 @@ const resize = () => S?.resize();
 // still loading, and a picture of the view at a set size
 globalThis.hbView = { busy: () => ld.active || !S, renderAt: (w, h) => S.renderAt(w, h) };
 // a caption over the view moves the picture's centre into the space it leaves: up when it spans the bottom,
-// right when it sits as a narrow card on the left
+// away from it when it sits as a narrow card at one side (the left, or the right in Arabic, Persian and Urdu)
 function captionInset() {
   const box = $('caption'), st = $('stage');
   if (!S || !box || !st) return;
@@ -45,7 +45,8 @@ function captionInset() {
   const b = box.getBoundingClientRect(), r = st.getBoundingClientRect();
   if (!b.width || !r.width) return S.inset(0, 0);
   if (b.width > r.width * 0.6) S.inset(0, Math.max(0, r.bottom - b.top));
-  else S.inset(Math.max(0, b.right - r.left), 0);
+  else if (b.left + b.width / 2 < r.left + r.width / 2) S.inset(Math.max(0, b.right - r.left), 0);
+  else S.inset(-Math.max(0, r.right - b.left), 0);   // a card on the right: a negative inset moves the picture left
 }
 new ResizeObserver(captionInset).observe($('caption'));
 
@@ -126,7 +127,7 @@ function info({ tag = '', title = '', lead = '' }) {
 }
 function facts(list) {
   dlFacts.replaceChildren();
-  for (const [k, v] of list) { const d = mk('div'); d.append(mk('dt', '', k), mk('dd', '', v)); dlFacts.append(d); }
+  for (const [k, v] of list) { const d = mk('div'), dt = mk('dt'), dd = mk('dd'); dt.append(...numNodes(k)); dd.append(...numNodes(v)); d.append(dt, dd); dlFacts.append(d); }
 }
 function phases(list, { onPick = null } = {}) {
   phasesList = list; phaseIdx = -1;
@@ -154,7 +155,7 @@ function caption(c) {
   if (!c) { box.hidden = true; if (inBox) refocus(); return; }   // focus was in the card: don't drop it on the page
   box.hidden = false;
   if (c.kicker) box.append(mk('p', 'cap-kicker', c.kicker));
-  box.append(mk('p', 'cap-title', c.title));
+  box.append(inEnglish(mk('p', 'cap-title', c.title), !!c.titleEn));   // a part's name stays in English
   if (c.text) box.append(gloss(mk('p', 'cap-text', c.text)));
   if (c.extra) box.append(c.extra);   // a module's own controls (the self-test's answers)
   const btn = (label, aria, fn, cls = '', k = cls) => { const b = mk('button', 'cap-btn ' + cls, label); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-label', aria); b.addEventListener('click', fn); return b; };
@@ -210,15 +211,18 @@ function sheet({ crumbs = [], actions = [], tabs = [], active = null, more: more
 /** Mark which ends of the tab row have more tabs past them; the CSS fades those edges. */
 function tabEdges() {
   const tl = $('tabs'), max = tl.scrollWidth - tl.clientWidth;
-  tl.classList.toggle('more-l', max > 1 && tl.scrollLeft > 1);
-  tl.classList.toggle('more-r', max > 1 && tl.scrollLeft < max - 1);
+  const pos = Math.abs(tl.scrollLeft);   // how far from the start: scrollLeft runs negative in Arabic, Persian and Urdu
+  tl.classList.toggle('more-s', max > 1 && pos > 1);
+  tl.classList.toggle('more-e', max > 1 && pos < max - 1);
 }
 /** Scroll the tab row (only it) so a tab sits clear of the faded edges. */
 function showTab(b, smooth) {
   const tl = $('tabs'), pad = 48, r = tl.getBoundingClientRect(), br = b.getBoundingClientRect(), x = br.left - r.left - tl.clientLeft + tl.scrollLeft, w = br.width;
   let to = tl.scrollLeft;
   if (x - pad < to) to = x - pad; else if (x + w + pad > to + tl.clientWidth) to = x + w + pad - tl.clientWidth;
-  if (to !== tl.scrollLeft) tl.scrollTo({ left: Math.max(0, to), behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
+  const max = tl.scrollWidth - tl.clientWidth, lo = document.dir === 'rtl' ? -max : 0;   // scrollLeft runs from -max to 0 right to left
+  to = Math.min(lo + max, Math.max(lo, to));
+  if (to !== tl.scrollLeft) tl.scrollTo({ left: to, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
 }
 $('tabs').addEventListener('scroll', tabEdges, { passive: true });
 new ResizeObserver(tabEdges).observe($('tabs'));
@@ -256,7 +260,7 @@ $('play').addEventListener('click', () => setPlaying(!state.playing));
 addEventListener('hb:play', e => setPlaying(!!e.detail));   // the process timeline pauses while you scrub or step
 if (reduced) setPlaying(false);   // motion waits for the play button
 const SPEEDS = [0.25, 0.5, 1, 2, 4];
-function setSpeed(v) { state.speed = v; const b = $('speed'); b.textContent = ({ 0.25: '¼', 0.5: '½' }[v] ?? v) + '×'; b.setAttribute('aria-label', t('app.speed_s', { s: b.textContent })); }
+function setSpeed(v) { state.speed = v; const b = $('speed'); b.textContent = ({ 0.25: '¼', 0.5: '½' }[v] ?? num(v)) + '×'; b.setAttribute('aria-label', t('app.speed_s', { s: b.textContent })); }
 $('speed').addEventListener('click', () => setSpeed(SPEEDS[(SPEEDS.indexOf(state.speed) + 1) % SPEEDS.length]));
 $('xray').addEventListener('click', () => {
   state.xray = !state.xray; $('xray').setAttribute('aria-pressed', String(state.xray));
@@ -277,7 +281,6 @@ function setPresent(on) {
 }
 $('presentBtn').addEventListener('click', () => setPresent(!document.body.classList.contains('present')));
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('present')) setPresent(false); });
-if (reduced) setSpeed(0.5);
 
 // picking: the stage casts the ray, the view decides what a click on a part does
 function pick(ray) {
@@ -529,6 +532,7 @@ function languageMenu() {
   offlineWatch();
   applyTheme(document.documentElement.dataset.theme);
   applyTextSize(document.documentElement.dataset.ts || '');
+  setSpeed(reduced ? 0.5 : state.speed);   // its label in this language and digits
   interceptLinks();
   initGlossary();
   await route();

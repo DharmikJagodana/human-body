@@ -1,7 +1,7 @@
 // Save a picture of the 3D view in Full HD or 4K, for slides, notes and posters. The scene is drawn again off screen at
 // that size (stage.renderAt), then the labels and a credit line are drawn on top, the same in every language.
 // Loaded on the first click of the camera button (src/modules/explore.js).
-import { t, N_, getLang } from './i18n/index.js';
+import { t, N_, num } from './i18n/index.js';
 
 const SIZES = [
   { id: 'hd', name: N_('snap.full_hd'), w: 1920, h: 1080 },
@@ -107,7 +107,7 @@ let menu = null;
 export function openSnapshot(ctx, btn, getInfo) {
   const info = getInfo();
   if (menu) { closeSnapshot(); return; }
-  const fmt = n => new Intl.NumberFormat(getLang()).format(n);
+  const fmt = n => num(n);
   menu = document.createElement('div');
   menu.className = 'snap-menu'; menu.setAttribute('role', 'dialog'); menu.setAttribute('aria-label', t('snap.title'));
   const h = document.createElement('h2'); h.textContent = t('snap.title');
@@ -132,7 +132,7 @@ export function openSnapshot(ctx, btn, getInfo) {
       try {
         const now = getInfo();   // the view may have moved on since the menu opened
         const r = await make(ctx, s, { labels: cLabels.checked, clear: cClear.checked, title: now.title, slug: now.slug, source: now.source });
-        const mb = new Intl.NumberFormat(getLang(), { maximumFractionDigits: 1 }).format(r.blob.size / 1048576);
+        const mb = num(r.blob.size / 1048576, { maximumFractionDigits: 1 });
         const ok = await deliver(r.blob, r.name);
         msg.textContent = !ok ? '' : r.used !== s ? t('snap.too_big', { name: r.name }) : t('snap.saved', { name: r.name, mb });
       } catch (e) {

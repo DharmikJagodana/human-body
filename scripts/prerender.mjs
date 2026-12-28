@@ -162,7 +162,7 @@ function itemPage(it, lang) {
     + `<p>${esc([t(LEVEL_NAME[it.level]), sizeOf(it), / \(([^()]+)\)$/.test(nameWithEnglish(it)) && !/[A-Za-z]/.test(name) ? t('seo.in_english', { name: nameWithEnglish(it).match(/ \(([^()]+)\)$/)[1] }) : ''].filter(Boolean).join(' · '))}</p>`
     + `<p>${esc(summary)}</p>`;
   if (it.steps?.length) b += `<h2>${esc(t('seo.h_how', { name: short }))}</h2><ol>${it.steps.map(([a, c]) => `<li><strong>${esc(tx(a))}.</strong> ${esc(tx(c))}</li>`).join('')}</ol>`;
-  if (facts.length) b += `<h2>${esc(t('seo.h_numbers', { name: short }))}</h2><dl>${facts.map(([a, c]) => `<dt>${esc(a)}</dt><dd>${esc(c)}</dd>`).join('')}</dl>`;
+  if (facts.length) b += `<h2>${esc(t('seo.h_numbers', { name: short }))}</h2><dl>${facts.map(([a, c]) => `<dt>${i18n.numHtml(a, esc)}</dt><dd>${i18n.numHtml(c, esc)}</dd>`).join('')}</dl>`;
   if (it.children?.length) b += `<h2>${esc(t('seo.h_made', { name: short }))}</h2>${linkList(it.children)}`;
   // every page that contains it (iron is in haemoglobin, myoglobin and heme), its own parent first
   const within = [...new Set([it.parent, ...order.filter(k => items[k].children?.includes(it.id))])].filter(k => k && items[k] && k !== it.id);

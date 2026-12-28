@@ -86,6 +86,7 @@
   },
   {
     "code": "ar",
+    "nu": "arab",
     "name": "العربية",
     "english": "Arabic",
     "dir": "rtl",
@@ -96,6 +97,7 @@
   },
   {
     "code": "bn",
+    "nu": "beng",
     "name": "বাংলা",
     "english": "Bengali",
     "dir": "ltr",
@@ -115,6 +117,7 @@
   },
   {
     "code": "mr",
+    "nu": "deva",
     "name": "मराठी",
     "english": "Marathi",
     "dir": "ltr",
@@ -175,6 +178,7 @@
   },
   {
     "code": "ur",
+    "nu": "arabext",
     "name": "اردو",
     "english": "Urdu",
     "dir": "rtl",
@@ -185,6 +189,7 @@
   },
   {
     "code": "ne",
+    "nu": "deva",
     "name": "नेपाली",
     "english": "Nepali",
     "dir": "ltr",
@@ -269,6 +274,7 @@
   },
   {
     "code": "fa",
+    "nu": "arabext",
     "name": "فارسی",
     "english": "Persian",
     "dir": "rtl",

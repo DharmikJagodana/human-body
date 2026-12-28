@@ -1,6 +1,6 @@
 // Shared catalog: every item from the whole body down to atoms, with parent/child links, steps and preview images.
 import { STEPS, TOURS } from './steps.js';
-import { t, tx, N_, registerContent } from './i18n/index.js';
+import { t, tx, N_, registerContent, localDigits } from './i18n/index.js';
 import EN_KEYS from './i18n/locales/en.json';
 import { contentKeys } from './i18n/datakeys.js';
 export { STEPS, TOURS };
@@ -94,7 +94,7 @@ async function catalogs() {
 
 /** In a right-to-left page a measurement ("~19 cm") is kept as one left-to-right run, so it doesn't read "cm 19~". */
 export const ltr = s => (typeof document !== 'undefined' && document.documentElement.dir === 'rtl' ? '\u2066' + s + '\u2069' : s);
-export function sizeText(m) { return ltr(sizeRaw(m)); }
+export function sizeText(m) { return ltr(localDigits(sizeRaw(m))); }   // in the reader's own digits
 function sizeRaw(m) {
   if (m >= 0.1) return `~${(m * 100).toFixed(0)} cm`;
   if (m >= 1e-3) return `~${(m * 1000).toFixed(0)} mm`;

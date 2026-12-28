@@ -1,6 +1,6 @@
 // Home: the eyepiece "descent" hero, the guided tours, the library of every model grouped by scale, and the glossary.
 import { loadCatalog, ELEMENTS, TOURS, sizeText, tr, shortTitle } from '../data.js';
-import { t, tx, N_, num } from '../i18n/index.js';
+import { t, tx, N_, num, numNodes } from '../i18n/index.js';
 import { href, parse } from '../router.js';
 import { glossaryList } from '../glossary.js';
 
@@ -90,7 +90,8 @@ const module = {
     for (const k of HERO.filter(k => items[k])) {
       const it = items[k], li = el('li'), a = el('a'); a.href = hashOf(k);
       const eye = el('span', 'eye'); eye.append(img(it, thumbs));
-      a.append(eye, el('span', 'mag', MAG[it.level] || ''), el('b', '', shortTitle(it)), el('span', 'len', sizeOf(it)));
+      const mag = el('span', 'mag'); mag.append(...numNodes(MAG[it.level] || ''));
+      a.append(eye, mag, el('b', '', shortTitle(it)), el('span', 'len', sizeOf(it)));
       li.append(a); descent.append(li);
     }
     hero.append(text, descent);
@@ -151,7 +152,8 @@ const module = {
       const list = Object.values(items).filter(i => i.level === k);
       if (!list.length) continue;
       const sec = el('section', 'lgroup'); sec.dataset.level = k;
-      const h = el('h3', 'lhead'); h.append(el('span', 'mag', mag), el('span', '', t(name)), el('span', 'cnt', num(list.length)));
+      const h = el('h3', 'lhead'); const mg = el('span', 'mag'); mg.append(...numNodes(mag));
+      h.append(mg, el('span', '', t(name)), el('span', 'cnt', num(list.length)));
       const grid = el('div', 'lgrid');
       for (const it of list) {
         const a = el('a', 'lcard'); a.href = hashOf(it.id);

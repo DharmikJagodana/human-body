@@ -2,7 +2,7 @@
 // cells and molecules (PDB coordinates) to single atoms with their electron clouds.
 import { smooth } from '../lib.js';
 import { loadCatalog, loadParts, BODY_FIRST, LEVEL_NAME, ELEMENTS, TOURS, sizeText, tr, trFacts, shortTitle, seoTitle, DEFAULT_SYSTEMS, VIEWS } from '../data.js';
-import { t, tx, N_, num } from '../i18n/index.js';
+import { t, tx, N_, num, inEnglish, tEnglish, numNodes } from '../i18n/index.js';
 import { href, parse, record } from '../router.js';
 import { rememberPlace, takePlace } from '../stale.js';
 import { ORGAN_LABELS } from '../organ-labels.js';
@@ -570,7 +570,9 @@ function rail(ctx, it) {
     const down = i > here ? it.children.find(k => items[k]?.level === lv) : null;
     const target = up || down;
     const inner = el(target ? 'button' : 'span', 'stop');
-    inner.append(el('span', 'mag', mag), el('span', 'nm', t(name)), el('span', 'len', i === here ? (it.scale_m ? sizeText(it.scale_m) : tr(it, 'size') || len).replace(/^(\u2066?)~/, '$1≈ ') : len));
+    const magEl = el('span', 'mag'), lenEl = el('span', 'len');
+    magEl.append(...numNodes(mag)); lenEl.append(...numNodes(i === here ? (it.scale_m ? sizeText(it.scale_m) : tr(it, 'size') || len).replace(/^(\u2066?)~/, '$1≈ ') : len));
+    inner.append(magEl, el('span', 'nm', t(name)), lenEl);
     if (target) {
       inner.type = 'button';
       inner.title = t(up ? 'explore.zoom_out_name' : 'explore.zoom_in_name', { name: tr(items[target], 'title') });
@@ -914,7 +916,7 @@ function searchBox(ctx, only = null) {
     const set = only ? new Set(only) : null;
     const hits = partsIndex.filter(p => (!set || set.has(p.name)) && p.label.toLowerCase().includes(q)).slice(0, 12);
     for (const p of hits) {
-      const b = el('button', 'hit', p.label); b.type = 'button';
+      const b = el('button', 'hit'); b.type = 'button'; b.append(inEnglish(el('span', '', p.label)));
       b.append(el('small', '', ' ' + p.system));
       b.addEventListener('click', async () => {
         if (cur.level === 'body' && !(sysVisible[p.system] ?? defaultOn(p.system))) await setSystem(ctx, p.system, true);
@@ -941,7 +943,7 @@ function labelOf(o) {
   while (x && x !== model) {
     if (x.userData?.label) return x.userData.label;
     const p = cur.parts?.find(p => (p.name || p) === x.name);
-    if (p) return p.text ? tx(p.text) : p.name;
+    if (p) return p.text ? tx(p.text) : p.name;   // a raw name stays in English
     x = x.parent;
   }
   return null;
@@ -956,9 +958,9 @@ function highlight(ctx, name, focus = false) {
   const c = new THREE.Vector3(); b.getCenter(c);
   ctx.clearLabels();
   showLabels(ctx, false);
-  const name2 = labelOf(ms[0]) || name;
-  ctx.label(name2, c, null, { cls: 'pick' });
-  ctx.caption({ kicker: tr(cur, 'title'), title: name2, close: () => module.pick(null, ctx), closeLabel: t('explore.clear_selection') });
+  const name2 = labelOf(ms[0]) || name, en = !cur.parts?.find(p => (p.name || p) === name)?.text;
+  inEnglish(ctx.label(name2, c, null, { cls: 'pick' }).span, en);
+  ctx.caption({ kicker: tr(cur, 'title'), title: name2, titleEn: en, close: () => module.pick(null, ctx), closeLabel: t('explore.clear_selection') });
   if (focus) {
     const s = new THREE.Vector3(); b.getSize(s);
     const d = ctx.camera.position.clone().sub(ctx.orbit.target).normalize();
@@ -992,12 +994,12 @@ const sortKey = l => l.replace(/^(left|right) /i, '').toLowerCase();
 /** The model's parts as [{ label, names: Set, group }]: one entry per distinct name, grouped and sorted. */
 function buildPartList(it) {
   if (it.level === 'body' || !it.parts?.length) return [];
-  if (!scanned(it)) return it.parts.map(p => ({ label: p.text ? tx(p.text) : p.label || p.name || p, names: new Set([p.name || p]), group: null }));
+  if (!scanned(it)) return it.parts.map(p => ({ label: p.text ? tx(p.text) : p.label || p.name || p, en: !p.text, names: new Set([p.name || p]), group: null }));
   byPart ??= new Map(partsIndex.map(p => [p.name, p]));
   const m = new Map();
   for (const n of it.parts) {
     const p = byPart.get(n); if (!p) continue;
-    if (!m.has(p.label)) m.set(p.label, { label: p.label, names: new Set(), group: (GROUPS.find(g => g[2](p.label, p.system)) || [null, MAIN])[1] });
+    if (!m.has(p.label)) m.set(p.label, { label: p.label, en: true, names: new Set(), group: (GROUPS.find(g => g[2](p.label, p.system)) || [null, MAIN])[1] });
     m.get(p.label).names.add(n);
   }
   const order = [MAIN, ...GROUPS.map(g => g[1])];
@@ -1015,7 +1017,7 @@ function partsTab(ctx) {
       if (head) sec.append(el('h3', 'xhead', t(head) + ' · ' + num(partList.filter(x => x.group === head).length)));
       row = el('div', 'chips'); sec.append(row); lists.append(sec);
     }
-    const b = el('button', 'chip', e.label); b.type = 'button'; b.dataset.i = i; b.setAttribute('aria-pressed', 'false');
+    const b = inEnglish(el('button', 'chip', e.label), e.en); b.type = 'button'; b.dataset.i = i; b.setAttribute('aria-pressed', 'false');
     b.addEventListener('click', () => { ctx.openSheet(false); showPart(ctx, i); });
     row.append(b);
   });
@@ -1045,13 +1047,13 @@ function partsTab(ctx) {
 function showPart(ctx, i) {
   const e = partList[i];
   const c = soloView(ctx, i); if (!c) return;
-  ctx.label(e.label, c, null, { cls: 'pick' });
+  inEnglish(ctx.label(e.label, c, null, { cls: 'pick' }).span, e.en);
   const n = partList.length;
   const size = real && cur.level !== 'atom' ? sizeLine(realDims(soloHits, real.obj, real.scale), real.scale, e.label, cur.level) : '';
   const extra = size ? Object.assign(document.createElement('p'), { className: 'cap-size', textContent: size }) : null;
   ctx.caption({
     kicker: [tr(cur, 'title'), e.group && t(e.group)].filter(Boolean).join(' · '),
-    title: e.label, text: t('explore.part_i_of_n', { i: num(i + 1), n: num(n) }), extra,
+    title: e.label, titleEn: e.en, text: t('explore.part_i_of_n', { i: num(i + 1), n: num(n) }), extra,
     nav: { i, n, prev: () => showPart(ctx, i - 1), next: () => (i < n - 1 ? showPart(ctx, i + 1) : endSolo(ctx)), lastLabel: t('explore.show_all') },
     close: () => endSolo(ctx), closeLabel: t('explore.show_all'),
   });
@@ -1141,7 +1143,7 @@ function askQuiz(ctx) {
   const box = el('div', 'qz-choices'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', t('explore.quiz_question'));
   const btns = q.choices.map((j, k) => {
     const b = el('button', 'qz-choice'); b.type = 'button';
-    b.append(el('span', 'qz-k', num(k + 1)), el('span', '', partList[j].label));
+    b.append(el('span', 'qz-k', num(k + 1)), inEnglish(el('span', '', partList[j].label), partList[j].en));
     b.addEventListener('click', () => answerQuiz(ctx, j, btns, q));
     return b;
   });
@@ -1166,10 +1168,12 @@ function answerQuiz(ctx, j, btns, q) {
   const e = partList[q.i];
   const c = new THREE.Vector3(); const bx = new THREE.Box3();
   model.traverse(o => { if ((o.isMesh || o.isPoints) && !o.userData.keep) for (let x = o; x && x !== model; x = x.parent) if (e.names.has(x.name)) { bx.expandByObject(o); break; } });
-  if (!bx.isEmpty()) ctx.label(e.label, bx.getCenter(c), null, { cls: 'pick' });
+  if (!bx.isEmpty()) inEnglish(ctx.label(e.label, bx.getCenter(c), null, { cls: 'pick' }).span, e.en);
   const last = quiz.k >= quiz.qs.length - 1;
   const box = btns[0].parentElement;
-  const say = el('p', 'qz-say ' + (right ? 'ok' : 'no'), right ? t('explore.quiz_right') : t('explore.quiz_wrong', { name: e.label }));
+  const say = el('p', 'qz-say ' + (right ? 'ok' : 'no'));
+  if (right) say.textContent = t('explore.quiz_right');
+  else if (e.en) say.append(...tEnglish('explore.quiz_wrong', {}, 'name', e.label)); else say.textContent = t('explore.quiz_wrong', { name: e.label });
   say.setAttribute('role', 'status');
   const next = el('button', 'btn primary qz-next', last ? t('explore.quiz_see_score') : t('explore.quiz_next')); next.type = 'button';
   next.addEventListener('click', () => { quiz.k++; last ? quizDone(ctx) : askQuiz(ctx); });

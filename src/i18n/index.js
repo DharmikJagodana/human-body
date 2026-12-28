@@ -13,6 +13,8 @@
 //                                               "font": "Noto Sans Devanagari", "machine": true }, …]
 // Their strings:   src/i18n/locales/hi.json  { "<key>": "<translation>", … }   (loaded only when used)
 // An empty translation falls back to English. Placeholders like {n} are kept as they are in the translation.
+// "nu" is the language's own digits where its readers use them (arab ٠١٢٣, arabext ۰۱۲۳, beng ০১২৩, deva ०१२३):
+// num() formats with them, and t()/tx() turn any plain 0-9 number in a finished string into them.
 
 import LANGUAGES from './languages.json';
 import EN from './locales/en.json';
@@ -25,7 +27,7 @@ export const LANGS = [
 ];
 const byCode = Object.fromEntries(LANGS.map(l => [l.code, l]));
 
-let lang = DEFAULT, dict = null, pseudo = false;
+let lang = DEFAULT, dict = null, pseudo = false, D = null;
 export const getLang = () => lang;
 export const langInfo = (code = lang) => byCode[code];
 export const isLang = code => !!byCode[code] && code !== DEFAULT;
@@ -35,12 +37,25 @@ export const N_ = key => key;
 
 const fill = (s, vars) => (vars ? s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)) : s);
 const mark = s => (pseudo ? '⟦' + s + '⟧' : s);
+// a number standing on its own (not part of a Latin word or code like CO2, 3D, 1A3N, nor a licence's version: CC BY
+// 4.0); a word ending may follow it directly in other scripts (৪টি, ४ वटा)
+const NUM = /(?<![A-Za-z\d.,])(?<!BY |Attribution )\d+(?:[.,]\d+)*(?![A-Za-z\d])(%?)/g;
+// the digits themselves, kept here: browsers do not all honour every numbering system (Nepali)
+const DIGITS = {
+  arab: { d: '٠١٢٣٤٥٦٧٨٩', group: '٬', decimal: '٫', percent: '٪' },
+  arabext: { d: '۰۱۲۳۴۵۶۷۸۹', group: '٬', decimal: '٫', percent: '٪' },
+  beng: { d: '০১২৩৪৫৬৭৮৯', group: ',', decimal: '.', percent: '%' },
+  deva: { d: '०१२३४५६७८९', group: ',', decimal: '.', percent: '%' },
+};
+const digitsFor = nu => (DIGITS[nu] ? { ...DIGITS[nu], d: [...DIGITS[nu].d] } : null);
+export const localDigits = s => (!D || typeof s !== 'string' ? s : s.replace(NUM, (m, pc) =>
+  m.slice(0, m.length - pc.length).replace(/[\d.,]/g, c => (c === ',' ? D.group : c === '.' ? D.decimal : D.d[+c])) + (pc ? D.percent : '')));
 
 /** Interface text by key: t('explore.stop_i_n', { i: 2, n: 7 }). An unknown key shows itself, so it is noticed. */
 export function t(key, vars) {
   if (key == null || key === '') return key;
   if (!(key in EN) && import.meta.env?.DEV) console.warn('i18n: no English for key', key);
-  return mark(fill((dict && dict[key]) || EN[key] || key, vars));
+  return mark(localDigits(fill((dict && dict[key]) || EN[key] || key, vars)));
 }
 
 /** Content text (an item's title, a step, a tour blurb…) in the reader's language. */
@@ -49,15 +64,37 @@ export function registerContent(pairs) { for (const [k, s] of pairs) if (!conten
 export function tx(text, vars) {
   if (text == null || text === '') return text;
   const k = contentKey.get(text);
-  if (k) return mark(fill((dict && dict[k]) || text, vars));
-  return text in EN ? t(text, vars) : mark(fill(text, vars));   // a keyed string kept in content (an atom's role)
+  if (k) return mark(localDigits(fill((dict && dict[k]) || text, vars)));
+  return text in EN ? t(text, vars) : mark(localDigits(fill(text, vars)));   // a keyed string kept in content (an atom's role)
 }
-/** Numbers in the reader's own format (1,234.5 / 1.234,5 / १,२३४.५). */
-export const num = (n, opts) => new Intl.NumberFormat(lang, opts).format(n);
+// a power of ten (×10³) in the reader's digits: the exponent becomes a real superscript, since there are no
+// superscript Arabic-Indic or Devanagari digits
+const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹', SUPS = /([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/;
+const supDigits = s => [...s].map(c => D.d[SUP.indexOf(c)]).join('');
+/** A number text ("~7×10²⁷", "1 mm") as nodes in the reader's digits, exponents as <sup>. */
+export function numNodes(s) {
+  s = localDigits(s);
+  if (!D || !SUPS.test(s)) return [s];
+  return s.split(SUPS).map((x, i) => (i % 2 ? Object.assign(document.createElement('sup'), { textContent: supDigits(x) }) : x)).filter(x => x !== '');
+}
+/** The same as HTML, for the build: esc is the page's escaper. */
+export const numHtml = (s, esc) => (s = localDigits(s), !D || !SUPS.test(s) ? esc(s) : s.split(SUPS).map((x, i) => (i % 2 ? `<sup>${supDigits(x)}</sup>` : esc(x))).join(''));
+/** Mark an element whose text stays in English (an anatomy part name) so a screen reader reads it with an English
+ *  voice; on an English page there is nothing to mark. Returns the element. */
+export function inEnglish(el, yes = true) { if (yes && lang !== DEFAULT) el.lang = DEFAULT; return el; }
+/** A sentence with an English name in it, as nodes: the name gets its own lang="en" span. */
+export function tEnglish(key, vars, name, value) {
+  const [a, b = ''] = t(key, { ...vars, [name]: '\u0001' }).split('\u0001');
+  const s = document.createElement('span'); s.textContent = value;
+  return [a, inEnglish(s), b].filter(x => x !== '');
+}
+/** Numbers in the reader's own format and digits (1,234.5 / 1.234,5 / १,२३४.५ / ١٬٢٣٤٫٥). */
+export const num = (n, opts) => localDigits(new Intl.NumberFormat(lang, opts).format(n));
 
 /** Pick the language from the URL (/hi/…) and load its strings. Call once, before anything is drawn. */
 export async function initI18n(code) {
   lang = byCode[code] ? code : DEFAULT;
+  D = digitsFor(byCode[lang].nu);
   pseudo = import.meta.env.DEV && new URLSearchParams(location.search).has('pseudo');   // dev: ⟦marks⟧ every translated string
   const load = files[`./locales/${lang}.json`];
   if (load) { try { dict = await load(); } catch (e) { console.error(e); dict = null; } }
@@ -84,6 +121,7 @@ export function applyStatic(root = document) {
 /** For the build (scripts/prerender.mjs): switch language without a page. */
 export async function useLang(code) {
   lang = byCode[code] ? code : DEFAULT; pseudo = false;
+  D = digitsFor(byCode[lang].nu);
   const load = files[`./locales/${lang}.json`];
   dict = load ? await load() : null;
 }

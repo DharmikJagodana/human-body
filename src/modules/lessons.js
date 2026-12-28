@@ -4,7 +4,7 @@
 //   /lesson/#<code>    a student opens that link: what the lesson covers, then each stop in the explorer with the
 //                      teacher's note (src/lessons/bar.js). The lesson is carried in the link (src/lessons/codec.js).
 import { loadCatalog, tr, LEVEL_NAME } from '../data.js';
-import { t, tx, N_, num } from '../i18n/index.js';
+import { t, tx, N_, num, tEnglish } from '../i18n/index.js';
 import { href, parse, navigate, unslug } from '../router.js';
 import { LIMITS, DRAFT_KEY, ACTIVE_KEY, SHARED_KEY, encodeLesson, decodeLesson, cleanLesson, stopFromLink, stopDetails, store } from '../lessons/codec.js';
 import { stopHref } from '../lessons/bar.js';
@@ -15,15 +15,19 @@ const el = (tag, cls = '', txt = '') => { const e = document.createElement(tag);
 const btn = (txt, cls = 'btn ghost') => { const b = el('button', cls, txt); b.type = 'button'; return b; };
 const pic = id => { const s = el('span', 'eye sm'); if (thumbs[id]) { const im = el('img'); im.alt = ''; im.loading = 'lazy'; im.width = 360; im.height = 270; im.src = thumbs[id]; s.append(im); } return s; };
 
-/** "Step 2 · a part on its own · measured · own angle": what a stop shows besides the model. */
+/** "Step 2 · a part on its own · measured · own angle": what a stop shows besides the model, as a <small> (a part's
+ *  name stays in English, marked so a screen reader says it in English). */
 function detailText(it, q) {
   const d = stopDetails(q), out = [];
   if (d.step && it?.steps?.[d.step - 1]) out.push(t('lesson.d_step', { i: num(d.step), n: num(it.steps.length) }), tx(it.steps[d.step - 1][0]));
-  if (d.part) out.push(t('lesson.d_part', { part: d.part.replace(/_\d+$/, '').replace(/_/g, ' ') }));
+  if (d.part) out.push(tEnglish('lesson.d_part', {}, 'part', d.part.replace(/_\d+$/, '').replace(/_/g, ' ')));
   if (d.measured) out.push(t('lesson.d_measured'));
   if (d.moment && !d.step) out.push(t('lesson.d_moment'));
   if (d.angle) out.push(t('lesson.d_angle'));
-  return out.join(' · ') || t('lesson.d_default');
+  const box = el('small');
+  if (!out.length) box.textContent = t('lesson.d_default');
+  out.forEach((x, i) => box.append(...(i ? [' · '] : []), ...[x].flat()));
+  return box;
 }
 const known = id => !!items[id];
 function setTitle(name) { document.title = t('common.name_human_body_explorer', { name }); }
@@ -61,7 +65,7 @@ function builder() {
       const it = items[s.i], li = el('li', 'lz-stop');
       const top = el('div', 'lz-stop-top');
       const name = el('div', 'lz-name');
-      name.append(el('b', '', t('lesson.stop_i', { i: num(i + 1) }) + ' · ' + (it ? tr(it, 'title') : s.i)), el('small', '', detailText(it, s.q)));
+      name.append(el('b', '', t('lesson.stop_i', { i: num(i + 1) }) + ' · ' + (it ? tr(it, 'title') : s.i)), detailText(it, s.q));
       const open = el('a', 'lz-open', t('lesson.open_view')); open.href = stopHref(s); open.target = '_blank'; open.rel = 'noopener';
       top.append(pic(s.i), name, open);
       const note = el('textarea'); note.rows = 2; note.maxLength = LIMITS.note; note.value = s.n; note.placeholder = t('lesson.note_placeholder');
@@ -130,7 +134,7 @@ function builder() {
       const li = el('li'), b = btn(used ? t('lesson.in_lesson') : t('lesson.add'), 'btn ghost sm'); b.disabled = used;
       b.setAttribute('aria-label', t('lesson.add_name', { name: tr(items[s.i], 'title') }));
       b.onclick = () => add(s);
-      const name = el('div', 'lz-name'); name.append(el('b', '', tr(items[s.i], 'title')), el('small', '', detailText(items[s.i], s.q)));
+      const name = el('div', 'lz-name'); name.append(el('b', '', tr(items[s.i], 'title')), detailText(items[s.i], s.q));
       li.append(pic(s.i), name, b); ul.append(li);
     }
     recent.append(ul);
@@ -214,7 +218,7 @@ async function show(L, code, back, R) {
   L.s.forEach((s, i) => {
     const it = items[s.i], li = el('li', 'lz-stop');
     const a = el('a', 'lz-stop-top'); a.href = stopHref(s);
-    const nm = el('div', 'lz-name'); nm.append(el('b', '', t('lesson.stop_i', { i: num(i + 1) }) + ' · ' + tr(it, 'title')), el('small', '', detailText(it, s.q)));
+    const nm = el('div', 'lz-name'); nm.append(el('b', '', t('lesson.stop_i', { i: num(i + 1) }) + ' · ' + tr(it, 'title')), detailText(it, s.q));
     a.append(pic(s.i), nm);
     a.onclick = e => { e.preventDefault(); begin(i); };
     li.append(a); if (s.n) li.append(el('p', 'lz-note', s.n));

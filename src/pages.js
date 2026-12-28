@@ -9,7 +9,7 @@
 import { t, tx, N_, num, LANGS, getLang, DEFAULT } from './i18n/index.js';
 import { href } from './router.js';
 import { tr, sizeText, ltr, LEVEL_NAME } from './data.js';
-import { TERMS, modelLink } from './glossary.js';
+import { TERMS, modelLink, relatedTerms } from './glossary.js';
 import { READY } from './lessons/ready.js';
 
 export const SPONSOR_URL = 'https://github.com/sponsors/DharmikJagodana';
@@ -131,15 +131,12 @@ function termPage(items, names, id) {
   const it = model && items[model];
   const part = T[5];
   if (it) html += `<h2>${esc(t('gterm.see'))}</h2><p>${a(modelLink(T), tr(it, 'title'))} · ${esc(t(LEVEL_NAME[it.level]))} · ${esc(sizeOf(it))}</p>`
-    + (part ? `<p>${esc(t('gterm.part', { part: part.replace(/_/g, ' ') }))}</p>` : '')   // part names stay in English
+    + (part ? `<p>${esc(t('gterm.part', { part: '\u0001' })).replace('\u0001', `<span${getLang() === DEFAULT ? '' : ' lang="en"'}>${esc(part.replace(/_/g, ' '))}</span>`)}</p>` : '')   // i18n-ignore: part names stay in English, marked so screen readers say them in English
     + `<p>${esc(tr(it, 'summary'))}</p>`;
   const lessons = model ? READY.filter(R => R.s.some(([i]) => i === model)) : [];
   if (lessons.length) html += `<h2>${esc(t('gterm.lessons'))}</h2><ul>${lessons.map(R => `<li>${a(href('lessons', R.id), t(R.title))}</li>`).join('')}</ul>`;
-  // words shown with the same model, then the words beside it in the list
-  const i = TERMS.indexOf(T);
-  const near = [...TERMS.filter(x => x !== T && model && x[1] === model), ...[1, -1, 2, -2, 3, -3].map(d => TERMS[i + d]).filter(Boolean)];
-  const related = [...new Set(near)].filter(x => x !== T).slice(0, 8);
-  html += `<h2>${esc(t('gterm.related'))}</h2><ul>${related.map(x => `<li>${a(href('glossary', x[0]), t(x[2]))}</li>`).join('')}</ul>`;
+  const related = relatedTerms(id);   // hand-picked in glossary.js
+  if (related.length) html += `<h2>${esc(t('gterm.related'))}</h2><ul>${related.map(x => `<li>${a(href('glossary', x[0]), t(x[2]))}</li>`).join('')}</ul>`;
   const others = LANGS.filter(L => L.code !== getLang() && words[L.code]);
   if (others.length) html += `<h2>${esc(t('gterm.langs', { term }))}</h2><div class="tablewrap" role="region" tabindex="0" aria-label="${esc(t('gterm.langs', { term }))}"><table class="tp-langs">`   // i18n-ignore: markup, its text comes from t()
     + `<thead><tr><th scope="col">${esc(t('gterm.lang'))}</th><th scope="col">${esc(t('gterm.word'))}</th></tr></thead><tbody>`   // i18n-ignore: markup, its text comes from t()
