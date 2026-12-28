@@ -43,6 +43,7 @@ const cases = {
   'duplicate title': d => sub(d, 'explore/lungs/index.html', /<title>[^<]*<\/title>/.exec(readFileSync(join(d, 'explore/lungs/index.html'), 'utf8'))[0], /<title>[^<]*<\/title>/.exec(readFileSync(join(d, HEART), 'utf8'))[0]),
   'duplicate meta description': d => sub(d, 'explore/lungs/index.html', /<meta name="description" content="[^"]*">/.exec(readFileSync(join(d, 'explore/lungs/index.html'), 'utf8'))[0], /<meta name="description" content="[^"]*">/.exec(readFileSync(join(d, HEART), 'utf8'))[0]),
   'sentence repeated on a page': d => sub(d, HEART, '<h1>Heart</h1>', '<h1>Heart</h1><p>The same long sentence is written here twice on purpose.</p><p>The same long sentence is written here twice on purpose.</p>'),
+  'two sentences nearly the same': d => sub(d, HEART, '<h1>Heart</h1>', '<h1>Heart</h1><p>The right ventricle pumps blood to both lungs through the pulmonary artery.</p><p>The right ventricle pumps blood to the lungs through the pulmonary artery.</p>'),
   'same link twice in a section': d => sub(d, HEART, '<h2>', '<h2>Twice</h2><ul><li><a href="/explore/body/">a</a></li><li><a href="/explore/body/">b</a></li></ul><h2>'),
   'page missing from the sitemap': d => sub(d, 'sitemap-en.xml', `<loc>${S}/explore/heart/</loc>`, `<loc>${S}/explore/heart/?x</loc>`),
   'a language left out of the sitemap index': d => sub(d, 'sitemap.xml', `<sitemap><loc>${S}/sitemap-en.xml</loc>`, '<sitemap><loc>'),

@@ -69,6 +69,14 @@ changed (recorded in `src/i18n/source.json`), so nothing goes quietly out of dat
 `npm run check` fails on any visible text that skips translation and names the file and line. If a string really is
 never shown (a part name used to find a mesh, say), end its line with `// i18n-ignore: <why>`.
 
+**One word per body concept.** Within a language the site uses one word for each body part or process, the one
+schools there teach. `src/i18n/terms.json` lists words that were replaced (`{ "ta": { "old word": "word to use" } }`);
+`npm run check` fails if a translation brings one back. To change the choice itself, edit the locale file and
+`terms.json` together.
+
+**Listening check.** After changing lessons, the quiz, captions or the language menu, follow
+[`docs/voiceover-check.md`](docs/voiceover-check.md): ten minutes with VoiceOver in Arabic, Persian and Urdu.
+
 ## Science
 
 Please cite a source (a textbook, review or database) in the pull request for any new number or claim.

@@ -157,12 +157,14 @@ for (const p of pages.values()) {
     .replace(/<dd\b[\s\S]*?<\/dd>/g, m => m.replace(/<a\b[^>]*>[\s\S]*?<\/a>/g, ' '))   // a definition's "See it in 3D: Lungs" link may repeat
     .replace(/<\/?(p|li|h\d|dt|dd|ol|ul|dl|small|strong)\b[^>]*>/g, '\n').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/g, ' ').split(/(?<=[.!?।])\s+|\n+/).map(x => x.trim()).filter(x => x.length > 40);
   for (const x of dup(sentences)) err(u, `sentence repeated on the page: "${x.slice(0, 80)}…"`);
-  const words = x => new Set(x.toLowerCase().match(/[\p{L}\p{N}]+/gu));
+  const words = x => new Set(x.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu));   // \p{M}: vowel signs, so Indic and Thai words stay whole
   for (let i = 0; i < sentences.length; i++) for (let j = i + 1; j < sentences.length; j++) {
     const a = words(sentences[i]), b = words(sentences[j]);
     if (a.size < 6 || b.size < 6 || sentences[i] === sentences[j]) continue;
+    const bare = x => x.replace(/[⟦⟧]/g, '');   // the test language's brackets
+    if (bare(sentences[i]).startsWith(bare(sentences[j])) || bare(sentences[j]).startsWith(bare(sentences[i]))) continue;   // a heading built from the page's name: "Blood: key numbers"
     const same = [...a].filter(w => b.has(w)).length / new Set([...a, ...b]).size;
-    if (same >= 0.7) warn(u, `two sentences say nearly the same thing (${Math.round(same * 100)}% the same words): "${sentences[i].slice(0, 60)}…"`);
+    if (same >= 0.7) err(u, `two sentences say nearly the same thing (${Math.round(same * 100)}% the same words): "${sentences[i].slice(0, 60)}…"`);
   }
   for (const sec of text.split('<h2>').slice(1)) {
     for (const l of dup([...sec.matchAll(/href="([^"]+)"/g)].map(m => m[1]))) err(u, `${l} is linked twice in the same section`);
