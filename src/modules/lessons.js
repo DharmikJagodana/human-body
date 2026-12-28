@@ -20,7 +20,7 @@ const pic = id => { const s = el('span', 'eye sm'); if (thumbs[id]) { const im =
 function detailText(it, q) {
   const d = stopDetails(q), out = [];
   if (d.step && it?.steps?.[d.step - 1]) out.push(t('lesson.d_step', { i: num(d.step), n: num(it.steps.length) }), tx(it.steps[d.step - 1][0]));
-  if (d.part) out.push(tEnglish('lesson.d_part', {}, 'part', d.part.replace(/_\d+$/, '').replace(/_/g, ' ')));
+  if (d.part) out.push(tEnglish(N_('lesson.d_part'), {}, 'part', d.part.replace(/_\d+$/, '').replace(/_/g, ' ')));
   if (d.measured) out.push(t('lesson.d_measured'));
   if (d.moment && !d.step) out.push(t('lesson.d_moment'));
   if (d.angle) out.push(t('lesson.d_angle'));

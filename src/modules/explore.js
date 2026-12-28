@@ -1173,7 +1173,7 @@ function answerQuiz(ctx, j, btns, q) {
   const box = btns[0].parentElement;
   const say = el('p', 'qz-say ' + (right ? 'ok' : 'no'));
   if (right) say.textContent = t('explore.quiz_right');
-  else if (e.en) say.append(...tEnglish('explore.quiz_wrong', {}, 'name', e.label)); else say.textContent = t('explore.quiz_wrong', { name: e.label });
+  else if (e.en) say.append(...tEnglish(N_('explore.quiz_wrong'), {}, 'name', e.label)); else say.textContent = t('explore.quiz_wrong', { name: e.label });
   say.setAttribute('role', 'status');
   const next = el('button', 'btn primary qz-next', last ? t('explore.quiz_see_score') : t('explore.quiz_next')); next.type = 'button';
   next.addEventListener('click', () => { quiz.k++; last ? quizDone(ctx) : askQuiz(ctx); });
