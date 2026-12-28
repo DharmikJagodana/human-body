@@ -1,6 +1,7 @@
 // Lessons, kept apart from the explorer's own flows:
 //   /lessons/          a teacher makes one: views collected from the explorer, each with a note, in order, and one link
 //   /lessons/<id>/     a ready-made lesson (src/lessons/ready.js): the same page as a shared one, with a way to change it
+//   /lessons/<id>/quiz/  its questions on their own page: a link a teacher sends to a class, and a sheet to print
 //   /lesson/#<code>    a student opens that link: what the lesson covers, then each stop in the explorer with the
 //                      teacher's note (src/lessons/bar.js). The lesson is carried in the link (src/lessons/codec.js).
 import { loadCatalog, tr, LEVEL_NAME } from '../data.js';
@@ -9,7 +10,8 @@ import { href, parse, navigate, unslug } from '../router.js';
 import { LIMITS, DRAFT_KEY, ACTIVE_KEY, SHARED_KEY, encodeLesson, decodeLesson, cleanLesson, stopFromLink, stopDetails, store } from '../lessons/codec.js';
 import { stopHref } from '../lessons/bar.js';
 import { READY, readyById, readyLesson, agesText } from '../lessons/ready.js';
-import { quizBox } from '../lessons/quizui.js';
+import { quizBox, quizSheet } from '../lessons/quizui.js';
+import { QUIZ } from '../lessons/quiz.js';
 
 let view = null, items = {}, thumbs = {};
 const el = (tag, cls = '', txt = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
@@ -216,6 +218,7 @@ async function show(L, code, back, R) {
   if (done && !quiz) sec.append(el('p', 'lz-done', t('lesson.finished')));
   sec.append(kicker, h1);
   if (L.n) sec.append(el('p', 'lz-teacher', L.n));
+  if (quiz) { const a = el('a', 'lzq-page', t('rq.open_page')); a.href = href('quiz', R.id); quiz.append(a); }
   if (done && quiz) sec.append(quiz);
   const ol = el('ol', 'lz-stops readonly');
   L.s.forEach((s, i) => {
@@ -242,11 +245,52 @@ async function show(L, code, back, R) {
   const W = await import('../lessons/worksheet.js');
   const shots = W.shotsFor(code);
   if (shots) { outer.hidden = true; view.append(worksheetView(W, L, shots, () => { outer.hidden = false; h1.focus(); })); }
-  function begin(i) {
-    store.set('s', ACTIVE_KEY, { code, L, i, back });
-    dispatchEvent(new CustomEvent('hb:play', { detail: true }));   // i18n-ignore: an event name
-    navigate(stopHref(L.s[i]));
+  function begin(i) { follow(L, code, back, i); }
+  return h1;
+}
+/** Start following lesson L at stop i (code and back as in show()). */
+function follow(L, code, back, i) {
+  store.set('s', ACTIVE_KEY, { code, L, i, back });
+  dispatchEvent(new CustomEvent('hb:play', { detail: true }));   // i18n-ignore: an event name
+  navigate(stopHref(L.s[i]));
+}
+
+// ---------------------------------------------------------------- a ready lesson's questions on their own page
+function quizPage(id) {
+  const R = readyById(id), L = R && readyLesson(R, known);
+  const outer = el('section', 'hsec lessons lesson-intro'), sec = el('div', 'lz-wrap'); outer.append(sec);
+  const h1 = el('h1'); h1.tabIndex = -1;
+  if (!L || !QUIZ[id]) {
+    setTitle(t('lesson.broken_title')); h1.textContent = t('lesson.broken_title');
+    const a = el('a', 'btn primary', t('lesson.make_own')); a.href = href('lessons');
+    sec.append(h1, a); view.append(outer); return h1;
   }
+  const title = t('rq.page_title', { name: L.t });
+  setTitle(title); h1.textContent = title;
+  const back = href('lessons', id);
+  const lesson = el('a', 'lz-own', t('rq.to_lesson', { name: L.t })); lesson.href = back;
+  const lead = el('p', 'lz-teacher', t('rq.page_lead', { n: num(QUIZ[id].length) }));
+  const quiz = quizBox(R, L, i => follow(L, 'ready-' + id, back, i), false, true);
+  const tools = el('div', 'lzq-tools');
+  const print = btn(t('rq.print'), 'btn ghost'), copy = btn(t('rq.copy_link'), 'btn ghost'), said = el('span', 'lzq-said');
+  said.setAttribute('role', 'status');
+  copy.onclick = async () => {
+    try { await navigator.clipboard.writeText(location.origin + href('quiz', id)); said.textContent = t('rq.copied'); }
+    catch { said.textContent = location.origin + href('quiz', id); }
+  };
+  print.onclick = () => {
+    outer.hidden = true;
+    const wrap = el('section', 'ws-view'), bar = el('div', 'ws-bar');
+    const go = btn(t('ws.print'), 'btn primary'), ret = btn(t('rq.back_questions'), 'btn ghost');
+    go.onclick = () => window.print();
+    ret.onclick = () => { wrap.remove(); outer.hidden = false; print.focus(); };
+    const paper = el('div', 'ws-paper'); paper.append(quizSheet(R, title));
+    bar.append(go, ret); wrap.append(bar, el('p', 'ws-tip', t('ws.tip')), paper);
+    view.append(wrap); go.focus();
+  };
+  tools.append(print, copy, said);
+  sec.append(el('p', 'lz-kicker', [t('rq.title'), agesText(R)].join(' · ')), h1, lead, quiz, tools, lesson);
+  view.append(outer);
   return h1;
 }
 
@@ -330,7 +374,7 @@ const module = {
   async route(ctx) {
     if (!view) return;
     view._off?.(); view.replaceChildren(); window.scrollTo(0, 0);
-    const p = parse(), h = p.kind === 'lesson' || p.id ? await player() : builder();
+    const p = parse(), h = p.kind === 'quiz' ? quizPage(p.id) : p.kind === 'lesson' || p.id ? await player() : builder();
     if (ctx.alive?.() !== false && document.activeElement === document.body) h?.focus({ preventScroll: true });
   },
   dispose() { view?._off?.(); document.body.classList.remove('home-mode'); view?.remove(); view = null; },

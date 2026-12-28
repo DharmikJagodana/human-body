@@ -30,6 +30,7 @@ const { glossaryList } = await vite.ssrLoadModule('/src/glossary.js');
 const { textPage, systemsWith, SYSTEM_MODELS } = await vite.ssrLoadModule('/src/pages.js');
 const { TERMS } = await vite.ssrLoadModule('/src/glossary.js');
 const { READY, readyLesson, agesText } = await vite.ssrLoadModule('/src/lessons/ready.js');
+const { QUIZ } = await vite.ssrLoadModule('/src/lessons/quiz.js');
 const names = (await vite.ssrLoadModule('virtual:term-names')).default;   // every body word in every language
 const { t, tx, N_, LANGS, DEFAULT, useLang, getLang } = i18n;
 const { items, order, thumbs, anatomy } = await data.loadCatalog();
@@ -275,6 +276,7 @@ function readyPage(R, lang) {
       const first = L.s.findIndex(x => x.i === s.i) === i;
       return `<li><h3>${esc(t('lesson.stop_i', { i: i + 1 }))} · ${first ? `<a href="${href('explore', s.i)}">${name}</a>` : name}${st ? ': ' + esc(tx(st[0])) : ''}</h3><p>${esc(s.n)}</p></li>`;
     }).join('')}</ol>`
+    + (QUIZ[R.id] ? `<p><a href="${href('quiz', R.id)}">${esc(t('rq.open_page'))}</a></p>` : '')
     + `<h2>${esc(t('ready.more'))}</h2><ul>${READY.filter(x => x !== R).map(x => `<li><a href="${href('lessons', x.id)}">${esc(t(x.title))}</a> (${esc(agesText(x))})</li>`).join('')}</ul>` + disclaimer();
   const title = t('ready.page_title', { name: L.t }), img = image(L.s[0].i);
   return page({ kind: 'lessons', id: R.id, lang, title, description: clip(L.n), img, alt: L.t, body: b,
@@ -283,6 +285,24 @@ function readyPage(R, lang) {
         typicalAgeRange: `${R.ages[0]}-${R.ages[1]}`, isAccessibleForFree: true, author: ME, license: 'https://creativecommons.org/licenses/by/4.0/',
         audience: { '@type': 'EducationalAudience', educationalRole: 'teacher' },
         hasPart: L.s.map(s => ({ '@type': 'LearningResource', name: tr(items[s.i], 'title'), url: SITE + href('explore', s.i) })) },
+      crumbsLd(trail)] } });
+}
+// a ready lesson's questions on their own page: each with its answers, then the key with why (schema.org Quiz)
+function quizPageHtml(R, lang) {
+  const L = readyLesson(R, k => !!items[k]), qs = QUIZ[R.id], url = SITE + href('quiz', R.id, lang.code);
+  const title = t('rq.page_title', { name: L.t }), lead = t('rq.page_lead', { n: qs.length });
+  const trail = [[t('seo.home'), href('home')], [t('lesson.make_title'), href('lessons')], [L.t, href('lessons', R.id)], [t('rq.title'), href('quiz', R.id)]];
+  // each question with its answers (the right one in bold) and why; the choices are alike on purpose (class "choices")
+  const b = crumbsHtml(trail) + `<h1>${esc(title)}</h1><p>${esc(agesText(R))}</p><p>${esc(lead)}</p>`
+    + `<ol>${qs.map(([, q, right, ...rest]) => { const why = rest.pop(); return `<li><p>${esc(t(q))}</p><ul class="choices">${[right, ...rest].sort().map(k => `<li>${k === right ? `<strong>${esc(t(k))}</strong>` : esc(t(k))}</li>`).join('')}</ul><p>${esc(t(why))}</p></li>`; }).join('')}</ol>`
+    + disclaimer();
+  const img = image(L.s[0].i);
+  return page({ kind: 'quiz', id: R.id, lang, title, description: clip(t(qs[0][1]) + ' ' + lead), img, alt: L.t, body: b,
+    ld: { '@context': 'https://schema.org', '@graph': [site(lang), webPage(url, title, { img, alt: L.t }, { breadcrumb: { '@id': url + '#trail' } }),
+      { '@type': 'Quiz', name: title, url, inLanguage: lang.code, educationalLevel: agesText(R), typicalAgeRange: `${R.ages[0]}-${R.ages[1]}`,
+        isAccessibleForFree: true, author: ME, license: 'https://creativecommons.org/licenses/by/4.0/', about: { '@type': 'LearningResource', name: L.t, url: SITE + href('lessons', R.id, lang.code) },
+        hasPart: qs.map(([, q, right, ...rest]) => ({ '@type': 'Question', eduQuestionType: 'Multiple choice', text: t(q),
+          acceptedAnswer: { '@type': 'Answer', text: t(right) }, suggestedAnswer: rest.slice(0, -1).map(k => ({ '@type': 'Answer', text: t(k) })) })) },
       crumbsLd(trail)] } });
 }
 function lessonPage(lang) {
@@ -309,6 +329,7 @@ for (const s of anatomy.systems) if (SYSTEM_MODELS[s.id]) urls.push(['systems', 
 for (const k of order) urls.push(['explore', k]);
 for (const T of TOURS) urls.push(['tour', T.id]);
 for (const R of READY) urls.push(['lessons', R.id]);
+for (const R of READY) if (QUIZ[R.id]) urls.push(['quiz', R.id]);
 for (const [id] of TERMS) urls.push(['glossary', id]);
 let n = 0;
 for (const lang of LANGS) {
@@ -322,6 +343,7 @@ for (const lang of LANGS) {
   write(join(pre, 'lesson'), lessonPage(lang));
   for (const [kind, id] of urls) if (kind === 'systems' || kind === 'elements' || kind === 'support' || kind === 'offline' || (kind === 'glossary' && id)) write(href(kind, id, lang.code).slice(1), textPageHtml(kind, id, lang));
   for (const R of READY) write(href('lessons', R.id, lang.code).slice(1), readyPage(R, lang));
+  for (const R of READY) if (QUIZ[R.id]) write(href('quiz', R.id, lang.code).slice(1), quizPageHtml(R, lang));
   write(join(pre, 'explore'), itemPage(items.body, lang).replace(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${SITE + href('explore', 'body', lang.code)}">`));
   for (const k of order) write(href('explore', k, lang.code).slice(1), itemPage(items[k], lang));
   for (const T of TOURS) write(href('tour', T.id, lang.code).slice(1), tourPage(T, lang));

@@ -484,6 +484,13 @@ kbd{font:500 calc(13px*var(--ts)) var(--f-mono);padding:2px 7px;border-radius:6p
 :root:lang(ur) body{line-height:2}
 :root:lang(ur) :is(p,li,dd,dt,td,th,label,figcaption,.lead,.lbody,.lbody b,.ztext b,.descent b,.cap-text,.cap-title,.gl-def,.lb-note,.parts-intro,.ro-state,.hint ul,.rail .nm,.lbl span,.tc-text b){line-height:2.05}
 :root:lang(ur) :is(h1,h2,h3,.brand,.sheet h1,.hero h1,.hsec h2){line-height:1.75}
+/* numbered lists count in the language's own digits, as the text does (src/i18n/languages.json "nu") */
+:root{--nums:decimal}
+:root:lang(ar){--nums:arabic-indic}
+:root:is(:lang(fa),:lang(ur)){--nums:persian}
+:root:lang(bn){--nums:bengali}
+:root:is(:lang(mr),:lang(ne)){--nums:devanagari}
+ol{list-style-type:var(--nums)}
 
 /* ---------- orientation marker: which way the body faces (A front, S head end, L patient's left) */
 .orient{position:absolute;left:18px;bottom:16px;width:96px;height:96px;border-radius:50%;background:rgb(var(--mount-c) / .55);backdrop-filter:blur(6px);border:1px solid var(--rule)}
@@ -641,7 +648,7 @@ button.gl-r:focus-visible{outline:2px solid var(--eosin);outline-offset:2px}
 .lz-wrap>*{margin-inline:0}
 .lz-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;padding:0;margin-block:0 28px;list-style:none;counter-reset:how}
 .lz-how li{counter-increment:how;padding-block:14px;padding-inline:50px 16px;position:relative;border-radius:14px;background:var(--mount);border:1px solid var(--rule);color:var(--text-2);font-size:calc(15px*var(--ts))}
-.lz-how li::before{content:counter(how);position:absolute;inset-inline-start:16px;top:13px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--eosin);color:var(--on-eosin);font:700 calc(13px*var(--ts))/1 var(--f-body)}
+.lz-how li::before{content:counter(how, var(--nums));position:absolute;inset-inline-start:16px;top:13px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--eosin);color:var(--on-eosin);font:700 calc(13px*var(--ts))/1 var(--f-body)}
 .lz-meta{display:grid;gap:14px;margin-bottom:30px}
 .lz-field{display:grid;gap:6px;font-weight:700;font-size:calc(14px*var(--ts))}
 .lessons input,.lessons textarea,.lessons select{width:100%;min-height:46px;padding:10px 14px;border-radius:12px;border:1px solid var(--edge);background:var(--raised);color:var(--glass);font:inherit;font-weight:400;font-size:calc(16px*var(--ts))}
@@ -682,6 +689,14 @@ a.lz-stop-top:hover b{color:var(--eosin)}
 .lzq-k{margin:0;font:calc(12px*var(--ts))/1.3 var(--f-mono);letter-spacing:.04em;color:var(--eosin)}
 .lzq-q{margin:6px 0 0;font-size:calc(18px*var(--ts));font-weight:700;line-height:1.35}
 .lzq-q:focus,.lz-quiz h2:focus,.lzq-score:focus{outline:none}
+.lzq-page{display:inline-block;margin-top:14px;color:var(--ink);font-size:calc(14.5px*var(--ts));text-decoration-color:var(--eosin);text-underline-offset:3px}
+.lzq-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:4px 0 6px}
+.lzq-said{color:var(--fog);font-size:calc(14px*var(--ts));overflow-wrap:anywhere}
+/* the printed questions (inside the worksheet's paper) */
+.rq-qs{margin:14px 0 0;padding-inline-start:1.4em;display:grid;gap:12px}
+.rq-qs > li{break-inside:avoid}
+.rq-q{margin:0 0 4px;font-weight:600}
+.rq-key{margin:0;padding-inline-start:1.4em;display:grid;gap:5px}
 .lz-quiz .qz-choices{grid-template-columns:1fr}
 .lz-quiz .qz-choice{text-align:start;line-height:1.35}
 .lzq-why{margin:4px 0 0;line-height:1.5}
@@ -786,7 +801,7 @@ button.lzq-again{display:inline;width:auto;margin:6px 0 0;padding:0;border:0;bac
 .ws-lines li{height:1.9em;border-bottom:1px solid #aaa}
 .ws-lines.num{grid-template-columns:repeat(2,1fr);column-gap:20px;counter-reset:n}
 .ws-lines.num li{counter-increment:n;display:flex;align-items:flex-end}
-.ws-lines.num li::before{content:counter(n) ".";margin-inline-end:6px;font-size:10pt;color:#555}
+.ws-lines.num li::before{content:counter(n, var(--nums)) ".";margin-inline-end:6px;font-size:10pt;color:#555}
 .ws-facts{display:grid;grid-template-columns:8em 1fr;gap:6px 12px;margin:0;align-items:end}
 .ws-facts dt{color:#333}
 .ws-facts dd{margin:0;border-bottom:1px solid #aaa;min-height:1.4em}

@@ -8,7 +8,10 @@ import { ACTIVE_KEY, store } from './codec.js';
 /** A stop's address in the reader's language: /hi/explore/heart/?step=2&cam=… */
 export const stopHref = s => href('explore', s.i) + (s.q ? '?' + s.q : '');
 
-let bar = null;
+let bar = null, said = '';
+// read out when the stop changes: focus goes to the model's heading, past the strip, so without it a screen-reader
+// user would not hear the teacher's note for the new stop. Kept across redraws, as a live region must be.
+const live = (() => { const d = document.createElement('div'); d.className = 'sr'; d.setAttribute('aria-live', 'polite'); return d; })();
 const el = (tag, cls = '', txt = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
 
 function go(A, i) {
@@ -24,7 +27,7 @@ function end() { store.drop('s', ACTIVE_KEY); draw(); }
 export function draw() {
   const A = store.get('s', ACTIVE_KEY, null);
   const show = A && A.i >= 0 && A.L?.s?.[A.i] && parse().kind === 'explore';
-  if (!show) { bar?.remove(); bar = null; document.body.classList.remove('in-lesson'); fitPeek(); return; }
+  if (!show) { bar?.remove(); bar = null; said = ''; document.body.classList.remove('in-lesson'); fitPeek(); return; }
   const s = A.L.s[A.i], n = A.L.s.length, last = A.i === n - 1;
   if (!bar) { bar = el('section', 'lessonbar'); bar.id = 'lessonBar'; bar.setAttribute('aria-label', t('lesson.bar_label')); }
   const grab = document.getElementById('grab');
@@ -40,7 +43,9 @@ export function draw() {
   const here = location.pathname + location.search === stopHref(s);
   if (!here) { const ret = el('button', 'btn ghost sm', t('lesson.back_to_stop')); ret.type = 'button'; ret.onclick = () => go(A, A.i); nav.append(ret); }
   nav.append(back, next, stop);
-  bar.replaceChildren(head, ...(s.n ? [el('p', 'lb-note', s.n)] : []), nav);
+  bar.replaceChildren(head, ...(s.n ? [el('p', 'lb-note', s.n)] : []), nav, live);
+  const key = A.code + ':' + A.i;
+  if (key !== said) { said = key; live.replaceChildren(); setTimeout(() => live.replaceChildren(...[t('lesson.stop_i_n', { i: num(A.i + 1), n: num(n) }), s.n].filter(Boolean).map(x => el('p', '', x))), 600); }
   fitPeek();
 }
 

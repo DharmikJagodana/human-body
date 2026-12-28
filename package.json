@@ -17,7 +17,7 @@
     "prebuild": "npm run draco && node scripts/thumbs.mjs",
     "build": "vite build && node scripts/prerender.mjs && node scripts/verify-site.mjs",
     "preview": "vite preview",
-    "check": "node scripts/check-models.mjs && node scripts/contrast.mjs && node scripts/lint-strings.mjs && node scripts/i18n.mjs --strict",
+    "check": "node scripts/check-models.mjs && node scripts/contrast.mjs && node scripts/lint-strings.mjs && node scripts/i18n.mjs --strict && node scripts/check-terms.mjs",
     "screenshots": "node scripts/screenshots.mjs",
     "i18n": "node scripts/i18n.mjs",
     "prerender": "node scripts/prerender.mjs",
