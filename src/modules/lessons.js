@@ -9,6 +9,7 @@ import { href, parse, navigate, unslug } from '../router.js';
 import { LIMITS, DRAFT_KEY, ACTIVE_KEY, SHARED_KEY, encodeLesson, decodeLesson, cleanLesson, stopFromLink, stopDetails, store } from '../lessons/codec.js';
 import { stopHref } from '../lessons/bar.js';
 import { READY, readyById, readyLesson, agesText } from '../lessons/ready.js';
+import { quizBox } from '../lessons/quizui.js';
 
 let view = null, items = {}, thumbs = {};
 const el = (tag, cls = '', txt = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
@@ -211,9 +212,11 @@ async function show(L, code, back, R) {
   store.set('s', ACTIVE_KEY, { code, L, i: -1, back });
   h1.textContent = name;
   const kicker = el('p', 'lz-kicker', [t('lesson.kicker_n', { n: num(L.s.length) }), R && agesText(R)].filter(Boolean).join(' · '));
-  if (done) sec.append(el('p', 'lz-done', t('lesson.finished')));
+  const quiz = R ? quizBox(R, L, i => begin(i), done) : null;   // "Check yourself": at the top just after the last stop
+  if (done && !quiz) sec.append(el('p', 'lz-done', t('lesson.finished')));
   sec.append(kicker, h1);
   if (L.n) sec.append(el('p', 'lz-teacher', L.n));
+  if (done && quiz) sec.append(quiz);
   const ol = el('ol', 'lz-stops readonly');
   L.s.forEach((s, i) => {
     const it = items[s.i], li = el('li', 'lz-stop');
@@ -230,7 +233,9 @@ async function show(L, code, back, R) {
   const off = el('div', 'lz-offline');
   import('../offline.js').then(m => { if (view?.contains(off)) off.append(m.saveButton(L.s)); }).catch(() => {});
   const ws = worksheetBox(L, code, back);
-  sec.append(start, ol, off, ws);
+  sec.append(start, ol);
+  if (quiz && !done) sec.append(quiz);
+  sec.append(off, ws);
   if (R) sec.append(changeBox(L));
   sec.append(own);
   view.append(outer);

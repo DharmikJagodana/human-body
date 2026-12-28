@@ -37,6 +37,7 @@ const cases = {
   'html lang wrong for the URL': d => sub(d, XA, '<html lang="en-xa"', '<html lang="en"'),
   'a language is missing a page': d => rmSync(join(d, 'en-xa/explore/heart'), { recursive: true }),
   'English left in a translated page': d => sub(d, XA, '<h1>⟦Heart⟧</h1>', '<h1>Heart</h1>'),
+  'interface left in English': d => sub(d, XA, 'data-i18n="common.explore">⟦Explore⟧', 'data-i18n="common.explore">Explore'),
   'link leaves the language': d => sub(d, XA, 'href="/en-xa/explore/body/"', 'href="/explore/body/"'),
   'link to a missing page': d => sub(d, HEART, 'href="/explore/body/"', 'href="/explore/no-such-organ/"'),
   'duplicate title': d => sub(d, 'explore/lungs/index.html', /<title>[^<]*<\/title>/.exec(readFileSync(join(d, 'explore/lungs/index.html'), 'utf8'))[0], /<title>[^<]*<\/title>/.exec(readFileSync(join(d, HEART), 'utf8'))[0]),

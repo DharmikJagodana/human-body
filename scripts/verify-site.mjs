@@ -40,6 +40,11 @@ const attr = (tag, a) => (tag.match(new RegExp(`\\s${a}="([^"]*)"`)) || [])[1];
 const all = (html, re) => [...html.matchAll(re)];
 const jpegSize = buf => { if (buf[0] !== 0xff || buf[1] !== 0xd8) return null; for (let i = 2; i < buf.length;) { const m = buf[i + 1], len = buf.readUInt16BE(i + 2);
   if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return { w: buf.readUInt16BE(i + 7), h: buf.readUInt16BE(i + 5) }; i += 2 + len; } return null; };
+// each language's interface strings, for the check that the built pages carry them (not English)
+const LOC = join(ROOT, 'src/i18n/locales');
+const EN = JSON.parse(readFileSync(join(LOC, 'en.json'), 'utf8'));
+const DICTS = Object.fromEntries(readdirSync(LOC).filter(f => f.endsWith('.json') && f !== 'en.json').map(f => [f.slice(0, -5), JSON.parse(readFileSync(join(LOC, f), 'utf8'))]));
+const unesc = s => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 const pages = new Map();
 for (const f of files) {
   const url = urlOf(f), html = readFileSync(f, 'utf8');
@@ -171,6 +176,17 @@ for (const p of pages.values()) {
     if (!exists(href)) err(u, `link to ${href}, which does not exist`);
     // a link to another language says so (hreflang), as the word pages' table of the word in every language does
     else if (langOfUrl(href) !== p.lang && !/\.\w+$/.test(href) && !tag.includes(` hreflang="${langOfUrl(href)}"`)) err(u, `link to ${href} leaves the page's language (${p.lang})`);
+  }
+
+  // the page's fixed interface (header, skip link, button labels, the no-JavaScript line) is in the page's language
+  // wherever that language's translation differs from the English (scripts/prerender.mjs staticText)
+  if (p.lang !== 'en') {
+    const dict = DICTS[p.lang] || {}, shown = [];
+    for (const [, key, text] of p.html.matchAll(/data-i18n="([\w.]+)"[^>]*>([^<]*)/g)) shown.push([key, text]);
+    for (const [tag, pairs] of p.html.matchAll(/<[^>]*\sdata-i18n-attr="([^"]+)"[^>]*>/g))
+      for (const [attr, key] of pairs.split(',').map(x => x.split(':'))) shown.push([key, (tag.match(new RegExp(`\\s${attr}="([^"]*)"`)) || [])[1]]);
+    const left = shown.filter(([key, text]) => text != null && dict[key] && dict[key] !== EN[key] && unesc(text) === EN[key]);
+    if (left.length) err(u, `${left.length} interface text(s) still in English, e.g. "${EN[left[0][0]]}" (${left[0][0]})`);
   }
 
   // fixture language: nothing left in English
