@@ -290,7 +290,7 @@ function pick(ray) {
 }
 
 // ---------- routing
-const ROUTES = { home: 'gallery', tours: 'gallery', library: 'gallery', glossary: 'gallery', explore: 'explore', tour: 'explore', lessons: 'lessons', quiz: 'lessons', lesson: 'lessons', systems: 'pages', elements: 'pages', support: 'pages', offline: 'pages' };
+const ROUTES = { home: 'gallery', tours: 'gallery', library: 'gallery', glossary: 'gallery', explore: 'explore', tour: 'explore', lessons: 'lessons', quiz: 'lessons', lesson: 'lessons', systems: 'pages', molecules: 'pages', elements: 'pages', support: 'pages', offline: 'pages' };
 let loadToken = 0, exploreMod = null;
 let routed = false;
 // a lesson being followed shows its own strip on the explorer's pages (src/lessons/bar.js, loaded only then)

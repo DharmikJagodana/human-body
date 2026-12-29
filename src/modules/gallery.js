@@ -3,6 +3,7 @@ import { loadCatalog, ELEMENTS, TOURS, sizeText, tr, shortTitle } from '../data.
 import { t, tx, N_, num, numNodes } from '../i18n/index.js';
 import { href, parse } from '../router.js';
 import { glossaryList } from '../glossary.js';
+import { MOLS, MOL_FAMILIES } from '../molecules.js';
 
 const GROUPS = [['body', N_('common.whole_body'), '×1'], ['organ', N_('common.organs'), '×10'], ['tissue', N_('gallery.tissues'), '×10³'], ['cell', N_('gallery.cells'), '×10⁵'],
   ['organelle', N_('gallery.organelles'), '×10⁶'], ['molecule', N_('gallery.molecules'), '×10⁸'], ['atom', N_('gallery.atoms'), '×10¹⁰']];
@@ -171,6 +172,19 @@ const module = {
     lsec.append(empty);
     view.append(lsec);
 
+    // ---- molecules of life: one row of links per family (the pages: src/pages.js)
+    const msec = el('section', 'hsec'); msec.id = 'molecules';
+    const mh = el('div', 'hsec-head'), mh2 = el('h2'), mlink = el('a', '', t('mols.title')); mlink.href = href('molecules'); mh2.append(mlink);
+    mh.append(mh2, el('p', '', t('mols.intro')));
+    msec.append(mh);
+    for (const [f, name] of MOL_FAMILIES) {
+      const row = el('div', 'mol-row'); row.append(el('h3', '', t(name)));
+      const ul = el('ul');
+      for (const m of MOLS.filter(x => x.fam === f)) { const li = el('li'), a = el('a', 'chip', t(m.name)); a.href = href('molecules', m.id); li.append(a); ul.append(li); }
+      row.append(ul); msec.append(row);
+    }
+    view.append(msec);
+
     // ---- glossary
     const gsec = el('section', 'hsec'); gsec.id = 'glossary';
     const gh2 = el('div', 'hsec-head');
@@ -189,7 +203,7 @@ const module = {
     const foot = el('footer', 'credits');
     foot.append(el('p', 'disclaimer', t('common.learning_only_not_medical_advice')),
       el('p', '', t('gallery.anatomy_bodyparts3d_database_center_life')));
-    for (const [k, label] of [['glossary', 'gloss.footer_link'], ['systems', 'systems.title'], ['elements', 'elements.title'], ['lessons', 'lesson.make_title'], ['offline', 'offline.title'], ['support', 'support.title']]) {
+    for (const [k, label] of [['glossary', 'gloss.footer_link'], ['molecules', 'mols.title'], ['systems', 'systems.title'], ['elements', 'elements.title'], ['lessons', 'lesson.make_title'], ['offline', 'offline.title'], ['support', 'support.title']]) {
       const a = el('a', 'gl-foot', t(label)); a.href = href(k); foot.append(a);
     }
     const gh = el('a', '', t('gallery.open_source_on_github')); gh.href = 'https://github.com/DharmikJagodana/human-body'; gh.rel = 'noopener';

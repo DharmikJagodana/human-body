@@ -27,7 +27,7 @@ const CARD = `(() => {
   const s = document.createElement('style');
   s.textContent = \`
     :root{--top:0px}
-    .top,.sheet,.tools,.readout,.caption,#labels,.loading,.seo,.skip,.rail{display:none!important}
+    .top,.sheet,.tools,.readout,.caption,#labels,.loading,.seo,.skip,.rail,.hint,#hint{display:none!important}
     .app{grid-template-columns:1fr!important;height:100vh!important}
     .og{position:fixed;inset:0;pointer-events:none;font-family:var(--f-mono);color:var(--ink)}
     .og .scale{position:absolute;left:56px;top:48px;display:flex;flex-direction:column;gap:6px}

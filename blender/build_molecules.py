@@ -1553,6 +1553,329 @@ def build_antibody():
 
 
 # ====================================================================== main
+
+# ---------------------------------------------------------------------- more small molecules (molecules-of-life pages)
+def _adj(n, bonds):
+    adj = [[] for _ in range(n)]
+    for a, b, *_ in bonds:
+        adj[a].append(b)
+        adj[b].append(a)
+    return adj
+
+
+def _h_follow(atoms, adj, part):
+    """Each hydrogen joins the group of the atom it is bonded to."""
+    for i, (el, _) in enumerate(atoms):
+        if el == 'H':
+            j = next((k for k in adj[i] if atoms[k][0] != 'H'), None)
+            part[i] = part[j] if j is not None and part[j] is not None else 0
+    return part
+
+
+def _flood(start, adj, allowed, stop=()):
+    seen, todo = {start}, [start]
+    while todo:
+        i = todo.pop()
+        for j in adj[i]:
+            if j not in seen and j in allowed and j not in stop:
+                seen.add(j)
+                todo.append(j)
+    return seen
+
+
+def _heavy(atoms):
+    return {i for i, (el, _) in enumerate(atoms) if el != 'H'}
+
+
+def _order(bonds, a, b):
+    return next((o for x, y, o in bonds if {x, y} == {a, b}), 0)
+
+
+def fructose_groups(atoms, bonds):
+    rings, adj = find_rings(len(atoms), bonds)
+    ring = set().union(*rings)
+    part = [None] * len(atoms)
+    for i in _heavy(atoms):
+        part[i] = 1 if atoms[i][0] == 'O' and i not in ring else 0
+    _h_follow(atoms, adj, part)
+    for i, (el, _) in enumerate(atoms):   # the H of an -OH belongs with its oxygen
+        if el == 'H' and part[next(iter(adj[i]))] == 1:
+            part[i] = 1
+    ringO = [i for i in ring if atoms[i][0] == 'O']
+    OH = [i for i in range(len(atoms)) if part[i] == 1 and atoms[i][0] == 'O']
+    return part, ['carbon_ring', 'hydroxyl_groups'], ['Five-sided sugar ring', 'Hydroxyl (–OH) groups'], [
+        ('Five-sided ring (4 carbons + 1 oxygen)', sorted(ring), 0.0), ('Ring oxygen', ringO, 0.6),
+        ('Same atoms as glucose, C₆H₁₂O₆, in a different shape', OH[:1], 0.7)]
+
+
+def disaccharide_groups(kind):
+    """Sucrose: glucose (6-ring) + fructose (5-ring). Lactose: galactose + glucose, both 6-rings; galactose is the
+    ring whose carbon at the bridge is next to its ring oxygen (its C1), glucose joins by its C4."""
+    def fn(atoms, bonds):
+        rings, adj = find_rings(len(atoms), bonds)
+        rings = [r for r in rings if any(atoms[i][0] == 'O' for i in r)]
+        heavy = _heavy(atoms)
+        allring = set().union(*rings)
+        bridge = next(i for i in heavy if atoms[i][0] == 'O' and i not in allring
+                      and sum(1 for j in adj[i] if j in allring) == 2)
+        units = [_flood(next(j for j in adj[bridge] if j in r), adj, heavy, stop={bridge}) for r in rings]
+        if kind == 'sucrose':
+            first = 0 if len(rings[0]) == 6 else 1
+            names = ['glucose_unit', 'fructose_unit']
+            texts = ['Glucose unit', 'Fructose unit']
+            labs = ['Glucose (six-sided ring)', 'Fructose (five-sided ring)']
+        else:
+            def anomeric(r):
+                c = next(j for j in adj[bridge] if j in r)
+                return any(atoms[k][0] == 'O' and k in r for k in adj[c])
+            first = 0 if anomeric(rings[0]) else 1
+            names = ['galactose_unit', 'glucose_unit']
+            texts = ['Galactose unit', 'Glucose unit']
+            labs = ['Galactose', 'Glucose']
+        order = [first, 1 - first]
+        part = [None] * len(atoms)
+        for p, u in enumerate(order):
+            for i in units[u]:
+                part[i] = p
+        part[bridge] = 2
+        _h_follow(atoms, adj, part)
+        labels = [(labs[0], sorted(rings[order[0]]), 0.0), (labs[1], sorted(rings[order[1]]), 0.0),
+                  ('Glycosidic bond: the enzyme ' + ('sucrase' if kind == 'sucrose' else 'lactase') + ' splits it here', [bridge], 0.8)]
+        return part, names + ['glycosidic_bond'], texts + ['Oxygen bridge (glycosidic bond)'], labels
+    return fn
+
+
+def cholesterol_groups(atoms, bonds):
+    rings, adj = find_rings(len(atoms), bonds)
+    ring = set().union(*rings)
+    heavy = _heavy(atoms)
+    part = [None] * len(atoms)
+    oh = next(i for i in heavy if atoms[i][0] == 'O')
+    for i in heavy:
+        if i in ring:
+            part[i] = 0
+        elif i == oh:
+            part[i] = 1
+    # methyls sitting on the rings stay with the rings; the branched chain on the five-sided ring is the tail
+    for i in heavy:
+        if part[i] is None and sum(1 for j in adj[i] if atoms[j][0] == 'C') == 1 and any(j in ring for j in adj[i]):
+            part[i] = 0
+    for i in heavy:
+        if part[i] is None:
+            part[i] = 2
+    _h_follow(atoms, adj, part)
+    five = next(r for r in rings if len(r) == 5)
+    tail = [i for i in heavy if part[i] == 2]
+    return part, ['steroid_rings', 'hydroxyl_group', 'side_chain'], [
+        'Four joined carbon rings', 'Hydroxyl (–OH) group', 'Carbon side chain'], [
+        ('Four joined rings: stiff and flat', sorted(ring), 0.0), ('–OH head: the only part that likes water', [oh], 0.8),
+        ('Five-sided ring', sorted(five), 0.6), ('Oily side chain', tail[len(tail) // 2:len(tail) // 2 + 1], 0.8)]
+
+
+def _esters(atoms, bonds, adj, heavy):
+    """Carbonyl carbons of ester groups: C double-bonded to one O and single-bonded to another O."""
+    out = []
+    for i in heavy:
+        if atoms[i][0] != 'C':
+            continue
+        os_ = [j for j in adj[i] if atoms[j][0] == 'O']
+        dbl = [j for j in os_ if _order(bonds, i, j) == 2]
+        sgl = [j for j in os_ if _order(bonds, i, j) == 1 and any(atoms[k][0] == 'C' and k != i for k in adj[j])]
+        if dbl and sgl:
+            out.append((i, dbl[0], sgl[0]))
+    return out
+
+
+def _cis_double(atoms, bonds, idx):
+    return [(a, b) for a, b, o in bonds if o == 2 and atoms[a][0] == 'C' and atoms[b][0] == 'C' and a in idx and b in idx]
+
+
+def triglyceride_groups(atoms, bonds):
+    adj = _adj(len(atoms), bonds)
+    heavy = _heavy(atoms)
+    es = _esters(atoms, bonds, adj, heavy)
+    part = [None] * len(atoms)
+    chains = []
+    for n, (c, o2, o1) in enumerate(es):
+        ch = _flood(c, adj, heavy, stop={o1})
+        chains.append(ch)
+        for i in ch:
+            part[i] = n + 1
+    for i in heavy:
+        if part[i] is None:
+            part[i] = 0   # glycerol and the ester oxygens on its side
+    _h_follow(atoms, adj, part)
+    glyc = [i for i in heavy if part[i] == 0]
+    ends = [max(ch, key=lambda i: np.linalg.norm(np.array(atoms[i][1]) - np.array(atoms[es[0][0]][1]))) for ch in chains]
+    return part, ['glycerol', 'fatty_acid_1', 'fatty_acid_2', 'fatty_acid_3'], [
+        'Glycerol backbone', 'Fatty acid 1', 'Fatty acid 2', 'Fatty acid 3'], [
+        ('Glycerol: the small backbone', glyc, 0.9),
+        ('Three fatty acid tails (here stearic acid, 18 carbons, saturated)', [ends[1]], 0.8),
+        ('Ester bond: lipase cuts the tails off here', [es[0][2]], 0.8)]
+
+
+def dha_groups(atoms, bonds):
+    adj = _adj(len(atoms), bonds)
+    heavy = _heavy(atoms)
+    cooh_c = next(i for i in heavy if atoms[i][0] == 'C' and sum(1 for j in adj[i] if atoms[j][0] == 'O') == 2)
+    part = [None] * len(atoms)
+    for i in heavy:
+        part[i] = 1 if i == cooh_c or atoms[i][0] == 'O' else 0
+    _h_follow(atoms, adj, part)
+    # walk the carbon chain from the acid end to the omega (methyl) end
+    carbons = [i for i in heavy if atoms[i][0] == 'C']
+    path, prev, cur = [cooh_c], None, cooh_c
+    while True:
+        nxt = [j for j in adj[cur] if atoms[j][0] == 'C' and j != prev]
+        if not nxt:
+            break
+        prev, cur = cur, nxt[0]
+        path.append(cur)
+    omega = path[-1]
+    w3 = path[-3]
+    dbl = _cis_double(atoms, bonds, set(carbons))
+    return part, ['carbon_chain', 'carboxyl_group'], ['Carbon chain with six double bonds', 'Acid (–COOH) end'], [
+        ('Acid (–COOH) end', [cooh_c], 0.8), ('Omega end (the last carbon)', [omega], 0.8),
+        ('First double bond 3 carbons from the omega end: omega-3', [w3, path[-4]], 0.8),
+        ('Six cis double bonds bend the chain', list(dbl[2]) if len(dbl) > 2 else [path[len(path) // 2]], 0.9)]
+
+
+def alanine_groups(atoms, bonds):
+    adj = _adj(len(atoms), bonds)
+    heavy = _heavy(atoms)
+    n = next(i for i in heavy if atoms[i][0] == 'N')
+    ca = next(j for j in adj[n] if atoms[j][0] == 'C')
+    c = next(j for j in adj[ca] if atoms[j][0] == 'C' and any(atoms[k][0] == 'O' for k in adj[j]))
+    cb = next(j for j in adj[ca] if atoms[j][0] == 'C' and j != c)
+    part = [None] * len(atoms)
+    part[n], part[ca], part[cb] = 0, 1, 3
+    part[c] = 2
+    for o in adj[c]:
+        if atoms[o][0] == 'O':
+            part[o] = 2
+    _h_follow(atoms, adj, part)
+    return part, ['amino_group', 'alpha_carbon', 'carboxyl_group', 'side_chain'], [
+        'Amino group (–NH₂)', 'Central (alpha) carbon', 'Acid group (–COOH)', 'Side chain (–CH₃)'], [
+        ('Amino group (–NH₂)', [n], 0.8), ('Central (alpha) carbon', [ca], 0.0),
+        ('Acid group (–COOH)', [c], 0.8), ('Side chain: one methyl in alanine; it differs in each amino acid', [cb], 0.8)]
+
+
+def phospholipid_groups(atoms, bonds):
+    adj = _adj(len(atoms), bonds)
+    heavy = _heavy(atoms)
+    p = next(i for i in heavy if atoms[i][0] == 'P')
+    n = next(i for i in heavy if atoms[i][0] == 'N')
+    phos = {p} | {j for j in adj[p] if atoms[j][0] == 'O'}
+    es = _esters(atoms, bonds, adj, heavy)
+    part = [None] * len(atoms)
+    for i in phos:
+        part[i] = 1
+    for i in _flood(n, adj, heavy, stop=phos):
+        part[i] = 0
+    for k, (c, o2, o1) in enumerate(es):
+        for i in _flood(c, adj, heavy, stop={o1}):
+            part[i] = 3 + k
+    for i in heavy:
+        if part[i] is None:
+            part[i] = 2
+    _h_follow(atoms, adj, part)
+    tails = [i for i in heavy if part[i] >= 3]
+    dbl = _cis_double(atoms, bonds, set(tails))
+    return part, ['choline', 'phosphate', 'glycerol', 'tail_1', 'tail_2'], [
+        'Choline (positive charge)', 'Phosphate (negative charge)', 'Glycerol', 'Fatty acid tail 1', 'Fatty acid tail 2'], [
+        ('Head: choline and phosphate, which like water', [n, p], 1.0),
+        ('Two oily tails, which avoid water', tails[len(tails) // 2:len(tails) // 2 + 1], 1.0),
+        ('A cis double bond puts a kink in the tail', list(dbl[0]) if dbl else tails[:1], 0.9),
+        ('Glycerol joins head to tails', [i for i in heavy if part[i] == 2], 0.9)]
+
+
+def vitamin_c_groups(atoms, bonds):
+    rings, adj = find_rings(len(atoms), bonds)
+    ring = set().union(*rings)
+    heavy = _heavy(atoms)
+    part = [None] * len(atoms)
+    for i in heavy:
+        part[i] = 0 if i in ring or any(j in ring for j in adj[i]) and atoms[i][0] == 'O' else 1
+    _h_follow(atoms, adj, part)
+    cc = [(a, b) for a, b, o in bonds if o == 2 and atoms[a][0] == 'C' and atoms[b][0] == 'C']
+    side = [i for i in heavy if part[i] == 1]
+    return part, ['ring', 'side_chain'], ['Five-sided ring', 'Side chain'], [
+        ('Five-sided ring', sorted(ring), 0.0),
+        ('Two –OH on a double bond: it gives up electrons, so it is an antioxidant', list(cc[0]) if cc else sorted(ring)[:1], 0.9),
+        ('Side chain', side[:1], 0.8)]
+
+
+# ---------------------------------------------------------------------- transfer RNA
+def build_trna():
+    clear()
+    m = Model('trna')
+    A = read_atoms('1EHZ')
+    poly = sel(A, 'A', poly=True)
+    c, vt = pca_axes(arr(poly))
+    fr = Frame(c, make_R(vt[1], side=vt[0]))
+    arms = [('acceptor_stem', 'Acceptor stem with the CCA end', '#e8913a', [(1, 7), (66, 76)]),
+            ('d_arm', 'D arm', '#4fa3d9', [(8, 25)]),
+            ('anticodon_arm', 'Anticodon arm', '#9b6fc4', [(26, 33), (37, 43)]),
+            ('anticodon', 'Anticodon (3 bases)', '#e8463f', [(34, 36)]),
+            ('variable_loop', 'Variable loop', '#8a9aa8', [(44, 48)]),
+            ('t_arm', 'T arm', '#45b24f', [(49, 65)])]
+    G = [Group(nm, txt, col, sel(poly, seq=rng)) for nm, txt, col, rng in arms]
+    out = build_groups(G, fr, budget=70000, voxel_fine=0.5)
+    for g in G:
+        m.part(g.name, g.text)
+    allx = np.concatenate([x for _, x in out.values()])
+    a76 = fr(arr(sel(poly, seq=[(76, 76)])))
+    m.label('CCA end: the amino acid is attached here', a76.mean(0) + unit(a76.mean(0) - allx.mean(0)) * 6)
+    ac = out['anticodon'][1]
+    m.label('Anticodon: pairs with a codon on messenger RNA', ac.mean(0) + unit(ac.mean(0) - allx.mean(0)) * 7)
+    m.label('D arm', surf_point(out['d_arm'][1], allx))
+    m.label('T arm', surf_point(out['t_arm'][1], allx))
+    finish_macro(m, out, '1EHZ', 'Transfer RNA (tRNA)', '~{nm} nm across, 76 nucleotides, ~{atoms} heavy atoms', dict(
+        summary=('Transfer RNA carries amino acids to the ribosome. Its single strand of 76 nucleotides folds back on '
+                 'itself into four short double-stranded arms that pack into an L shape. At one end of the L, the '
+                 'amino acid is attached to the CCA tail; at the other, three bases called the anticodon pair with a '
+                 'codon on messenger RNA, so the right amino acid is added to the growing protein. This is the tRNA '
+                 'for phenylalanine from yeast, the first tRNA whose shape was solved.'),
+        facts=[['76', 'nucleotides in this tRNA'],
+               ['~7 nm', 'from the amino-acid end to the anticodon'],
+               ['GAA', 'anticodon of this tRNA (reads the codon UUC, phenylalanine)'],
+               ['4', 'arms folded into an L']],
+        parent='cell', children=[], anim='spin'))
+
+
+# ---------------------------------------------------------------------- keratin
+def build_keratin():
+    clear()
+    m = Model('keratin')
+    A = read_atoms('3TNU')
+    poly = sel(A, poly=True)
+    c, vt = pca_axes(arr(poly))
+    fr = Frame(c, make_R(vt[1], side=vt[0]))   # the long coiled coil lies across the screen
+    G = [Group('keratin_14', 'Keratin 14 (type I chain)', '#e0a43a', sel(A, 'A')),
+         Group('keratin_5', 'Keratin 5 (type II chain)', '#5b8fd6', sel(A, 'B'))]
+    out = build_groups(G, fr, budget=60000, voxel_fine=0.55)
+    for g in G:
+        m.part(g.name, g.text)
+    allx = np.concatenate([x for _, x in out.values()])
+    m.label('Two helices wind around each other: a coiled coil', surf_point(out['keratin_14'][1], allx, direction=[0.2, -1, 0.4]))
+    m.label('Keratin 14', surf_point(out['keratin_14'][1], allx, direction=[-1, -0.6, 0.3]))
+    m.label('Keratin 5', surf_point(out['keratin_5'][1], allx, direction=[1, -0.6, 0.3]))
+    sg = [a for a in poly if a['comp'] == 'CYS' and a['name'] == 'SG']
+    if sg:
+        p = fr(arr(sg[:1]))[0]
+        m.label('Cysteine: sulphur bridges between chains harden hair and nails', p + unit(p - allx.mean(0)) * 6)
+    finish_macro(m, out, '3TNU', 'Keratin (coiled coil)', '~{nm} nm segment, 2 chains, ~{atoms} heavy atoms', dict(
+        summary=('Keratin is the tough protein of the outer skin, hair and nails. Two different keratin chains, a type I '
+                 'and a type II, each coil into a long alpha helix and then wind around each other into a rope called a '
+                 'coiled coil. Thousands of these ropes bundle into filaments that fill skin cells and make them strong. '
+                 'This model is part of the rod of keratin 14 and keratin 5 from skin.'),
+        facts=[['2', 'chains, one type I and one type II'],
+               ['~10 nm', 'width of the filaments that keratin ropes build'],
+               ['~54', 'human keratin genes'],
+               ['K5 + K14', 'the pair made in the deepest layer of the skin']],
+        parent='skin', children=[], anim='spin'))
+
+
 SMALL = {
     'glucose': lambda: small_molecule('glucose', 'GLC_ideal.sdf', 'Glucose', glucose_groups, dict(
         size='~{nm} nm across, C₆H₁₂O₆, {n} atoms', source='RCSB ideal coordinates (GLC, α-D-glucose)',
@@ -1587,6 +1910,102 @@ SMALL = {
                ['4', 'hemes in each haemoglobin molecule'],
                ['~616 Da', 'molecular mass (616 g/mol)']],
         parent='hemoglobin', children=[], anim='spin')),
+    'fructose': lambda: small_molecule('fructose', 'FRU_ideal.sdf', 'Fructose', fructose_groups, dict(
+        size='~{nm} nm across, C₆H₁₂O₆, {n} atoms', source='RCSB ideal coordinates (FRU, β-D-fructofuranose)',
+        summary=('Fructose is the sugar of fruit and honey. It has exactly the same atoms as glucose, six carbons, twelve '
+                 'hydrogens and six oxygens, but they close into a five-sided ring instead of a six-sided one. That '
+                 'small change makes it taste sweeter and sends it mainly to the liver, which turns it into glucose, '
+                 'glycogen or fat.'),
+        facts=[['C₆H₁₂O₆', 'the same formula as glucose'],
+               ['5', 'atoms in its ring: 4 carbons and 1 oxygen'],
+               ['~1.5×', 'as sweet as table sugar'],
+               ['180 Da', 'molecular mass (180 g/mol)']],
+        parent='liver', children=[], anim='spin')),
+    'sucrose': lambda: small_molecule('sucrose', 'SUC_ideal.sdf', 'Sucrose (table sugar)', disaccharide_groups('sucrose'), dict(
+        size='~{nm} nm across, C₁₂H₂₂O₁₁, {n} atoms', source='RCSB ideal coordinates (SUC)',
+        summary=('Sucrose is ordinary table sugar, taken from sugar cane and sugar beet. It is two sugars joined '
+                 'through one oxygen atom: a glucose ring with six sides and a fructose ring with five. In the small '
+                 'intestine the enzyme sucrase breaks that bridge, and the two single sugars are absorbed into the blood.'),
+        facts=[['C₁₂H₂₂O₁₁', 'formula: glucose + fructose, minus one water'],
+               ['2', 'sugar rings joined by one oxygen bridge'],
+               ['~4 g', 'of sugar in one teaspoon'],
+               ['342 Da', 'molecular mass (342 g/mol)']],
+        parent='small_intestine', children=['glucose', 'fructose'], anim='spin')),
+    'lactose': lambda: small_molecule('lactose', 'LAT_ideal.sdf', 'Lactose (milk sugar)', disaccharide_groups('lactose'), dict(
+        size='~{nm} nm across, C₁₂H₂₂O₁₁, {n} atoms', source='RCSB ideal coordinates (LAT, β-lactose)',
+        summary=('Lactose is the sugar in milk: a galactose ring joined to a glucose ring through an oxygen atom. Babies '
+                 'make plenty of the enzyme lactase, which splits that bond in the small intestine. Many adults make '
+                 'less, and undigested lactose then feeds gut bacteria, causing gas and bloating.'),
+        facts=[['C₁₂H₂₂O₁₁', 'the same formula as sucrose, arranged differently'],
+               ['~5%', 'of cow\'s milk is lactose (human milk ~7%)'],
+               ['~65%', 'of adults worldwide digest it less well after childhood'],
+               ['342 Da', 'molecular mass (342 g/mol)']],
+        parent='small_intestine', children=['glucose'], anim='spin')),
+    'cholesterol': lambda: small_molecule('cholesterol', 'CLR_ideal.sdf', 'Cholesterol', cholesterol_groups, dict(
+        size='~{nm} nm long, C₂₇H₄₆O, {n} atoms', source='RCSB ideal coordinates (CLR)',
+        summary=('Cholesterol is a stiff, flat lipid made of four joined carbon rings, with a small –OH head at one end '
+                 'and an oily side chain at the other. It sits between the phospholipids of every cell membrane and '
+                 'steadies them. The body also turns it into steroid hormones, vitamin D and the bile acids that help '
+                 'digest fat.'),
+        facts=[['C₂₇H₄₆O', 'formula: 27 carbon atoms, one oxygen'],
+               ['4', 'carbon rings joined edge to edge'],
+               ['~1 g', 'made by the body each day, mostly in the liver'],
+               ['387 Da', 'molecular mass (387 g/mol)']],
+        parent='cell', children=[], anim='spin')),
+    'triglyceride': lambda: small_molecule('triglyceride', 'TGL_ideal.sdf', 'Fat (triglyceride)', triglyceride_groups, dict(
+        size='~{nm} nm long, C₅₇H₁₁₀O₆, {n} atoms', source='RCSB ideal coordinates (TGL, tristearin)',
+        summary=('Most fat in food and in the body is triglyceride: a small glycerol backbone holding three long fatty '
+                 'acid tails. This one, tristearin, has three straight saturated tails of 18 carbons, so it packs '
+                 'tightly and is solid at body temperature. Lipase enzymes cut the tails off during digestion, and fat '
+                 'cells store triglyceride as the body\'s largest energy reserve.'),
+        facts=[['3', 'fatty acid tails on one glycerol'],
+               ['~9 kcal/g', 'energy, more than twice that of sugar or protein'],
+               ['18', 'carbons in each stearic acid tail'],
+               ['891 Da', 'molecular mass (891 g/mol)']],
+        parent='liver', children=[], anim='spin')),
+    'dha': lambda: small_molecule('dha', 'HXA_ideal.sdf', 'DHA (an omega-3 fatty acid)', dha_groups, dict(
+        size='~{nm} nm long, C₂₂H₃₂O₂, {n} atoms', source='RCSB ideal coordinates (HXA, docosahexaenoic acid)',
+        summary=('DHA, docosahexaenoic acid, is an omega-3 fatty acid with a chain of 22 carbons and six double bonds. '
+                 'Each double bond is a cis bend, so the chain curls and stays very flexible. It is built into the cell '
+                 'membranes of the brain and retina. The body makes only a little, so most comes from oily fish and algae.'),
+        facts=[['22', 'carbon atoms in the chain'],
+               ['6', 'cis double bonds'],
+               ['3', 'carbons from the omega end to the first double bond'],
+               ['328 Da', 'molecular mass (328 g/mol)']],
+        parent='retina', children=[], anim='spin')),
+    'alanine': lambda: small_molecule('alanine', 'ALA_ideal.sdf', 'Alanine (an amino acid)', alanine_groups, dict(
+        size='~{nm} nm across, C₃H₇NO₂, {n} atoms', source='RCSB ideal coordinates (ALA, L-alanine)',
+        summary=('Alanine shows the shape every amino acid shares: a central carbon holding an amino group, an acid '
+                 'group, a hydrogen and a side chain. In alanine the side chain is a single methyl group; in the other '
+                 'amino acids it is something else, and that is what makes each one different. Amino acids link acid '
+                 'end to amino end to form proteins.'),
+        facts=[['20', 'amino acids used to build human proteins'],
+               ['C₃H₇NO₂', 'formula of alanine'],
+               ['1', 'methyl group as its side chain'],
+               ['89 Da', 'molecular mass (89 g/mol)']],
+        parent='insulin', children=[], anim='spin')),
+    'phospholipid': lambda: small_molecule('phospholipid', 'PCW_ideal.sdf', 'Phospholipid (phosphatidylcholine)', phospholipid_groups, dict(
+        size='~{nm} nm long, C₄₄H₈₄NO₈P, {n} atoms', source='RCSB ideal coordinates (PCW, a phosphatidylcholine)',
+        summary=('A phospholipid has a head that is attracted to water, made of choline and phosphate, joined through '
+                 'glycerol to two oily fatty acid tails. In water these molecules line up tail to tail into a sheet two '
+                 'molecules thick, the membrane around every cell. This one has two 18-carbon tails, each kinked by a '
+                 'cis double bond, which keeps the membrane fluid.'),
+        facts=[['2', 'fatty acid tails, each kinked by one double bond'],
+               ['~5 nm', 'thickness of a membrane made of two layers'],
+               ['1', 'phosphate with a negative charge, 1 choline with a positive one'],
+               ['786 Da', 'molecular mass (786 g/mol)']],
+        parent='cell', children=[], anim='spin')),
+    'vitamin_c': lambda: small_molecule('vitamin_c', 'ASC_ideal.sdf', 'Vitamin C (ascorbic acid)', vitamin_c_groups, dict(
+        size='~{nm} nm across, C₆H₈O₆, {n} atoms', source='RCSB ideal coordinates (ASC, L-ascorbic acid)',
+        summary=('Vitamin C is a small ring-shaped molecule related to sugars. Its two –OH groups on a carbon double bond '
+                 'give up electrons easily, which lets it protect cells as an antioxidant and keep iron in the form the '
+                 'gut can absorb. Enzymes that build collagen need it, which is why a lack of vitamin C causes scurvy. '
+                 'Unlike most animals, humans cannot make it.'),
+        facts=[['C₆H₈O₆', 'formula: 6 carbon, 8 hydrogen, 6 oxygen atoms'],
+               ['5', 'atoms in its ring: 4 carbons and 1 oxygen'],
+               ['0', 'made by the human body: it must come from food'],
+               ['176 Da', 'molecular mass (176 g/mol)']],
+        parent='collagen', children=[], anim='spin')),
 }
 
 BUILDERS = [('water', build_water), ('glucose', SMALL['glucose']), ('atp', SMALL['atp']), ('heme', SMALL['heme']),
@@ -1594,7 +2013,9 @@ BUILDERS = [('water', build_water), ('glucose', SMALL['glucose']), ('atp', SMALL
             ('hemoglobin', build_hemoglobin), ('actin', build_actin), ('collagen', build_collagen),
             ('k_channel', build_k_channel), ('aquaporin', build_aquaporin), ('nucleosome', build_nucleosome),
             ('antibody', build_antibody), ('myosin', build_myosin), ('na_k_pump', build_na_k_pump),
-            ('atp_synthase', build_atp_synthase), ('rhodopsin', build_rhodopsin)]
+            ('atp_synthase', build_atp_synthase), ('rhodopsin', build_rhodopsin),
+            ('trna', build_trna), ('keratin', build_keratin)] + [
+            (k, SMALL[k]) for k in ('fructose', 'sucrose', 'lactose', 'cholesterol', 'triglyceride', 'dha', 'alanine', 'phospholipid', 'vitamin_c')]
 
 
 def main():

@@ -3,6 +3,7 @@
 //   /lessons/              make a lesson /lesson/#<code>   follow one (the lesson is in the code: src/lessons/codec.js)
 //   /lessons/heart/        a ready-made lesson               /glossary/alveolus/   one body word
 //   /lessons/heart/quiz/   its questions on their own page, to send to a class or print
+//   /molecules/ /molecules/glucose/   molecules of life (src/molecules.js)
 //   /systems/ /systems/digestive/ /elements/ /support/ /offline/   text pages (src/pages.js)
 //   /explore/heart/        a model       /tour/oxygen/   a guided tour
 //   /hi/explore/heart/     the same page in another language (English has no prefix)
@@ -21,7 +22,7 @@ const prefix = (lang = getLang()) => (lang === DEFAULT ? '' : '/' + lang);
 
 /** The address of a page: href('explore', 'red_blood_cell') → /explore/red-blood-cell/ */
 export function href(kind = 'home', id = null, lang = getLang()) {
-  const p = { home: '/', tours: '/tours/', library: '/library/', glossary: `/glossary/${id ? slug(id) + '/' : ''}`, lessons: `/lessons/${id ? id + '/' : ''}`, quiz: `/lessons/${id}/quiz/`, lesson: '/lesson/', systems: `/systems/${id ? slug(id) + '/' : ''}`, elements: '/elements/', support: '/support/', offline: '/offline/', explore: `/explore/${id ? slug(id) + '/' : ''}`, tour: `/tour/${id}/` }[kind] || '/';
+  const p = { home: '/', tours: '/tours/', library: '/library/', glossary: `/glossary/${id ? slug(id) + '/' : ''}`, lessons: `/lessons/${id ? id + '/' : ''}`, quiz: `/lessons/${id}/quiz/`, lesson: '/lesson/', systems: `/systems/${id ? slug(id) + '/' : ''}`, elements: '/elements/', molecules: `/molecules/${id ? slug(id) + '/' : ''}`, support: '/support/', offline: '/offline/', explore: `/explore/${id ? slug(id) + '/' : ''}`, tour: `/tour/${id}/` }[kind] || '/';
   return prefix(lang) + p;
 }
 
@@ -34,6 +35,7 @@ export function parse(path = location.pathname) {
   if (a === 'tour' && b) return { kind: 'tour', id: b };
   if (a === 'systems') return { kind: 'systems', id: b ? unslug(b) : null };
   if (a === 'glossary' && b) return { kind: 'glossary', id: unslug(b) };   // one body word
+  if (a === 'molecules') return { kind: 'molecules', id: b ? unslug(b) : null };
   if (a === 'lessons' && b && c === 'quiz') return { kind: 'quiz', id: b };   // its questions on their own page
   if (a === 'lessons' && b) return { kind: 'lessons', id: b };             // a ready-made lesson (src/lessons/ready.js)
   if (a === 'tours' || a === 'library' || a === 'glossary' || a === 'lessons' || a === 'lesson' || a === 'elements' || a === 'support' || a === 'offline') return { kind: a, id: null };

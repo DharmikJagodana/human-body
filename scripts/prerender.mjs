@@ -29,6 +29,7 @@ const router = await vite.ssrLoadModule('/src/router.js');
 const { glossaryList } = await vite.ssrLoadModule('/src/glossary.js');
 const { textPage, systemsWith, SYSTEM_MODELS } = await vite.ssrLoadModule('/src/pages.js');
 const { TERMS } = await vite.ssrLoadModule('/src/glossary.js');
+const { MOLS } = await vite.ssrLoadModule('/src/molecules.js');
 const { READY, readyLesson, agesText } = await vite.ssrLoadModule('/src/lessons/ready.js');
 const { QUIZ } = await vite.ssrLoadModule('/src/lessons/quiz.js');
 const names = (await vite.ssrLoadModule('virtual:term-names')).default;   // every body word in every language
@@ -229,7 +230,7 @@ function homePage(kind, lang) {
   }).join('');
   const h1 = kind === 'tours' ? t('common.guided_tours') : kind === 'library' ? t('common.library') : t('common.zoom_your_whole_body_down');
   const b = `<h1>${esc(h1)}</h1><p>${esc(intro)}</p>` + (kind === 'library' ? lib + toursHtml : toursHtml + lib)
-    + `<p><a href="${href('glossary')}">${esc(t('gloss.footer_link'))}</a> · <a href="${href('systems')}">${esc(t('systems.title'))}</a> · <a href="${href('elements')}">${esc(t('elements.title'))}</a> · <a href="${href('lessons')}">${esc(t('lesson.make_title'))}</a> · <a href="${href('offline')}">${esc(t('offline.title'))}</a> · <a href="${href('support')}">${esc(t('support.title'))}</a></p>` + disclaimer();
+    + `<p><a href="${href('glossary')}">${esc(t('gloss.footer_link'))}</a> · <a href="${href('molecules')}">${esc(t('mols.title'))}</a> · <a href="${href('systems')}">${esc(t('systems.title'))}</a> · <a href="${href('elements')}">${esc(t('elements.title'))}</a> · <a href="${href('lessons')}">${esc(t('lesson.make_title'))}</a> · <a href="${href('offline')}">${esc(t('offline.title'))}</a> · <a href="${href('support')}">${esc(t('support.title'))}</a></p>` + disclaimer();
   const title = kind === 'home' ? t('common.human_body_explorer_whole_body') : t('common.name_human_body_explorer', { name: h1 });
   const description = kind === 'library' ? t('seo.library_description', { n: Object.keys(items).length })
     : kind === 'tours' ? t('seo.tours_description', { n: TOURS.length }) : clip(intro);
@@ -312,25 +313,27 @@ function lessonPage(lang) {
     .replace('</head>', '<meta name="robots" content="noindex">\n</head>');
 }
 
-// the text pages: body systems, elements, support (src/pages.js, the same text as the app shows)
+// the text pages: body systems, molecules, elements, support (src/pages.js, the same text as the app shows)
 function textPageHtml(kind, id, lang) {
   const p = textPage(kind, id, { items, anatomy, names });
   const url = SITE + href(kind, id, lang.code);
   return page({ kind, id, lang, title: p.title, description: clip(p.description), body: crumbsHtml(p.trail) + p.html + disclaimer(),
     ld: { '@context': 'https://schema.org', '@graph': [site(lang), webPage(url, p.title, null, { breadcrumb: { '@id': SITE + p.trail.at(-1)[1] + '#trail' },
       ...(kind === 'glossary' ? { mainEntity: { '@type': 'DefinedTerm', name: p.h1, description: p.description, inDefinedTermSet: SITE + href('glossary', null, lang.code) + '#terms' } }
-        : kind === 'systems' && id ? { about: { '@type': 'AnatomicalSystem', name: p.h1 } } : kind === 'elements' ? { about: { '@type': 'Thing', name: p.h1 } } : {}) }), crumbsLd(p.trail)] } });
+        : kind === 'systems' && id ? { about: { '@type': 'AnatomicalSystem', name: p.h1 } } : kind === 'elements' || (kind === 'molecules' && id) ? { about: { '@type': 'Thing', name: p.h1 } } : {}) }), crumbsLd(p.trail),
+      ...(p.faq ? [{ '@type': 'FAQPage', '@id': url + '#faq', url, inLanguage: lang.code, mainEntity: p.faq.map(([q, ans]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: ans } })) }] : [])] } });
 }
 
 // ---------- every page in every ready language
 const urls = [];   // [kind, id]
-urls.push(['home', null], ['tours', null], ['library', null], ['glossary', null], ['lessons', null], ['systems', null], ['elements', null], ['support', null], ['offline', null]);
+urls.push(['home', null], ['tours', null], ['library', null], ['glossary', null], ['lessons', null], ['systems', null], ['molecules', null], ['elements', null], ['support', null], ['offline', null]);
 for (const s of anatomy.systems) if (SYSTEM_MODELS[s.id]) urls.push(['systems', s.id]);
 for (const k of order) urls.push(['explore', k]);
 for (const T of TOURS) urls.push(['tour', T.id]);
 for (const R of READY) urls.push(['lessons', R.id]);
 for (const R of READY) if (QUIZ[R.id]) urls.push(['quiz', R.id]);
 for (const [id] of TERMS) urls.push(['glossary', id]);
+for (const m of MOLS) urls.push(['molecules', m.id]);
 let n = 0;
 for (const lang of LANGS) {
   await useLang(lang.code);
@@ -341,7 +344,7 @@ for (const lang of LANGS) {
   write(join(pre, 'glossary'), glossaryPage(lang));
   write(join(pre, 'lessons'), lessonsPage(lang));
   write(join(pre, 'lesson'), lessonPage(lang));
-  for (const [kind, id] of urls) if (kind === 'systems' || kind === 'elements' || kind === 'support' || kind === 'offline' || (kind === 'glossary' && id)) write(href(kind, id, lang.code).slice(1), textPageHtml(kind, id, lang));
+  for (const [kind, id] of urls) if (kind === 'systems' || kind === 'molecules' || kind === 'elements' || kind === 'support' || kind === 'offline' || (kind === 'glossary' && id)) write(href(kind, id, lang.code).slice(1), textPageHtml(kind, id, lang));
   for (const R of READY) write(href('lessons', R.id, lang.code).slice(1), readyPage(R, lang));
   for (const R of READY) if (QUIZ[R.id]) write(href('quiz', R.id, lang.code).slice(1), quizPageHtml(R, lang));
   write(join(pre, 'explore'), itemPage(items.body, lang).replace(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${SITE + href('explore', 'body', lang.code)}">`));
@@ -393,6 +396,7 @@ ${order.map(k => `- [${items[k].title}](${SITE + href('explore', k)}): ${clip(tr
 ## Glossary and reference
 - [Glossary](${SITE + href('glossary', null, DEFAULT)}): plain meanings of ${glossaryList().length} body words, each with its own page
 - [Ready-made lessons](${SITE + href('lessons', null, DEFAULT)}): ${READY.length} lessons for ages 11–16, each with a printable worksheet
+- [Molecules of life](${SITE + href('molecules', null, DEFAULT)}): ${MOLS.length} pages on DNA, RNA, proteins, sugars, fats and vitamins, each with common questions
 - [Body systems](${SITE + href('systems', null, DEFAULT)}): what each body system does, with its models
 - [What is the human body made of?](${SITE + href('elements', null, DEFAULT)}): the elements of the body, by mass and by number of atoms
 

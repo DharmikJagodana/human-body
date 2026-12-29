@@ -4,6 +4,7 @@
 //   /elements/         what the body is made of: its elements and atoms
 //   /support/          how to support the project (GitHub Sponsors) and other ways to help
 //   /glossary/alveolus/ one body word: its meaning, its 3D model, the lessons it comes up in, and the word in every language
+//   /molecules/        molecules of life (DNA, RNA, proteins, sugars, fats), grouped   /molecules/glucose/   one of them
 //   /offline/          using it without internet: install as an app, save lessons or everything (src/offline.js)
 // Each builder returns { title, h1, description, trail: [[name, url]…], html } (html without the trail).
 import { t, tx, N_, num, LANGS, getLang, DEFAULT } from './i18n/index.js';
@@ -11,6 +12,7 @@ import { href } from './router.js';
 import { tr, sizeText, ltr, LEVEL_NAME } from './data.js';
 import { TERMS, modelLink, relatedTerms } from './glossary.js';
 import { READY } from './lessons/ready.js';
+import { MOLS, MOL_FAMILIES, molById, molForTerm } from './molecules.js';
 
 export const SPONSOR_URL = 'https://github.com/sponsors/DharmikJagodana';
 export const REPO_URL = 'https://github.com/DharmikJagodana/human-body';
@@ -90,7 +92,7 @@ function elementsPage(items) {
     + `</tr></thead><tbody>${BODY_ELEMENTS.map(row).join('')}</tbody></table></div>`
     + `<h2>${esc(t('elements.why_h'))}</h2><p>${esc(t('elements.why_p'))}</p>`
     + `<h2>${esc(t('elements.next_h'))}</h2><p>${esc(t('elements.next_p'))}</p><ul>${mols.map(k => `<li>${a(href('explore', k), tr(items[k], 'title'))}</li>`).join('')}</ul>`
-    + `<p>${a(href('systems'), t('systems.title'))}</p>`;
+    + `<p>${a(href('molecules'), t('mols.title'))} · ${a(href('systems'), t('systems.title'))}</p>`;
   return { title: t('elements.page_title'), h1, description: t('seo.elements_description'), trail, html };
 }
 
@@ -119,6 +121,39 @@ function offlinePage() {
   return { title: t('offline.page_title'), h1, description: t('seo.offline_description'), trail, html };
 }
 
+// ---------------------------------------------------------------- molecules of life (src/molecules.js)
+function moleculesHub() {
+  const h1 = t('mols.title'), trail = [home(), [h1, href('molecules')]];
+  const html = `<h1>${esc(h1)}</h1><p class="tp-def">${esc(t('mols.intro'))}</p>`
+    + MOL_FAMILIES.map(([f, name, about]) => {
+      const list = MOLS.filter(m => m.fam === f);
+      return `<section class="mol-fam" id="fam-${f}"><h2>${esc(t(name))}</h2><p>${esc(t(about))}</p><ul class="mol-cards">`   // i18n-ignore: markup, its text comes from t()
+        + list.map(m => `<li><a href="${href('molecules', m.id)}"><strong>${esc(t(m.name))}</strong><span>${esc(t(m.lead))}</span></a></li>`).join('')   // i18n-ignore: markup, its text comes from t()
+        + `</ul></section>`;
+    }).join('')
+    + `<p>${a(href('elements'), t('elements.title'))} · ${a(href('glossary'), t('gloss.title'))}</p>`;
+  return { title: t('mols.page_title'), h1, description: t('mols.description'), trail, html };
+}
+function moleculePage(items, id) {
+  const m = molById(id);
+  if (!m) return null;
+  const name = t(m.name), fam = MOL_FAMILIES.find(x => x[0] === m.fam);
+  const trail = [home(), [t('mols.title'), href('molecules')], [name, href('molecules', id)]];
+  const p = k => `<p>${esc(t(k))}</p>`;
+  let html = `<p class="mol-kicker">${a(href('molecules') + '#fam-' + m.fam, t(fam[1]))}</p><h1>${esc(name)}</h1><p class="tp-def">${esc(t(m.lead))}</p>`
+    + `<aside class="mol-glance" aria-labelledby="glance-h"><h2 id="glance-h">${esc(t('mols.glance'))}</h2><ul>${m.f.map(k => `<li>${esc(t(k))}</li>`).join('')}</ul></aside>`   // i18n-ignore: markup, its text comes from t()
+    + `<h2>${esc(t('mols.h_what'))}</h2>${p(m.what)}<h2>${esc(t('mols.h_does'))}</h2>${p(m.does)}<h2>${esc(t('mols.h_from'))}</h2>${p(m.from)}`;
+  if (m.t.length) html += `<h2>${esc(t('mols.h_types'))}</h2><dl class="mol-types">${m.t.map(([n, d]) => `<div><dt>${esc(t(n))}</dt><dd>${esc(t(d))}</dd></div>`).join('')}</dl>`;   // i18n-ignore: markup, its text comes from t()
+  html += `<h2>${esc(t('mols.h_faq'))}</h2><div class="mol-faq">${m.q.map(([q, ans]) => `<h3>${esc(t(q))}</h3>${p(ans)}`).join('')}</div>`;   // i18n-ignore: markup, its text comes from t()
+  const it = m.model && items[m.model];
+  if (it) html += `<h2>${esc(t('mols.h_3d'))}</h2><p>${a(href('explore', m.model), tr(it, 'title'))} · ${esc(t(LEVEL_NAME[it.level]))} · ${esc(sizeOf(it))}</p>`;
+  const T = m.term && TERMS.find(x => x[0] === m.term);
+  if (T) html += `<p>${esc(t('mols.in_glossary', { term: '\u0001' })).replace('\u0001', a(href('glossary', T[0]), t(T[2])))}</p>`;
+  html += `<h2>${esc(t('mols.h_related'))}</h2><ul>${m.rel.map(r => `<li>${a(href('molecules', r), t(molById(r).name))}</li>`).join('')}</ul>`
+    + `<p>${a(href('molecules'), t('mols.all'))}</p>`;
+  return { title: t('mols.title_one', { name }), h1: name, description: t(m.lead) + ' ' + t(m.what), trail, html, about: name, faq: m.q.map(([q, ans]) => [t(q), t(ans)]) };
+}
+
 // ---------------------------------------------------------------- one body word (names: virtual:term-names, vite.config.js)
 function termPage(items, names, id) {
   const T = TERMS.find(x => x[0] === id);
@@ -133,6 +168,8 @@ function termPage(items, names, id) {
   if (it) html += `<h2>${esc(t('gterm.see'))}</h2><p>${a(modelLink(T), tr(it, 'title'))} · ${esc(t(LEVEL_NAME[it.level]))} · ${esc(sizeOf(it))}</p>`
     + (part ? `<p>${esc(t('gterm.part', { part: '\u0001' })).replace('\u0001', `<span${getLang() === DEFAULT ? '' : ' lang="en"'}>${esc(part.replace(/_/g, ' '))}</span>`)}</p>` : '')   // i18n-ignore: part names stay in English, marked so screen readers say them in English
     + `<p>${esc(tr(it, 'summary'))}</p>`;
+  const mol = molForTerm(id);
+  if (mol) html += `<p>${a(href('molecules', mol.id), t('mols.more', { name: t(mol.name) }))}</p>`;
   const lessons = model ? READY.filter(R => R.s.some(([i]) => i === model)) : [];
   if (lessons.length) html += `<h2>${esc(t('gterm.lessons'))}</h2><ul>${lessons.map(R => `<li>${a(href('lessons', R.id), t(R.title))}</li>`).join('')}</ul>`;
   const related = relatedTerms(id);   // hand-picked in glossary.js
@@ -150,6 +187,7 @@ function termPage(items, names, id) {
 export function textPage(kind, id, { items, anatomy, names }) {
   if (kind === 'glossary') return id ? termPage(items, names, id) : null;
   if (kind === 'systems') return id ? systemPage(anatomy, items, id) : systemsHub(anatomy);
+  if (kind === 'molecules') return id ? moleculePage(items, id) : moleculesHub();
   if (kind === 'elements') return elementsPage(items);
   if (kind === 'support') return supportPage();
   if (kind === 'offline') return offlinePage();

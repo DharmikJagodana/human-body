@@ -81,6 +81,158 @@
    "anim": "spin"
   },
   {
+   "id": "alanine",
+   "file": "mol_alanine.glb",
+   "level": "molecule",
+   "title": "Alanine (an amino acid)",
+   "size": "~0.8 nm across, C₃H₇NO₂, 13 atoms",
+   "scale_m": 8.1e-10,
+   "units_per_nm": 3.6298,
+   "source": "RCSB ideal coordinates (ALA, L-alanine)",
+   "summary": "Alanine shows the shape every amino acid shares: a central carbon holding an amino group, an acid group, a hydrogen and a side chain. In alanine the side chain is a single methyl group; in the other amino acids it is something else, and that is what makes each one different. Amino acids link acid end to amino end to form proteins.",
+   "facts": [
+    [
+     "20",
+     "amino acids used to build human proteins"
+    ],
+    [
+     "C₃H₇NO₂",
+     "formula of alanine"
+    ],
+    [
+     "1",
+     "methyl group as its side chain"
+    ],
+    [
+     "89 Da",
+     "molecular mass (89 g/mol)"
+    ]
+   ],
+   "parent": "insulin",
+   "children": [],
+   "anim": "spin",
+   "labels": [
+    {
+     "text": "Amino group (–NH₂)",
+     "pos": [
+      0.7429,
+      0.7961,
+      -0.1194
+     ]
+    },
+    {
+     "text": "Central (alpha) carbon",
+     "pos": [
+      0.2865,
+      0.1213,
+      -0.1332
+     ]
+    },
+    {
+     "text": "Acid group (–COOH)",
+     "pos": [
+      -0.4932,
+      0.2779,
+      0.0922
+     ]
+    },
+    {
+     "text": "Side chain: one methyl in alanine; it differs in each amino acid",
+     "pos": [
+      0.7106,
+      -0.521,
+      0.1897
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "amino_group",
+     "text": "Amino group (–NH₂)"
+    },
+    {
+     "name": "alpha_carbon",
+     "text": "Central (alpha) carbon"
+    },
+    {
+     "name": "carboxyl_group",
+     "text": "Acid group (–COOH)"
+    },
+    {
+     "name": "side_chain",
+     "text": "Side chain (–CH₃)"
+    }
+   ]
+  },
+  {
+   "id": "fructose",
+   "file": "mol_fructose.glb",
+   "level": "molecule",
+   "title": "Fructose",
+   "size": "~0.9 nm across, C₆H₁₂O₆, 24 atoms",
+   "scale_m": 9.5e-10,
+   "units_per_nm": 2.8794,
+   "source": "RCSB ideal coordinates (FRU, β-D-fructofuranose)",
+   "summary": "Fructose is the sugar of fruit and honey. It has exactly the same atoms as glucose, six carbons, twelve hydrogens and six oxygens, but they close into a five-sided ring instead of a six-sided one. That small change makes it taste sweeter and sends it mainly to the liver, which turns it into glucose, glycogen or fat.",
+   "facts": [
+    [
+     "C₆H₁₂O₆",
+     "the same formula as glucose"
+    ],
+    [
+     "5",
+     "atoms in its ring: 4 carbons and 1 oxygen"
+    ],
+    [
+     "~1.5×",
+     "as sweet as table sugar"
+    ],
+    [
+     "180 Da",
+     "molecular mass (180 g/mol)"
+    ]
+   ],
+   "parent": "liver",
+   "children": [],
+   "anim": "spin",
+   "labels": [
+    {
+     "text": "Five-sided ring (4 carbons + 1 oxygen)",
+     "pos": [
+      -0.0482,
+      0.0359,
+      0.0158
+     ]
+    },
+    {
+     "text": "Ring oxygen",
+     "pos": [
+      -0.0539,
+      0.4993,
+      -0.225
+     ]
+    },
+    {
+     "text": "Same atoms as glucose, C₆H₁₂O₆, in a different shape",
+     "pos": [
+      -0.9287,
+      0.798,
+      0.1193
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "carbon_ring",
+     "text": "Five-sided sugar ring"
+    },
+    {
+     "name": "hydroxyl_groups",
+     "text": "Hydroxyl (–OH) groups"
+    }
+   ]
+  },
+  {
    "id": "glucose",
    "file": "mol_glucose.glb",
    "level": "molecule",
@@ -153,6 +305,223 @@
     {
      "name": "hydroxyl_groups",
      "text": "Hydroxyl (–OH) groups"
+    }
+   ]
+  },
+  {
+   "id": "vitamin_c",
+   "file": "mol_vitamin_c.glb",
+   "level": "molecule",
+   "title": "Vitamin C (ascorbic acid)",
+   "size": "~1.1 nm across, C₆H₈O₆, 20 atoms",
+   "scale_m": 1.1e-09,
+   "units_per_nm": 2.3377,
+   "source": "RCSB ideal coordinates (ASC, L-ascorbic acid)",
+   "summary": "Vitamin C is a small ring-shaped molecule related to sugars. Its two –OH groups on a carbon double bond give up electrons easily, which lets it protect cells as an antioxidant and keep iron in the form the gut can absorb. Enzymes that build collagen need it, which is why a lack of vitamin C causes scurvy. Unlike most animals, humans cannot make it.",
+   "facts": [
+    [
+     "C₆H₈O₆",
+     "formula: 6 carbon, 8 hydrogen, 6 oxygen atoms"
+    ],
+    [
+     "5",
+     "atoms in its ring: 4 carbons and 1 oxygen"
+    ],
+    [
+     "0",
+     "made by the human body: it must come from food"
+    ],
+    [
+     "176 Da",
+     "molecular mass (176 g/mol)"
+    ]
+   ],
+   "parent": "collagen",
+   "children": [],
+   "anim": "spin",
+   "labels": [
+    {
+     "text": "Five-sided ring",
+     "pos": [
+      0.2955,
+      0.0414,
+      -0.092
+     ]
+    },
+    {
+     "text": "Two –OH on a double bond: it gives up electrons, so it is an antioxidant",
+     "pos": [
+      0.6594,
+      -0.1644,
+      -0.0441
+     ]
+    },
+    {
+     "text": "Side chain",
+     "pos": [
+      -0.3788,
+      -0.2395,
+      0.1029
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "ring",
+     "text": "Five-sided ring"
+    },
+    {
+     "name": "side_chain",
+     "text": "Side chain"
+    }
+   ]
+  },
+  {
+   "id": "sucrose",
+   "file": "mol_sucrose.glb",
+   "level": "molecule",
+   "title": "Sucrose (table sugar)",
+   "size": "~1.2 nm across, C₁₂H₂₂O₁₁, 45 atoms",
+   "scale_m": 1.2e-09,
+   "units_per_nm": 2.0247,
+   "source": "RCSB ideal coordinates (SUC)",
+   "summary": "Sucrose is ordinary table sugar, taken from sugar cane and sugar beet. It is two sugars joined through one oxygen atom: a glucose ring with six sides and a fructose ring with five. In the small intestine the enzyme sucrase breaks that bridge, and the two single sugars are absorbed into the blood.",
+   "facts": [
+    [
+     "C₁₂H₂₂O₁₁",
+     "formula: glucose + fructose, minus one water"
+    ],
+    [
+     "2",
+     "sugar rings joined by one oxygen bridge"
+    ],
+    [
+     "~4 g",
+     "of sugar in one teaspoon"
+    ],
+    [
+     "342 Da",
+     "molecular mass (342 g/mol)"
+    ]
+   ],
+   "parent": "small_intestine",
+   "children": [
+    "glucose",
+    "fructose"
+   ],
+   "anim": "spin",
+   "labels": [
+    {
+     "text": "Glucose (six-sided ring)",
+     "pos": [
+      -0.434,
+      0.0508,
+      -0.001
+     ]
+    },
+    {
+     "text": "Fructose (five-sided ring)",
+     "pos": [
+      0.3832,
+      0.2019,
+      0.1031
+     ]
+    },
+    {
+     "text": "Glycosidic bond: the enzyme sucrase splits it here",
+     "pos": [
+      -0.1469,
+      0.4791,
+      0.1066
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "glucose_unit",
+     "text": "Glucose unit"
+    },
+    {
+     "name": "fructose_unit",
+     "text": "Fructose unit"
+    },
+    {
+     "name": "glycosidic_bond",
+     "text": "Oxygen bridge (glycosidic bond)"
+    }
+   ]
+  },
+  {
+   "id": "lactose",
+   "file": "mol_lactose.glb",
+   "level": "molecule",
+   "title": "Lactose (milk sugar)",
+   "size": "~1.4 nm across, C₁₂H₂₂O₁₁, 45 atoms",
+   "scale_m": 1.4e-09,
+   "units_per_nm": 1.8089,
+   "source": "RCSB ideal coordinates (LAT, β-lactose)",
+   "summary": "Lactose is the sugar in milk: a galactose ring joined to a glucose ring through an oxygen atom. Babies make plenty of the enzyme lactase, which splits that bond in the small intestine. Many adults make less, and undigested lactose then feeds gut bacteria, causing gas and bloating.",
+   "facts": [
+    [
+     "C₁₂H₂₂O₁₁",
+     "the same formula as sucrose, arranged differently"
+    ],
+    [
+     "~5%",
+     "of cow's milk is lactose (human milk ~7%)"
+    ],
+    [
+     "~65%",
+     "of adults worldwide digest it less well after childhood"
+    ],
+    [
+     "342 Da",
+     "molecular mass (342 g/mol)"
+    ]
+   ],
+   "parent": "small_intestine",
+   "children": [
+    "glucose"
+   ],
+   "anim": "spin",
+   "labels": [
+    {
+     "text": "Galactose",
+     "pos": [
+      0.5463,
+      -0.0537,
+      0.0245
+     ]
+    },
+    {
+     "text": "Glucose",
+     "pos": [
+      -0.3643,
+      0.045,
+      -0.0123
+     ]
+    },
+    {
+     "text": "Glycosidic bond: the enzyme lactase splits it here",
+     "pos": [
+      0.0487,
+      -0.3117,
+      -0.148
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "galactose_unit",
+     "text": "Galactose unit"
+    },
+    {
+     "name": "glucose_unit",
+     "text": "Glucose unit"
+    },
+    {
+     "name": "glycosidic_bond",
+     "text": "Oxygen bridge (glycosidic bond)"
     }
    ]
   },
@@ -313,6 +682,250 @@
     {
      "name": "phosphates",
      "text": "Triphosphate tail (α, β, γ)"
+    }
+   ]
+  },
+  {
+   "id": "cholesterol",
+   "file": "mol_cholesterol.glb",
+   "level": "molecule",
+   "title": "Cholesterol",
+   "size": "~2.1 nm long, C₂₇H₄₆O, 74 atoms",
+   "scale_m": 2.1e-09,
+   "units_per_nm": 1.0594,
+   "source": "RCSB ideal coordinates (CLR)",
+   "summary": "Cholesterol is a stiff, flat lipid made of four joined carbon rings, with a small –OH head at one end and an oily side chain at the other. It sits between the phospholipids of every cell membrane and steadies them. The body also turns it into steroid hormones, vitamin D and the bile acids that help digest fat.",
+   "facts": [
+    [
+     "C₂₇H₄₆O",
+     "formula: 27 carbon atoms, one oxygen"
+    ],
+    [
+     "4",
+     "carbon rings joined edge to edge"
+    ],
+    [
+     "~1 g",
+     "made by the body each day, mostly in the liver"
+    ],
+    [
+     "387 Da",
+     "molecular mass (387 g/mol)"
+    ]
+   ],
+   "parent": "cell",
+   "children": [],
+   "anim": "spin",
+   "labels": [
+    {
+     "text": "Four joined rings: stiff and flat",
+     "pos": [
+      -0.3287,
+      -0.0104,
+      0.0434
+     ]
+    },
+    {
+     "text": "–OH head: the only part that likes water",
+     "pos": [
+      -1.0077,
+      -0.0989,
+      -0.0918
+     ]
+    },
+    {
+     "text": "Five-sided ring",
+     "pos": [
+      0.0261,
+      0.1236,
+      0.1238
+     ]
+    },
+    {
+     "text": "Oily side chain",
+     "pos": [
+      0.7171,
+      -0.0358,
+      0.0487
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "steroid_rings",
+     "text": "Four joined carbon rings"
+    },
+    {
+     "name": "hydroxyl_group",
+     "text": "Hydroxyl (–OH) group"
+    },
+    {
+     "name": "side_chain",
+     "text": "Carbon side chain"
+    }
+   ]
+  },
+  {
+   "id": "dha",
+   "file": "mol_dha.glb",
+   "level": "molecule",
+   "title": "DHA (an omega-3 fatty acid)",
+   "size": "~2.4 nm long, C₂₂H₃₂O₂, 56 atoms",
+   "scale_m": 2.4e-09,
+   "units_per_nm": 0.9269,
+   "source": "RCSB ideal coordinates (HXA, docosahexaenoic acid)",
+   "summary": "DHA, docosahexaenoic acid, is an omega-3 fatty acid with a chain of 22 carbons and six double bonds. Each double bond is a cis bend, so the chain curls and stays very flexible. It is built into the cell membranes of the brain and retina. The body makes only a little, so most comes from oily fish and algae.",
+   "facts": [
+    [
+     "22",
+     "carbon atoms in the chain"
+    ],
+    [
+     "6",
+     "cis double bonds"
+    ],
+    [
+     "3",
+     "carbons from the omega end to the first double bond"
+    ],
+    [
+     "328 Da",
+     "molecular mass (328 g/mol)"
+    ]
+   ],
+   "parent": "retina",
+   "children": [],
+   "anim": "spin",
+   "labels": [
+    {
+     "text": "Acid (–COOH) end",
+     "pos": [
+      0.9224,
+      -0.1143,
+      0.0677
+     ]
+    },
+    {
+     "text": "Omega end (the last carbon)",
+     "pos": [
+      -0.9771,
+      0.0495,
+      0.1493
+     ]
+    },
+    {
+     "text": "First double bond 3 carbons from the omega end: omega-3",
+     "pos": [
+      -0.7939,
+      0.0883,
+      -0.0735
+     ]
+    },
+    {
+     "text": "Six cis double bonds bend the chain",
+     "pos": [
+      0.0942,
+      -0.0221,
+      0.2226
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "carbon_chain",
+     "text": "Carbon chain with six double bonds"
+    },
+    {
+     "name": "carboxyl_group",
+     "text": "Acid (–COOH) end"
+    }
+   ]
+  },
+  {
+   "id": "phospholipid",
+   "file": "mol_phospholipid.glb",
+   "level": "molecule",
+   "title": "Phospholipid (phosphatidylcholine)",
+   "size": "~3.8 nm long, C₄₄H₈₄NO₈P, 139 atoms",
+   "scale_m": 3.8e-09,
+   "units_per_nm": 0.5598,
+   "source": "RCSB ideal coordinates (PCW, a phosphatidylcholine)",
+   "summary": "A phospholipid has a head that is attracted to water, made of choline and phosphate, joined through glycerol to two oily fatty acid tails. In water these molecules line up tail to tail into a sheet two molecules thick, the membrane around every cell. This one has two 18-carbon tails, each kinked by a cis double bond, which keeps the membrane fluid.",
+   "facts": [
+    [
+     "2",
+     "fatty acid tails, each kinked by one double bond"
+    ],
+    [
+     "~5 nm",
+     "thickness of a membrane made of two layers"
+    ],
+    [
+     "1",
+     "phosphate with a negative charge, 1 choline with a positive one"
+    ],
+    [
+     "786 Da",
+     "molecular mass (786 g/mol)"
+    ]
+   ],
+   "parent": "cell",
+   "children": [],
+   "anim": "spin",
+   "labels": [
+    {
+     "text": "Head: choline and phosphate, which like water",
+     "pos": [
+      0.2128,
+      0.374,
+      0.0874
+     ]
+    },
+    {
+     "text": "Two oily tails, which avoid water",
+     "pos": [
+      -0.2674,
+      0.264,
+      -0.0781
+     ]
+    },
+    {
+     "text": "A cis double bond puts a kink in the tail",
+     "pos": [
+      0.6349,
+      -0.1214,
+      -0.2421
+     ]
+    },
+    {
+     "text": "Glycerol joins head to tails",
+     "pos": [
+      -0.0277,
+      0.3604,
+      -0.1546
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "choline",
+     "text": "Choline (positive charge)"
+    },
+    {
+     "name": "phosphate",
+     "text": "Phosphate (negative charge)"
+    },
+    {
+     "name": "glycerol",
+     "text": "Glycerol"
+    },
+    {
+     "name": "tail_1",
+     "text": "Fatty acid tail 1"
+    },
+    {
+     "name": "tail_2",
+     "text": "Fatty acid tail 2"
     }
    ]
   },
@@ -573,6 +1186,82 @@
     {
      "name": "zinc_ions",
      "text": "Zinc ions (2) on the 3-fold axis"
+    }
+   ]
+  },
+  {
+   "id": "triglyceride",
+   "file": "mol_triglyceride.glb",
+   "level": "molecule",
+   "title": "Fat (triglyceride)",
+   "size": "~5.4 nm long, C₅₇H₁₁₀O₆, 173 atoms",
+   "scale_m": 5.4e-09,
+   "units_per_nm": 0.3874,
+   "source": "RCSB ideal coordinates (TGL, tristearin)",
+   "summary": "Most fat in food and in the body is triglyceride: a small glycerol backbone holding three long fatty acid tails. This one, tristearin, has three straight saturated tails of 18 carbons, so it packs tightly and is solid at body temperature. Lipase enzymes cut the tails off during digestion, and fat cells store triglyceride as the body's largest energy reserve.",
+   "facts": [
+    [
+     "3",
+     "fatty acid tails on one glycerol"
+    ],
+    [
+     "~9 kcal/g",
+     "energy, more than twice that of sugar or protein"
+    ],
+    [
+     "18",
+     "carbons in each stearic acid tail"
+    ],
+    [
+     "891 Da",
+     "molecular mass (891 g/mol)"
+    ]
+   ],
+   "parent": "liver",
+   "children": [],
+   "anim": "spin",
+   "labels": [
+    {
+     "text": "Glycerol: the small backbone",
+     "pos": [
+      -0.0121,
+      0.39,
+      -0.0019
+     ]
+    },
+    {
+     "text": "Three fatty acid tails (here stearic acid, 18 carbons, saturated)",
+     "pos": [
+      0.3601,
+      -0.5214,
+      -0.0027
+     ]
+    },
+    {
+     "text": "Ester bond: lipase cuts the tails off here",
+     "pos": [
+      0.1013,
+      0.3979,
+      0.0088
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "glycerol",
+     "text": "Glycerol backbone"
+    },
+    {
+     "name": "fatty_acid_1",
+     "text": "Fatty acid 1"
+    },
+    {
+     "name": "fatty_acid_2",
+     "text": "Fatty acid 2"
+    },
+    {
+     "name": "fatty_acid_3",
+     "text": "Fatty acid 3"
     }
    ]
   },
@@ -1071,6 +1760,98 @@
    ]
   },
   {
+   "id": "trna",
+   "file": "mol_trna.glb",
+   "level": "molecule",
+   "title": "Transfer RNA (tRNA)",
+   "size": "~8.0 nm across, 76 nucleotides, ~1,700 heavy atoms",
+   "scale_m": 8e-09,
+   "units_per_nm": 0.2416,
+   "source": "PDB 1EHZ",
+   "summary": "Transfer RNA carries amino acids to the ribosome. Its single strand of 76 nucleotides folds back on itself into four short double-stranded arms that pack into an L shape. At one end of the L, the amino acid is attached to the CCA tail; at the other, three bases called the anticodon pair with a codon on messenger RNA, so the right amino acid is added to the growing protein. This is the tRNA for phenylalanine from yeast, the first tRNA whose shape was solved.",
+   "facts": [
+    [
+     "76",
+     "nucleotides in this tRNA"
+    ],
+    [
+     "~7 nm",
+     "from the amino-acid end to the anticodon"
+    ],
+    [
+     "GAA",
+     "anticodon of this tRNA (reads the codon UUC, phenylalanine)"
+    ],
+    [
+     "4",
+     "arms folded into an L"
+    ]
+   ],
+   "parent": "cell",
+   "children": [],
+   "anim": "spin",
+   "labels": [
+    {
+     "text": "CCA end: the amino acid is attached here",
+     "pos": [
+      0.9932,
+      -0.7335,
+      0.1878
+     ]
+    },
+    {
+     "text": "Anticodon: pairs with a codon on messenger RNA",
+     "pos": [
+      -0.9911,
+      -0.2434,
+      0.0383
+     ]
+    },
+    {
+     "text": "D arm",
+     "pos": [
+      0.0569,
+      0.6015,
+      -0.3954
+     ]
+    },
+    {
+     "text": "T arm",
+     "pos": [
+      0.5538,
+      0.7097,
+      -0.0054
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "acceptor_stem",
+     "text": "Acceptor stem with the CCA end"
+    },
+    {
+     "name": "d_arm",
+     "text": "D arm"
+    },
+    {
+     "name": "anticodon_arm",
+     "text": "Anticodon arm"
+    },
+    {
+     "name": "anticodon",
+     "text": "Anticodon (3 bases)"
+    },
+    {
+     "name": "variable_loop",
+     "text": "Variable loop"
+    },
+    {
+     "name": "t_arm",
+     "text": "T arm"
+    }
+   ]
+  },
+  {
    "id": "collagen",
    "file": "mol_collagen.glb",
    "level": "molecule",
@@ -1265,6 +2046,82 @@
     {
      "name": "dna_2",
      "text": "DNA strand 2"
+    }
+   ]
+  },
+  {
+   "id": "keratin",
+   "file": "mol_keratin.glb",
+   "level": "molecule",
+   "title": "Keratin (coiled coil)",
+   "size": "~14.5 nm segment, 2 chains, ~1,500 heavy atoms",
+   "scale_m": 1.5e-08,
+   "units_per_nm": 0.1353,
+   "source": "PDB 3TNU",
+   "summary": "Keratin is the tough protein of the outer skin, hair and nails. Two different keratin chains, a type I and a type II, each coil into a long alpha helix and then wind around each other into a rope called a coiled coil. Thousands of these ropes bundle into filaments that fill skin cells and make them strong. This model is part of the rod of keratin 14 and keratin 5 from skin.",
+   "facts": [
+    [
+     "2",
+     "chains, one type I and one type II"
+    ],
+    [
+     "~10 nm",
+     "width of the filaments that keratin ropes build"
+    ],
+    [
+     "~54",
+     "human keratin genes"
+    ],
+    [
+     "K5 + K14",
+     "the pair made in the deepest layer of the skin"
+    ]
+   ],
+   "parent": "skin",
+   "children": [],
+   "anim": "spin",
+   "labels": [
+    {
+     "text": "Two helices wind around each other: a coiled coil",
+     "pos": [
+      0.9072,
+      0.0866,
+      0.1221
+     ]
+    },
+    {
+     "text": "Keratin 14",
+     "pos": [
+      -0.9126,
+      0.1148,
+      -0.0521
+     ]
+    },
+    {
+     "text": "Keratin 5",
+     "pos": [
+      1.0117,
+      -0.0789,
+      -0.0763
+     ]
+    },
+    {
+     "text": "Cysteine: sulphur bridges between chains harden hair and nails",
+     "pos": [
+      -0.2297,
+      -0.1102,
+      -0.0431
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "keratin_14",
+     "text": "Keratin 14 (type I chain)"
+    },
+    {
+     "name": "keratin_5",
+     "text": "Keratin 5 (type II chain)"
     }
    ]
   },
