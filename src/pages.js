@@ -25,18 +25,18 @@ const home = () => [t('seo.home'), href('home')];
 // ---------------------------------------------------------------- body systems
 /** The models that belong to each system, organ first, then down to its cells and molecules. */
 export const SYSTEM_MODELS = {
-  skin: ['skin', 'cell', 'collagen'],
-  skeleton: ['skull', 'spine', 'ribcage', 'pelvis', 'mouth', 'arm', 'hand', 'leg', 'foot', 'bone', 'collagen'],
-  muscles: ['arm', 'hand', 'leg', 'foot', 'diaphragm', 'tongue', 'skeletal_fiber', 'sarcomere', 'nmj', 'actin', 'myosin', 'myoglobin'],
+  skin: ['skin', 'hair_follicle', 'melanocyte', 'adipose', 'cell', 'collagen', 'keratin'],
+  skeleton: ['skull', 'spine', 'ribcage', 'pelvis', 'mouth', 'arm', 'hand', 'leg', 'foot', 'bone', 'cartilage', 'osteocyte', 'collagen'],
+  muscles: ['arm', 'hand', 'leg', 'foot', 'diaphragm', 'tongue', 'tendon', 'smooth_muscle', 'skeletal_fiber', 'sarcomere', 'nmj', 'actin', 'myosin', 'myoglobin'],
   arteries: ['heart', 'artery_wall', 'capillary', 'blood'],
   veins: ['heart', 'capillary', 'blood', 'rbc'],
-  nervous: ['brain', 'eye', 'ear', 'neuron', 'synapse', 'retina', 'organ_of_corti', 'na_k_pump', 'k_channel', 'rhodopsin'],
+  nervous: ['brain', 'eye', 'ear', 'spine', 'nerve', 'neuron', 'synapse', 'retina', 'organ_of_corti', 'na_k_pump', 'k_channel', 'rhodopsin'],
   digestive: ['mouth', 'tongue', 'oesophagus', 'stomach', 'liver', 'gallbladder', 'pancreas', 'small_intestine', 'large_intestine', 'gastric_pit', 'parietal_cell', 'liver_lobule', 'hepatocyte', 'villus', 'enterocyte', 'colon_crypt', 'glucose'],
   respiratory: ['lungs', 'trachea', 'diaphragm', 'larynx', 'alveolus', 'capillary', 'hemoglobin'],
   heart: ['heart', 'cardiomyocyte', 'blood', 'capillary'],
   urinary: ['kidneys', 'bladder', 'adrenal_glands', 'glomerulus', 'podocyte', 'aquaporin'],
   lymphoid: ['spleen', 'thymus', 'thyroid', 'adrenal_glands', 'spleen_pulp', 'larynx', 'pancreatic_islet', 'insulin', 'lymphocyte', 'antibody'],
-  reproductive: ['male_reproductive'],
+  reproductive: ['male_reproductive', 'sperm', 'egg'],
 };
 const SYSTEM_ABOUT = {
   skin: N_('systems.about_skin'), skeleton: N_('systems.about_skeleton'), muscles: N_('systems.about_muscles'), arteries: N_('systems.about_arteries'),

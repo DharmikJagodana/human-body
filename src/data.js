@@ -25,13 +25,14 @@ const ALIAS = { kidney: 'kidneys', femur: 'leg', muscle: 'leg', skin_organ: 'bod
 const ORGAN_KIDS = {
   heart: ['cardiomyocyte', 'artery_wall', 'capillary', 'blood'], lungs: ['alveolus', 'capillary', 'blood'],
   kidneys: ['glomerulus', 'podocyte'], liver: ['liver_lobule', 'hepatocyte'], stomach: ['gastric_pit', 'parietal_cell'],
-  pancreas: ['pancreatic_islet'], spleen: ['spleen_pulp', 'blood'], small_intestine: ['villus', 'enterocyte'],
-  large_intestine: ['colon_crypt'], brain: ['neuron', 'synapse'], eye: ['retina', 'neuron'], larynx: ['skeletal_fiber'],
-  leg: ['skeletal_fiber', 'bone', 'nmj', 'artery_wall'], arm: ['skeletal_fiber', 'bone', 'nmj'], skull: ['bone'], mouth: ['bone'],
-  hand: ['bone', 'skeletal_fiber', 'nmj'], foot: ['bone', 'skeletal_fiber', 'nmj'], spine: ['bone', 'neuron'], ribcage: ['bone', 'collagen'],
-  pelvis: ['bone'], diaphragm: ['skeletal_fiber', 'nmj'], tongue: ['skeletal_fiber'], trachea: ['alveolus'], thymus: ['lymphocyte'],
-  bladder: ['aquaporin'], gallbladder: ['hepatocyte', 'cholesterol'], male_reproductive: ['cell'],
-  body: ['skin', 'blood', 'cell'],
+  pancreas: ['pancreatic_islet'], spleen: ['spleen_pulp', 'blood'], small_intestine: ['villus', 'enterocyte', 'smooth_muscle'],
+  large_intestine: ['colon_crypt'], brain: ['neuron', 'synapse'], eye: ['retina', 'neuron'], larynx: ['skeletal_fiber', 'cartilage'],
+  leg: ['skeletal_fiber', 'bone', 'nmj', 'artery_wall', 'tendon', 'nerve', 'adipose'], arm: ['skeletal_fiber', 'bone', 'nmj', 'tendon', 'nerve'], skull: ['bone'], mouth: ['bone'],
+  hand: ['bone', 'skeletal_fiber', 'nmj', 'tendon', 'nerve'], foot: ['bone', 'skeletal_fiber', 'nmj', 'tendon'], spine: ['bone', 'neuron', 'nerve', 'cartilage'], ribcage: ['bone', 'collagen', 'cartilage'],
+  pelvis: ['bone', 'cartilage'], diaphragm: ['skeletal_fiber', 'nmj'], tongue: ['skeletal_fiber'], trachea: ['alveolus', 'cartilage', 'smooth_muscle'], thymus: ['lymphocyte'],
+  bladder: ['aquaporin', 'smooth_muscle'], gallbladder: ['hepatocyte', 'cholesterol'], male_reproductive: ['cell', 'sperm'],
+  oesophagus: ['smooth_muscle'],
+  body: ['skin', 'blood', 'cell', 'adipose', 'egg', 'hair_follicle'],
 };
 export const ELEMENTS = {
   H: { z: 1, n: 0, name: N_('data.hydrogen_atom'), col: '#f2f2f2', mass: '1.008', role: N_('data.about_62_atoms_in_body') },

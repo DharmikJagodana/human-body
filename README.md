@@ -21,7 +21,7 @@ It runs in any modern browser, on a phone or a classroom projector, with nothing
 
 | | |
 | --- | --- |
-| **104** 3D models | 1 body · 32 organs · 16 tissues · 18 cells · 30 molecules · 7 atoms |
+| **114** 3D models | 1 body · 32 organs · 22 tissues · 22 cells · 30 molecules · 7 atoms |
 | **2,221** anatomical parts | every bone, muscle, vessel and nerve, each one tappable and named |
 | **8** guided tours | each starts with the whole body and ends at an atom |
 | **10 orders of magnitude** | from ×1 (1.7 m) down to ×10¹⁰ (about 0.1 nm) |
@@ -117,7 +117,7 @@ Each tour flies through one process from the whole body down to an atom, playing
 
 ### Browse everything in the library
 
-All 104 models, grouped by scale, with search and filters.
+All 114 models, grouped by scale, with search and filters.
 
 ![The library: every model as a card, grouped from whole body to atoms](docs/screenshots/library.webp)
 
@@ -215,6 +215,7 @@ blender -b --factory-startup --python blender/build_molecules.py
 blender -b --factory-startup --python blender/build_cells.py
 blender -b --factory-startup --python blender/build_tissues.py
 blender -b --factory-startup --python blender/build_organ_tissues.py
+blender -b --factory-startup --python blender/build_more_tissues.py
 ```
 
 Molecules are read from the mmCIF and SDF files in `data/pdb/`. Each builder also writes a catalog

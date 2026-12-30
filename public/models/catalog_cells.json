@@ -4742,6 +4742,1125 @@
     "hemoglobin"
    ],
    "anim": "spin"
+  },
+  {
+   "id": "cartilage",
+   "file": "tissue_cartilage.glb",
+   "level": "tissue",
+   "title": "Hyaline cartilage",
+   "size": "~0.3 mm wide block",
+   "scale_m": 0.0003,
+   "summary": "Cartilage is a firm, slightly springy tissue with no blood vessels. Its cells, chondrocytes, sit in small spaces called lacunae, often in pairs or small groups that came from one parent cell. Around them is a matrix of fine collagen fibres in a gel that holds a lot of water, so it resists squeezing. Hyaline cartilage covers the ends of bones in joints and forms the rings of the windpipe and the cartilage of the ribs and nose. Nutrients reach the cells only by soaking in, from the perichondrium on the surface or from the joint fluid, so damaged cartilage heals slowly.",
+   "facts": [
+    [
+     "~65–80%",
+     "of hyaline cartilage is water"
+    ],
+    [
+     "0",
+     "blood vessels inside it"
+    ],
+    [
+     "~1–5%",
+     "of its volume is cells"
+    ],
+    [
+     "2–4 mm",
+     "thickness of the cartilage on the end of the thigh bone at the knee"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Matrix: collagen in a water-holding gel",
+     "pos": [
+      -1.0,
+      0.5542,
+      0.5638
+     ]
+    },
+    {
+     "text": "Chondrocytes in their lacunae",
+     "pos": [
+      0.4549,
+      -0.0549,
+      0.4469
+     ]
+    },
+    {
+     "text": "Cells from one parent (isogenous group)",
+     "pos": [
+      -0.402,
+      -0.0172,
+      0.6126
+     ]
+    },
+    {
+     "text": "Perichondrium",
+     "pos": [
+      1.0,
+      0.6305,
+      0.5475
+     ]
+    },
+    {
+     "text": "Flattened young chondrocytes",
+     "pos": [
+      -0.7085,
+      0.2738,
+      0.4535
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "matrix",
+     "text": "Matrix"
+    },
+    {
+     "name": "territorial_matrix",
+     "text": "Territorial matrix (around each group)"
+    },
+    {
+     "name": "chondrocytes",
+     "text": "Chondrocytes"
+    },
+    {
+     "name": "chondrocyte_nuclei",
+     "text": "Chondrocyte nuclei"
+    },
+    {
+     "name": "perichondrium",
+     "text": "Perichondrium"
+    },
+    {
+     "name": "fibroblasts",
+     "text": "Fibroblasts of the perichondrium"
+    }
+   ],
+   "parent": "ribcage",
+   "children": [
+    "collagen",
+    "cell"
+   ],
+   "anim": "spin"
+  },
+  {
+   "id": "adipose",
+   "file": "tissue_adipose.glb",
+   "level": "tissue",
+   "title": "Fat tissue (white adipose tissue)",
+   "size": "~0.35 mm wide block",
+   "scale_m": 0.00036,
+   "summary": "White fat stores energy. Each fat cell, an adipocyte, is filled almost completely by one big droplet of fat (triglycerides), which pushes the nucleus and a thin rim of cytoplasm against the cell membrane. The cells are among the largest in the body and are packed together with capillaries and fine supporting fibres between them. Fat also cushions organs, keeps heat in and releases hormones such as leptin, which signals how much energy is stored.",
+   "facts": [
+    [
+     "~50–150 µm",
+     "across a typical fat cell"
+    ],
+    [
+     "~90%",
+     "of a fat cell's volume is its fat droplet"
+    ],
+    [
+     "~9 kcal",
+     "stored in each gram of fat, about twice as much as in carbohydrate"
+    ],
+    [
+     "~10%",
+     "of the body's fat cells are replaced each year"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "One big fat droplet fills each cell",
+     "pos": [
+      0.3036,
+      0.1389,
+      0.1335
+     ]
+    },
+    {
+     "text": "Nucleus squeezed to the edge",
+     "pos": [
+      -0.7023,
+      0.2684,
+      0.5046
+     ]
+    },
+    {
+     "text": "Cell membrane",
+     "pos": [
+      -0.9102,
+      0.2275,
+      0.4471
+     ]
+    },
+    {
+     "text": "Capillary",
+     "pos": [
+      0.5268,
+      -0.1017,
+      0.5281
+     ]
+    },
+    {
+     "text": "Supporting reticular fibres",
+     "pos": [
+      -0.9963,
+      -0.638,
+      0.6248
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "lipid_droplets",
+     "text": "Fat (lipid) droplets"
+    },
+    {
+     "name": "cell_membranes",
+     "text": "Cell membranes"
+    },
+    {
+     "name": "nuclei",
+     "text": "Nuclei"
+    },
+    {
+     "name": "capillaries",
+     "text": "Capillaries"
+    },
+    {
+     "name": "reticular_fibres",
+     "text": "Reticular fibres"
+    }
+   ],
+   "parent": "body",
+   "children": [
+    "triglyceride",
+    "cell"
+   ],
+   "anim": "spin"
+  },
+  {
+   "id": "smooth_muscle",
+   "file": "tissue_smooth_muscle.glb",
+   "level": "tissue",
+   "title": "Smooth muscle",
+   "size": "cells ~0.15–0.2 mm long, ~5–8 µm wide",
+   "scale_m": 0.00032,
+   "summary": "Smooth muscle works without our thinking about it. It lines the walls of the stomach and intestines, blood vessels, the airways and the bladder. Its cells are long spindles with one nucleus in the middle and no stripes, because their actin and myosin filaments are not lined up in sarcomeres. Instead the actin is anchored to dense bodies scattered through the cell, so when the filaments slide the whole cell shortens and twists. It contracts slowly but can stay contracted for a long time using little energy.",
+   "facts": [
+    [
+     "~5–8 µm",
+     "width of a smooth muscle cell"
+    ],
+    [
+     "1",
+     "nucleus per cell, in the middle"
+    ],
+    [
+     "seconds",
+     "a contraction can take, compared with milliseconds for skeletal muscle"
+    ],
+    [
+     "~300×",
+     "less energy than skeletal muscle to hold the same force"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Spindle-shaped muscle cells",
+     "pos": [
+      -0.9929,
+      0.0225,
+      0.1465
+     ]
+    },
+    {
+     "text": "One central nucleus per cell",
+     "pos": [
+      0.0257,
+      0.087,
+      0.1126
+     ]
+    },
+    {
+     "text": "Dense bodies (anchor the actin)",
+     "pos": [
+      0.2483,
+      0.1459,
+      0.1571
+     ]
+    },
+    {
+     "text": "Capillary",
+     "pos": [
+      0.9991,
+      0.2089,
+      -0.0218
+     ]
+    },
+    {
+     "text": "Connective tissue sheet",
+     "pos": [
+      0.9992,
+      -0.2089,
+      0.1892
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "smooth_muscle_cells",
+     "text": "Smooth muscle cells"
+    },
+    {
+     "name": "nuclei",
+     "text": "Nuclei"
+    },
+    {
+     "name": "dense_bodies",
+     "text": "Dense bodies"
+    },
+    {
+     "name": "capillary",
+     "text": "Capillary"
+    },
+    {
+     "name": "endomysium",
+     "text": "Connective tissue"
+    }
+   ],
+   "parent": "stomach",
+   "children": [
+    "actin",
+    "myosin",
+    "cell"
+   ],
+   "anim": "spin"
+  },
+  {
+   "id": "tendon",
+   "file": "tissue_tendon.glb",
+   "level": "tissue",
+   "title": "Tendon",
+   "size": "a ~0.3 mm bundle of a tendon",
+   "scale_m": 0.00032,
+   "summary": "Tendons tie muscles to bones. They are made almost entirely of collagen fibres lying side by side along the line of pull, grouped into fascicles that are wrapped in thin connective tissue (endotenon) and the whole tendon in an outer sheath (epitenon). Relaxed, the fibres have a small wave, the crimp, that straightens out first when the muscle pulls. Long, flat tendon cells (tenocytes) sit in rows between the fibres and slowly maintain them. Tendons have few blood vessels, so they heal slowly.",
+   "facts": [
+    [
+     "~1,000 kg",
+     "per square centimetre: about what a tendon can bear before it breaks"
+    ],
+    [
+     "~4–8%",
+     "stretch a tendon can take before damage"
+    ],
+    [
+     "~1 year",
+     "for a badly injured tendon to regain most of its strength"
+    ],
+    [
+     "~85%",
+     "of the dry weight of a tendon is collagen"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Wavy (crimped) collagen fibres",
+     "pos": [
+      0.8293,
+      0.2331,
+      0.5814
+     ]
+    },
+    {
+     "text": "Fascicle wrapped in endotenon",
+     "pos": [
+      -0.2698,
+      0.1524,
+      0.3077
+     ]
+    },
+    {
+     "text": "Tenocytes (tendon cells)",
+     "pos": [
+      -0.4313,
+      0.2563,
+      -0.0892
+     ]
+    },
+    {
+     "text": "Epitenon sheath",
+     "pos": [
+      -0.7807,
+      0.4284,
+      -0.4069
+     ]
+    },
+    {
+     "text": "Blood vessel",
+     "pos": [
+      -0.7011,
+      -0.3001,
+      -0.5569
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "collagen_fibres",
+     "text": "Collagen fibres"
+    },
+    {
+     "name": "endotenon",
+     "text": "Endotenon (around each fascicle)"
+    },
+    {
+     "name": "tenocytes",
+     "text": "Tenocytes"
+    },
+    {
+     "name": "epitenon",
+     "text": "Epitenon (outer sheath)"
+    },
+    {
+     "name": "blood_vessels",
+     "text": "Blood vessels"
+    }
+   ],
+   "parent": "leg",
+   "children": [
+    "collagen",
+    "cell"
+   ],
+   "anim": "spin"
+  },
+  {
+   "id": "nerve",
+   "file": "tissue_nerve.glb",
+   "level": "tissue",
+   "title": "Nerve (cross-section)",
+   "size": "~0.2 mm across: a small nerve",
+   "scale_m": 0.0002,
+   "summary": "A nerve is a cable of many axons, the long fibres of nerve cells, carrying signals between the spinal cord or brain and the body. Most large axons are wrapped in myelin made by Schwann cells, which insulates them so signals jump from one gap in the myelin (a node of Ranvier) to the next. Axons are grouped into fascicles, each wrapped in perineurium, and the whole nerve is held in a tough outer epineurium with its own blood vessels and fat.",
+   "facts": [
+    [
+     "~120 m/s",
+     "top speed of a signal along a thick myelinated axon"
+    ],
+    [
+     "~1 m/s",
+     "along a thin unmyelinated one"
+    ],
+    [
+     "~1 mm",
+     "between two nodes of Ranvier on a large axon"
+    ],
+    [
+     "~1 mm a day",
+     "roughly how fast a cut axon can regrow"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Axon",
+     "pos": [
+      0.6565,
+      0.3117,
+      0.7988
+     ]
+    },
+    {
+     "text": "Myelin sheath (Schwann cell)",
+     "pos": [
+      0.4681,
+      0.215,
+      0.7062
+     ]
+    },
+    {
+     "text": "Fascicle wrapped in perineurium",
+     "pos": [
+      0.2016,
+      0.3446,
+      -0.0312
+     ]
+    },
+    {
+     "text": "Epineurium (outer wrapping)",
+     "pos": [
+      -0.5874,
+      0.6365,
+      -0.4417
+     ]
+    },
+    {
+     "text": "Node of Ranvier",
+     "pos": [
+      0.1086,
+      -0.1381,
+      0.521
+     ]
+    },
+    {
+     "text": "Blood vessel",
+     "pos": [
+      -0.6449,
+      0.5408,
+      -0.3595
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "axons",
+     "text": "Axons"
+    },
+    {
+     "name": "myelin_sheaths",
+     "text": "Myelin sheaths"
+    },
+    {
+     "name": "unmyelinated_axons",
+     "text": "Unmyelinated axons"
+    },
+    {
+     "name": "schwann_cell_nuclei",
+     "text": "Schwann cell nuclei"
+    },
+    {
+     "name": "perineurium",
+     "text": "Perineurium"
+    },
+    {
+     "name": "epineurium",
+     "text": "Epineurium"
+    },
+    {
+     "name": "blood_vessels",
+     "text": "Blood vessels"
+    },
+    {
+     "name": "fat_cells",
+     "text": "Fat cells"
+    }
+   ],
+   "parent": "arm",
+   "children": [
+    "neuron",
+    "na_k_pump",
+    "k_channel"
+   ],
+   "anim": "spin"
+  },
+  {
+   "id": "hair_follicle",
+   "file": "tissue_hair_follicle.glb",
+   "level": "tissue",
+   "title": "Hair follicle and sweat gland",
+   "size": "~1.2 mm deep piece of scalp skin",
+   "scale_m": 0.0013,
+   "summary": "A hair grows from a follicle, a pocket of skin that reaches down into the dermis. At its base, the bulb, fast-dividing cells around a dermal papilla full of blood vessels make the hair, which hardens with keratin as it is pushed up. A sebaceous gland empties oil into the follicle, and a tiny arrector pili muscle can pull the hair upright (goosebumps). Nearby, a coiled sweat gland deep in the skin sends sweat up a spiral duct to a pore on the surface.",
+   "facts": [
+    [
+     "~100,000",
+     "hair follicles on the scalp"
+    ],
+    [
+     "~1 cm",
+     "a scalp hair grows in a month"
+    ],
+    [
+     "2–7 years",
+     "a scalp hair keeps growing before it rests and falls out"
+    ],
+    [
+     "~2–4 million",
+     "sweat glands in the skin"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Hair shaft (dead keratin cells)",
+     "pos": [
+      0.0938,
+      0.9845,
+      0.0738
+     ]
+    },
+    {
+     "text": "Root sheath",
+     "pos": [
+      0.0342,
+      -0.1356,
+      0.0119
+     ]
+    },
+    {
+     "text": "Hair bulb: where the hair grows",
+     "pos": [
+      0.2794,
+      -0.8154,
+      0.1017
+     ]
+    },
+    {
+     "text": "Dermal papilla (feeds the bulb)",
+     "pos": [
+      0.1863,
+      -0.7064,
+      0.1217
+     ]
+    },
+    {
+     "text": "Sebaceous (oil) gland",
+     "pos": [
+      0.2458,
+      0.1706,
+      0.1528
+     ]
+    },
+    {
+     "text": "Arrector pili muscle (goosebumps)",
+     "pos": [
+      0.3898,
+      0.413,
+      0.1473
+     ]
+    },
+    {
+     "text": "Sweat gland",
+     "pos": [
+      -0.3169,
+      -0.7438,
+      -0.1265
+     ]
+    },
+    {
+     "text": "Epidermis",
+     "pos": [
+      -0.533,
+      0.5529,
+      0.1221
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "epidermis",
+     "text": "Epidermis"
+    },
+    {
+     "name": "dermis",
+     "text": "Dermis"
+    },
+    {
+     "name": "hair_shaft",
+     "text": "Hair shaft"
+    },
+    {
+     "name": "root_sheath",
+     "text": "Root sheath"
+    },
+    {
+     "name": "hair_bulb",
+     "text": "Hair bulb"
+    },
+    {
+     "name": "dermal_papilla",
+     "text": "Dermal papilla"
+    },
+    {
+     "name": "sebaceous_gland",
+     "text": "Sebaceous gland"
+    },
+    {
+     "name": "arrector_pili",
+     "text": "Arrector pili muscle"
+    },
+    {
+     "name": "sweat_gland",
+     "text": "Sweat gland"
+    },
+    {
+     "name": "blood_vessels",
+     "text": "Blood vessels"
+    },
+    {
+     "name": "nerve_endings",
+     "text": "Nerve endings"
+    }
+   ],
+   "parent": "skin",
+   "children": [
+    "keratin",
+    "melanocyte",
+    "cell"
+   ],
+   "anim": "spin"
+  },
+  {
+   "id": "osteocyte",
+   "file": "cell_osteocyte.glb",
+   "level": "cell",
+   "title": "Osteocyte (bone cell)",
+   "size": "cell body ~20 µm long",
+   "scale_m": 0.00011,
+   "summary": "Osteocytes are bone-building cells that have walled themselves in. Each sits in a small space, a lacuna, inside hard mineralised bone, and sends out dozens of long, thin processes through tiny channels (canaliculi) to touch its neighbours and reach the blood vessel in the central canal. Together they form a network that senses how the bone is being loaded and signals other cells to add bone where it is needed and remove it where it is not.",
+   "facts": [
+    [
+     "~42 billion",
+     "osteocytes in an adult skeleton"
+    ],
+    [
+     "~50",
+     "processes from one osteocyte"
+    ],
+    [
+     "~90–95%",
+     "of the cells in bone are osteocytes"
+    ],
+    [
+     "decades",
+     "an osteocyte can live"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Osteocyte (bone cell)",
+     "pos": [
+      0.6529,
+      0.0568,
+      0.3847
+     ]
+    },
+    {
+     "text": "Lacuna: its space in the bone",
+     "pos": [
+      -0.4657,
+      -0.005,
+      -0.284
+     ]
+    },
+    {
+     "text": "Long processes in canaliculi",
+     "pos": [
+      0.3556,
+      0.3696,
+      0.1375
+     ]
+    },
+    {
+     "text": "Neighbouring osteocyte",
+     "pos": [
+      0.6266,
+      0.0483,
+      0.3879
+     ]
+    },
+    {
+     "text": "Central canal with a blood vessel",
+     "pos": [
+      -0.9143,
+      0.5832,
+      -0.1442
+     ]
+    },
+    {
+     "text": "Mineralised bone matrix",
+     "pos": [
+      0.7614,
+      -0.1001,
+      0.8136
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "bone_matrix",
+     "text": "Bone matrix"
+    },
+    {
+     "name": "lamellae",
+     "text": "Lamellae (bone layers)"
+    },
+    {
+     "name": "lacunae",
+     "text": "Lacunae"
+    },
+    {
+     "name": "osteocytes",
+     "text": "Osteocytes"
+    },
+    {
+     "name": "nuclei",
+     "text": "Nuclei"
+    },
+    {
+     "name": "dendrites",
+     "text": "Processes"
+    },
+    {
+     "name": "canaliculi",
+     "text": "Canaliculi"
+    },
+    {
+     "name": "central_canal",
+     "text": "Central canal (blood vessel)"
+    }
+   ],
+   "parent": "bone",
+   "children": [
+    "collagen",
+    "cell"
+   ],
+   "anim": "spin"
+  },
+  {
+   "id": "melanocyte",
+   "file": "cell_melanocyte.glb",
+   "level": "cell",
+   "title": "Melanocyte (pigment cell)",
+   "size": "~7 µm cell body, dendrites ~40 µm",
+   "scale_m": 0.00012,
+   "summary": "Melanocytes give skin and hair their colour. They sit in the deepest layer of the epidermis, about one for every ten basal cells, and make the pigment melanin inside small packets called melanosomes. Through long branches (dendrites) each melanocyte hands melanosomes to about 36 keratinocytes around it, which gather them as a cap over the sunny side of their nucleus to shield the DNA from ultraviolet light. Darker skin has about the same number of melanocytes as lighter skin; they just make more, larger melanosomes.",
+   "facts": [
+    [
+     "~1 in 10",
+     "cells in the basal layer of the epidermis is a melanocyte"
+    ],
+    [
+     "~36",
+     "keratinocytes supplied by one melanocyte"
+    ],
+    [
+     "about the same",
+     "number of melanocytes in light and dark skin"
+    ],
+    [
+     "2",
+     "kinds of melanin: brown-black eumelanin and red-yellow pheomelanin"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Melanocyte (pigment cell)",
+     "pos": [
+      0.2075,
+      0.4113,
+      0.4901
+     ]
+    },
+    {
+     "text": "Dendrites hand out pigment",
+     "pos": [
+      0.1928,
+      0.2246,
+      0.2489
+     ]
+    },
+    {
+     "text": "Melanosomes (melanin packets)",
+     "pos": [
+      -0.1589,
+      0.339,
+      0.2761
+     ]
+    },
+    {
+     "text": "Melanin cap shields the nucleus",
+     "pos": [
+      -0.42,
+      0.3373,
+      -0.0264
+     ]
+    },
+    {
+     "text": "Keratinocytes",
+     "pos": [
+      -0.9247,
+      0.5226,
+      -0.1338
+     ]
+    },
+    {
+     "text": "Basement membrane",
+     "pos": [
+      0.9762,
+      0.1891,
+      0.6768
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "melanocyte",
+     "text": "Melanocyte"
+    },
+    {
+     "name": "melanosomes",
+     "text": "Melanosomes"
+    },
+    {
+     "name": "keratinocytes",
+     "text": "Keratinocytes"
+    },
+    {
+     "name": "keratinocyte_nuclei",
+     "text": "Keratinocyte nuclei"
+    },
+    {
+     "name": "melanin_caps",
+     "text": "Melanin caps"
+    },
+    {
+     "name": "basement_membrane",
+     "text": "Basement membrane"
+    },
+    {
+     "name": "dermis",
+     "text": "Dermis"
+    }
+   ],
+   "parent": "skin",
+   "children": [
+    "cell",
+    "dna"
+   ],
+   "anim": "spin"
+  },
+  {
+   "id": "sperm",
+   "file": "cell_sperm.glb",
+   "level": "cell",
+   "title": "Sperm cell",
+   "size": "~55 µm long; head ~5 µm",
+   "scale_m": 5.5e-05,
+   "summary": "A sperm cell is built to deliver one set of the father's chromosomes to an egg. Its flat head is almost all tightly packed DNA, capped by the acrosome, a bag of enzymes that helps it get through the coat around the egg. The midpiece is wrapped in a spiral of mitochondria that make ATP to power the long tail, which beats with a whip-like wave to swim.",
+   "facts": [
+    [
+     "~55 µm",
+     "total length, most of it tail"
+    ],
+    [
+     "23",
+     "chromosomes: half a set"
+    ],
+    [
+     "~3 mm a minute",
+     "typical swimming speed"
+    ],
+    [
+     "~64–74 days",
+     "to make a sperm from start to finish"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Acrosome: enzymes to get through the egg coat",
+     "pos": [
+      -0.9954,
+      0.0174,
+      -0.2073
+     ]
+    },
+    {
+     "text": "Head: tightly packed DNA",
+     "pos": [
+      -0.9372,
+      0.0329,
+      -0.1704
+     ]
+    },
+    {
+     "text": "Neck with centriole",
+     "pos": [
+      -0.8051,
+      0.0173,
+      -0.1841
+     ]
+    },
+    {
+     "text": "Midpiece: spiral of mitochondria",
+     "pos": [
+      -0.6473,
+      0.0223,
+      -0.1404
+     ]
+    },
+    {
+     "text": "Tail (flagellum) beats to swim",
+     "pos": [
+      0.9961,
+      0.0236,
+      0.2664
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "acrosome",
+     "text": "Acrosome"
+    },
+    {
+     "name": "nucleus",
+     "text": "Head (nucleus)"
+    },
+    {
+     "name": "neck_centriole",
+     "text": "Neck and centriole"
+    },
+    {
+     "name": "mitochondrial_sheath",
+     "text": "Mitochondrial sheath"
+    },
+    {
+     "name": "midpiece",
+     "text": "Midpiece"
+    },
+    {
+     "name": "tail",
+     "text": "Tail (flagellum)"
+    }
+   ],
+   "parent": "male_reproductive",
+   "children": [
+    "mitochondrion",
+    "atp",
+    "dna"
+   ],
+   "anim": "spin"
+  },
+  {
+   "id": "egg",
+   "file": "cell_egg.glb",
+   "level": "cell",
+   "title": "Egg cell (oocyte)",
+   "size": "~0.12 mm across, ~0.2 mm with its coats",
+   "scale_m": 0.0002,
+   "summary": "The human egg is one of the largest cells in the body, just visible to the eye. When released it is surrounded by a clear protein coat, the zona pellucida, and a cloud of follicle cells, the corona radiata. Its chromosomes wait on a spindle just under the surface, and a small polar body holds the set it has already discarded. When one sperm gets through, cortical granules under the membrane release their contents and harden the zona so no other sperm can enter.",
+   "facts": [
+    [
+     "~0.1–0.12 mm",
+     "across, about the width of a hair"
+    ],
+    [
+     "~100,000s",
+     "mitochondria, all passed on to the child"
+    ],
+    [
+     "12–24 hours",
+     "the egg can be fertilised after release"
+    ],
+    [
+     "~400",
+     "eggs released in a lifetime, out of 1–2 million present at birth"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Corona radiata (follicle cells)",
+     "pos": [
+      -0.7086,
+      0.5986,
+      0.3538
+     ]
+    },
+    {
+     "text": "Zona pellucida (protein coat)",
+     "pos": [
+      0.001,
+      -0.2129,
+      0.4532
+     ]
+    },
+    {
+     "text": "Egg cell membrane",
+     "pos": [
+      0.29,
+      -0.3296,
+      -0.0001
+     ]
+    },
+    {
+     "text": "Meiotic spindle holding the chromosomes",
+     "pos": [
+      0.0951,
+      0.3601,
+      0.2768
+     ]
+    },
+    {
+     "text": "Polar body",
+     "pos": [
+      0.2901,
+      0.5318,
+      0.2576
+     ]
+    },
+    {
+     "text": "Cortical granules",
+     "pos": [
+      0.4594,
+      0.1707,
+      -0.0448
+     ]
+    },
+    {
+     "text": "Sperm reaching the egg",
+     "pos": [
+      -0.611,
+      0.6761,
+      0.6594
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "corona_radiata",
+     "text": "Corona radiata"
+    },
+    {
+     "name": "zona_pellucida",
+     "text": "Zona pellucida"
+    },
+    {
+     "name": "membrane",
+     "text": "Cell membrane"
+    },
+    {
+     "name": "cortical_granules",
+     "text": "Cortical granules"
+    },
+    {
+     "name": "mitochondria",
+     "text": "Mitochondria"
+    },
+    {
+     "name": "meiotic_spindle",
+     "text": "Meiotic spindle"
+    },
+    {
+     "name": "chromosomes",
+     "text": "Chromosomes"
+    },
+    {
+     "name": "polar_body",
+     "text": "Polar body"
+    },
+    {
+     "name": "sperm_tail",
+     "text": "Sperm"
+    }
+   ],
+   "parent": "body",
+   "children": [
+    "sperm",
+    "mitochondrion",
+    "dna"
+   ],
+   "anim": "spin"
   }
  ]
 }
