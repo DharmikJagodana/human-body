@@ -2579,6 +2579,96 @@
      "text": "Inner mitochondrial membrane"
     }
    ]
+  },
+  {
+   "id": "ribosome",
+   "file": "mol_ribosome.glb",
+   "level": "molecule",
+   "title": "Ribosome (human, 80S)",
+   "size": "~30.3 nm across, 4 RNA strands and ~80 proteins, ~220,000 heavy atoms",
+   "scale_m": 3e-08,
+   "units_per_nm": 0.0651,
+   "source": "PDB 6QZP",
+   "summary": "The ribosome is the protein factory of every cell. It reads messenger RNA three bases (one codon) at a time, while transfer RNAs bring the matching amino acids. The large subunit links each new amino acid to the growing chain, and the new protein leaves through a tunnel in it. More than half of the ribosome is RNA, and it is this RNA, not a protein, that makes the bonds. This is a human ribosome from a cryo-electron microscopy study, with one transfer RNA on its way out.",
+   "facts": [
+    [
+     "~80",
+     "proteins in a human ribosome"
+    ],
+    [
+     "4",
+     "ribosomal RNA strands: 28S, 5.8S, 5S and 18S"
+    ],
+    [
+     "~5",
+     "amino acids added per second"
+    ],
+    [
+     "~10 million",
+     "ribosomes in a growing human cell"
+    ]
+   ],
+   "parent": "cell",
+   "children": [
+    "trna"
+   ],
+   "anim": "spin",
+   "labels": [
+    {
+     "text": "Large subunit (60S): joins the amino acids",
+     "pos": [
+      -0.6658,
+      0.3658,
+      0.1203
+     ]
+    },
+    {
+     "text": "Small subunit (40S): reads the messenger RNA",
+     "pos": [
+      0.7605,
+      0.5654,
+      0.3867
+     ]
+    },
+    {
+     "text": "Exit tunnel: the new protein comes out here",
+     "pos": [
+      -0.8588,
+      -0.4993,
+      0.4618
+     ]
+    },
+    {
+     "text": "A transfer RNA leaving",
+     "pos": [
+      0.1164,
+      -0.1837,
+      0.3984
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "large_rrna",
+     "text": "28S, 5.8S and 5S ribosomal RNA (large subunit)"
+    },
+    {
+     "name": "large_proteins",
+     "text": "Large-subunit proteins (~47)"
+    },
+    {
+     "name": "small_rrna",
+     "text": "18S ribosomal RNA (small subunit)"
+    },
+    {
+     "name": "small_proteins",
+     "text": "Small-subunit proteins (~33)"
+    },
+    {
+     "name": "trna_e",
+     "text": "Transfer RNA leaving (E site)"
+    }
+   ]
   }
  ]
 }

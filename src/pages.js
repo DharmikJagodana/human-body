@@ -9,7 +9,7 @@
 // Each builder returns { title, h1, description, trail: [[name, url]…], html } (html without the trail).
 import { t, tx, N_, num, LANGS, getLang, DEFAULT } from './i18n/index.js';
 import { href } from './router.js';
-import { tr, sizeText, ltr, LEVEL_NAME } from './data.js';
+import { tr, sizeText, ltr, LEVEL_NAME, TOURS } from './data.js';
 import { TERMS, modelLink, relatedTerms } from './glossary.js';
 import { READY } from './lessons/ready.js';
 import { MOLS, MOL_FAMILIES, molById, molForTerm } from './molecules.js';
@@ -134,6 +134,8 @@ function moleculesHub() {
     + `<p>${a(href('elements'), t('elements.title'))} · ${a(href('glossary'), t('gloss.title'))}</p>`;
   return { title: t('mols.page_title'), h1, description: t('mols.description'), trail, html };
 }
+// molecules a tour shows without stopping at their model (messenger RNA has none of its own)
+const MOL_TOURS = { mrna: ['protein'] };
 function moleculePage(items, id) {
   const m = molById(id);
   if (!m) return null;
@@ -147,6 +149,8 @@ function moleculePage(items, id) {
   html += `<h2>${esc(t('mols.h_faq'))}</h2><div class="mol-faq">${m.q.map(([q, ans]) => `<h3>${esc(t(q))}</h3>${p(ans)}`).join('')}</div>`;   // i18n-ignore: markup, its text comes from t()
   const it = m.model && items[m.model];
   if (it) html += `<h2>${esc(t('mols.h_3d'))}</h2><p>${a(href('explore', m.model), tr(it, 'title'))} · ${esc(t(LEVEL_NAME[it.level]))} · ${esc(sizeOf(it))}</p>`;
+  const tours = TOURS.filter(x => x.chain.includes(m.model) || (MOL_TOURS[m.id] || []).includes(x.id));
+  if (tours.length) html += `<p>${esc(t('mols.tours'))}</p><ul>${tours.map(x => `<li>${a(href('tour', x.id), tx(x.title))}</li>`).join('')}</ul>`;   // i18n-ignore: markup, its text comes from t()
   const T = m.term && TERMS.find(x => x[0] === m.term);
   if (T) html += `<p>${esc(t('mols.in_glossary', { term: '\u0001' })).replace('\u0001', a(href('glossary', T[0]), t(T[2])))}</p>`;
   html += `<h2>${esc(t('mols.h_related'))}</h2><ul>${m.rel.map(r => `<li>${a(href('molecules', r), t(molById(r).name))}</li>`).join('')}</ul>`

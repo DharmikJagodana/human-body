@@ -385,4 +385,17 @@ export const TOURS = [
       antibody: 'Each antibody catches two copies of the germ\'s antigen and flags it for immune cells to eat.',
       atom_S: 'The four chains of an antibody are held together by bonds between sulfur atoms.',
     } },
+  { id: 'protein', title: 'Making a protein', blurb: 'Gene → messenger RNA → ribosome → transfer RNA → a folded protein.',
+    intro: 'Every protein in your body is built from a recipe in your DNA. A gene is copied into messenger RNA, the copy travels to a ribosome, transfer RNAs bring amino acids in the order the code asks for, and the finished chain folds into its working shape. A human cell can make a protein of a few hundred amino acids in about a minute.',
+    chain: ['body', 'cell', 'nucleosome', 'dna', 'ribosome', 'trna', 'alanine', 'insulin'],
+    story: {
+      body: 'Your body makes millions of new protein molecules every second: to grow, to heal and to replace old ones. Follow one from its recipe to its working shape.',
+      cell: 'The recipe sits in the nucleus, in the DNA. Proteins are made outside it, in the cytoplasm, by millions of ribosomes, some floating free and some on the rough endoplasmic reticulum.',
+      nucleosome: 'Each cell holds about 2 metres of DNA, wound around histone proteins like thread on spools. To read a gene, the cell first loosens the spools around it.',
+      dna: 'An enzyme, RNA polymerase, unzips the two strands and copies one of them into messenger RNA, base by base, with U in place of T. The copy is trimmed and leaves the nucleus through a pore.',
+      ribosome: 'A ribosome clamps onto the messenger RNA and reads it three bases, one codon, at a time. Its two subunits move along the RNA, and the growing chain leaves through a tunnel in the large one.',
+      trna: 'For each codon, a transfer RNA with the matching anticodon brings the right amino acid. The ribosome joins it to the chain and the empty tRNA leaves, about five times a second.',
+      alanine: 'Amino acids are the beads on the chain. There are 20 kinds, each with the same backbone and a different side chain; alanine\'s side chain is a single methyl group.',
+      insulin: 'The finished chain folds into its shape, helped by chaperones, and some are trimmed. Insulin is made as one chain, folded, joined by sulfur bridges and cut into two chains before it is released.',
+    } },
 ];

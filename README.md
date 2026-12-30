@@ -21,7 +21,7 @@ It runs in any modern browser, on a phone or a classroom projector, with nothing
 
 | | |
 | --- | --- |
-| **88** 3D models | 1 body · 17 organs · 16 tissues · 18 cells · 29 molecules · 7 atoms |
+| **89** 3D models | 1 body · 17 organs · 16 tissues · 18 cells · 30 molecules · 7 atoms |
 | **2,221** anatomical parts | every bone, muscle, vessel and nerve, each one tappable and named |
 | **8** guided tours | each starts with the whole body and ends at an atom |
 | **10 orders of magnitude** | from ×1 (1.7 m) down to ×10¹⁰ (about 0.1 nm) |
@@ -113,10 +113,11 @@ Each tour flies through one process from the whole body down to an atom, playing
 | [A thought](https://human-body.dharmikjagodana.com/#tour-thought) | brain → neuron → synapse → potassium channel → oxygen |
 | [Blood sugar control](https://human-body.dharmikjagodana.com/#tour-sugar) | pancreas → islet → insulin → sulfur |
 | [Taking a step](https://human-body.dharmikjagodana.com/#tour-walk) | leg → muscle fibre → sarcomere → actin → nitrogen |
+| [Making a protein](https://human-body.dharmikjagodana.com/tour/protein/) | cell → nucleosome → DNA → ribosome → transfer RNA → amino acid → insulin |
 
 ### Browse everything in the library
 
-All 88 models, grouped by scale, with search and filters.
+All 89 models, grouped by scale, with search and filters.
 
 ![The library: every model as a card, grouped from whole body to atoms](docs/screenshots/library.webp)
 
@@ -286,7 +287,7 @@ very welcome by pull request.
 - Molecular structures: RCSB Protein Data Bank (CC0 1.0): 4HHB (Fermi et al.), 1MBN (Watson), 1BNA (Drew et al.),
   1AOI (Luger et al.), 1BKV, 1ATN (Kabsch et al.), 2MYS (Rayment et al.), 4INS (Baker et al.), 1J4N (Sui et al.),
   1BL8 (Doyle et al.), 3WGU (Kanai et al.), 5ARA (Zhou et al.), 1IGT (Harris et al.), 1EHZ (Shi & Moore),
-  3TNU (Lee et al.); small molecules from RCSB ideal ligand coordinates (GLC, ATP, HEM, FRU, SUC, LAT, CLR, TGL,
+  3TNU (Lee et al.), 6QZP (Natchiar et al.); small molecules from RCSB ideal ligand coordinates (GLC, ATP, HEM, FRU, SUC, LAT, CLR, TGL,
   HXA, ALA, PCW, ASC).
 - Typefaces: Young Serif, Atkinson Hyperlegible Next and IBM Plex Mono (SIL Open Font License).
 

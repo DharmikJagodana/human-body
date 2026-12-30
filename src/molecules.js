@@ -33,7 +33,7 @@ export const MOLS = [
     f: [N_('mol.trna.f1'), N_('mol.trna.f2'), N_('mol.trna.f3')],
     t: [],
     q: [[N_('mol.trna.q1'), N_('mol.trna.a1')], [N_('mol.trna.q2'), N_('mol.trna.a2')]] },
-  { id: 'rrna', fam: 'genes', model: null, term: 'ribosome', rel: ['rna', 'trna', 'mrna'],
+  { id: 'rrna', fam: 'genes', model: 'ribosome', term: 'ribosome', rel: ['rna', 'trna', 'mrna'],
     name: N_('mol.rrna.name'), lead: N_('mol.rrna.lead'), what: N_('mol.rrna.what'), does: N_('mol.rrna.does'), from: N_('mol.rrna.from'),
     f: [N_('mol.rrna.f1'), N_('mol.rrna.f2'), N_('mol.rrna.f3')],
     t: [],

@@ -1876,6 +1876,54 @@ def build_keratin():
         parent='skin', children=[], anim='spin'))
 
 
+# ---------------------------------------------------------------------- ribosome
+def build_ribosome():
+    clear()
+    m = Model('ribosome')
+    A = read_atoms('6QZP')
+    poly = sel(A, poly=True)
+    rrna_l = {'L5', 'L7', 'L8'}
+    big_r = [a for a in poly if a['chain'] in rrna_l]
+    big_p = [a for a in poly if a['chain'][0] == 'L' and a['chain'] not in rrna_l]
+    small_r = [a for a in poly if a['chain'] == 'S2']
+    trna = [a for a in poly if a['chain'] == 'S6']
+    small_p = [a for a in poly if a['chain'][0] == 'S' and a['chain'] not in ('S2', 'S6')]
+    L, S = arr(big_r + big_p).mean(0), arr(small_r + small_p).mean(0)
+    c, vt = pca_axes(arr(poly))
+    d = unit(L - S)
+    up = vt[0] - np.dot(vt[0], d) * d
+    fr = Frame(c, make_R(up, side=-d))   # small subunit on the right, large on the left, seen across the interface
+    E = 1.6
+    G = [Group('large_rrna', '28S, 5.8S and 5S ribosomal RNA (large subunit)', '#e9a64a', big_r, mode='blob', extra=E, smooth=2),
+         Group('large_proteins', 'Large-subunit proteins (~47)', '#c9663a', big_p, mode='blob', extra=E, smooth=2),
+         Group('small_rrna', '18S ribosomal RNA (small subunit)', '#f2d27a', small_r, mode='blob', extra=E, smooth=2),
+         Group('small_proteins', 'Small-subunit proteins (~33)', '#5f9fd6', small_p, mode='blob', extra=E, smooth=2),
+         Group('trna_e', 'Transfer RNA leaving (E site)', '#9b6fc4', trna, mode='blob', extra=E, smooth=2)]
+    out = build_groups(G, fr, budget=118000, voxel_blob=2.4)
+    for g in G:
+        m.part(g.name, g.text)
+    allx = np.concatenate([x for _, x in out.values()])
+    lx = np.concatenate([out['large_rrna'][1], out['large_proteins'][1]])
+    sx = np.concatenate([out['small_rrna'][1], out['small_proteins'][1]])
+    dl = unit(lx.mean(0) - sx.mean(0))
+    m.label('Large subunit (60S): joins the amino acids', surf_point(lx, allx, direction=dl + np.array([0, -0.4, 0.8])))
+    m.label('Small subunit (40S): reads the messenger RNA', surf_point(sx, allx, direction=-dl + np.array([0, -0.4, 0.8])))
+    m.label('Exit tunnel: the new protein comes out here', surf_point(lx, allx, direction=dl + np.array([0, -0.3, -0.5])))
+    tx = out['trna_e'][1]
+    m.label('A transfer RNA leaving', tx.mean(0) + np.array([0, -1, 0]) * (np.abs(allx[:, 1]).max() + 4 - abs(tx.mean(0)[1])))
+    finish_macro(m, out, '6QZP', 'Ribosome (human, 80S)', '~{nm} nm across, 4 RNA strands and ~80 proteins, ~{atoms} heavy atoms', dict(
+        summary=('The ribosome is the protein factory of every cell. It reads messenger RNA three bases (one codon) at a '
+                 'time, while transfer RNAs bring the matching amino acids. The large subunit links each new amino acid '
+                 'to the growing chain, and the new protein leaves through a tunnel in it. More than half of the '
+                 'ribosome is RNA, and it is this RNA, not a protein, that makes the bonds. This is a human ribosome '
+                 'from a cryo-electron microscopy study, with one transfer RNA on its way out.'),
+        facts=[['~80', 'proteins in a human ribosome'],
+               ['4', 'ribosomal RNA strands: 28S, 5.8S, 5S and 18S'],
+               ['~5', 'amino acids added per second'],
+               ['~10 million', 'ribosomes in a growing human cell']],
+        parent='cell', children=['trna'], anim='spin'), protein_xyz=allx)
+
+
 SMALL = {
     'glucose': lambda: small_molecule('glucose', 'GLC_ideal.sdf', 'Glucose', glucose_groups, dict(
         size='~{nm} nm across, C₆H₁₂O₆, {n} atoms', source='RCSB ideal coordinates (GLC, α-D-glucose)',
@@ -2014,7 +2062,7 @@ BUILDERS = [('water', build_water), ('glucose', SMALL['glucose']), ('atp', SMALL
             ('k_channel', build_k_channel), ('aquaporin', build_aquaporin), ('nucleosome', build_nucleosome),
             ('antibody', build_antibody), ('myosin', build_myosin), ('na_k_pump', build_na_k_pump),
             ('atp_synthase', build_atp_synthase), ('rhodopsin', build_rhodopsin),
-            ('trna', build_trna), ('keratin', build_keratin)] + [
+            ('trna', build_trna), ('keratin', build_keratin), ('ribosome', build_ribosome)] + [
             (k, SMALL[k]) for k in ('fructose', 'sucrose', 'lactose', 'cholesterol', 'triglyceride', 'dha', 'alanine', 'phospholipid', 'vitamin_c')]
 
 
