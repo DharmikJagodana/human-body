@@ -28,6 +28,9 @@ const ORGAN_KIDS = {
   pancreas: ['pancreatic_islet'], spleen: ['spleen_pulp', 'blood'], small_intestine: ['villus', 'enterocyte'],
   large_intestine: ['colon_crypt'], brain: ['neuron', 'synapse'], eye: ['retina', 'neuron'], larynx: ['skeletal_fiber'],
   leg: ['skeletal_fiber', 'bone', 'nmj', 'artery_wall'], arm: ['skeletal_fiber', 'bone', 'nmj'], skull: ['bone'], mouth: ['bone'],
+  hand: ['bone', 'skeletal_fiber', 'nmj'], foot: ['bone', 'skeletal_fiber', 'nmj'], spine: ['bone', 'neuron'], ribcage: ['bone', 'collagen'],
+  pelvis: ['bone'], diaphragm: ['skeletal_fiber', 'nmj'], tongue: ['skeletal_fiber'], trachea: ['alveolus'], thymus: ['lymphocyte'],
+  bladder: ['aquaporin'], gallbladder: ['hepatocyte', 'cholesterol'], male_reproductive: ['cell'],
   body: ['skin', 'blood', 'cell'],
 };
 export const ELEMENTS = {

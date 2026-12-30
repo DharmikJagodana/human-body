@@ -22,10 +22,10 @@ export const TERMS = [
   ['heme', 'heme', N_('gloss.heme'), N_('gloss.heme_def'), N_('gloss.heme_forms')],
   ['alveolus', 'alveolus', N_('gloss.alveolus'), N_('gloss.alveolus_def'), N_('gloss.alveolus_forms')],
   ['bronchi', 'lungs', N_('gloss.bronchi'), N_('gloss.bronchi_def'), N_('gloss.bronchi_forms')],
-  ['trachea', 'lungs', N_('gloss.trachea'), N_('gloss.trachea_def'), N_('gloss.trachea_forms')],
-  ['diaphragm', 'lungs', N_('gloss.diaphragm'), N_('gloss.diaphragm_def'), N_('gloss.diaphragm_forms')],
+  ['trachea', 'trachea', N_('gloss.trachea'), N_('gloss.trachea_def'), N_('gloss.trachea_forms')],
+  ['diaphragm', 'diaphragm', N_('gloss.diaphragm'), N_('gloss.diaphragm_def'), N_('gloss.diaphragm_forms')],
   ['surfactant', 'alveolus', N_('gloss.surfactant'), N_('gloss.surfactant_def'), N_('gloss.surfactant_forms')],
-  ['oesophagus', 'stomach', N_('gloss.oesophagus'), N_('gloss.oesophagus_def'), N_('gloss.oesophagus_forms')],
+  ['oesophagus', 'oesophagus', N_('gloss.oesophagus'), N_('gloss.oesophagus_def'), N_('gloss.oesophagus_forms')],
   ['duodenum', 'small_intestine', N_('gloss.duodenum'), N_('gloss.duodenum_def'), N_('gloss.duodenum_forms')],
   ['villus', 'villus', N_('gloss.villus'), N_('gloss.villus_def'), N_('gloss.villus_forms')],
   ['bile', 'liver', N_('gloss.bile'), N_('gloss.bile_def'), N_('gloss.bile_forms')],
@@ -92,14 +92,14 @@ export const TERMS = [
   ['skull', 'skull', N_('gloss.skull'), N_('gloss.skull_def'), null],
   ['mandible', 'skull', N_('gloss.mandible'), N_('gloss.mandible_def'), N_('gloss.mandible_forms'), 'Mandible'],   // i18n-ignore: a BodyParts3D part name (they stay in English)
   ['maxilla', 'skull', N_('gloss.maxilla'), N_('gloss.maxilla_def'), N_('gloss.maxilla_forms'), 'Right_maxilla'],
-  ['vertebra', 'body', N_('gloss.vertebra'), N_('gloss.vertebra_def'), N_('gloss.vertebra_forms')],
-  ['rib', 'body', N_('gloss.rib'), N_('gloss.rib_def'), N_('gloss.rib_forms')],
-  ['sternum', 'body', N_('gloss.sternum'), N_('gloss.sternum_def'), N_('gloss.sternum_forms')],
+  ['vertebra', 'spine', N_('gloss.vertebra'), N_('gloss.vertebra_def'), N_('gloss.vertebra_forms')],
+  ['rib', 'ribcage', N_('gloss.rib'), N_('gloss.rib_def'), N_('gloss.rib_forms')],
+  ['sternum', 'ribcage', N_('gloss.sternum'), N_('gloss.sternum_def'), N_('gloss.sternum_forms')],
   ['bone_marrow', 'bone', N_('gloss.bone_marrow'), N_('gloss.bone_marrow_def'), N_('gloss.bone_marrow_forms')],
   ['incisor', 'mouth', N_('gloss.incisor'), N_('gloss.incisor_def'), N_('gloss.incisor_forms'), 'Right_upper_central_secondary_incisor_tooth'],
   ['canine_tooth', 'mouth', N_('gloss.canine_tooth'), N_('gloss.canine_tooth_def'), N_('gloss.canine_tooth_forms'), 'Right_upper_secondary_canine_tooth'],
   ['molar', 'mouth', N_('gloss.molar'), N_('gloss.molar_def'), N_('gloss.molar_forms'), 'Right_upper_first_secondary_molar_tooth'],
-  ['tongue', 'mouth', N_('gloss.tongue'), N_('gloss.tongue_def'), null, 'Tongue'],   // i18n-ignore: a BodyParts3D part name (they stay in English)
+  ['tongue', 'tongue', N_('gloss.tongue'), N_('gloss.tongue_def'), null, 'Tongue'],   // i18n-ignore: a BodyParts3D part name (they stay in English)
   ['skeletal_muscle', 'skeletal_fiber', N_('gloss.skeletal_muscle'), N_('gloss.skeletal_muscle_def'), N_('gloss.skeletal_muscle_forms')],
   ['cardiac_muscle', 'cardiomyocyte', N_('gloss.cardiac_muscle'), N_('gloss.cardiac_muscle_def'), N_('gloss.cardiac_muscle_forms')],
   ['smooth_muscle', 'artery_wall', N_('gloss.smooth_muscle'), N_('gloss.smooth_muscle_def'), N_('gloss.smooth_muscle_forms')],
@@ -136,11 +136,11 @@ export const TERMS = [
   ['larynx', 'larynx', N_('gloss.larynx'), N_('gloss.larynx_def'), N_('gloss.larynx_forms')],
   ['epiglottis', 'larynx', N_('gloss.epiglottis'), N_('gloss.epiglottis_def'), N_('gloss.epiglottis_forms'), 'Epiglottis'],   // i18n-ignore: a BodyParts3D part name (they stay in English)
   ['vocal_cords', 'larynx', N_('gloss.vocal_cords'), N_('gloss.vocal_cords_def'), N_('gloss.vocal_cords_forms'), 'Right_vocal_ligament'],
-  ['thyroid', 'larynx', N_('gloss.thyroid'), N_('gloss.thyroid_def'), N_('gloss.thyroid_forms'), 'Thyroid_gland'],
+  ['thyroid', 'thyroid', N_('gloss.thyroid'), N_('gloss.thyroid_def'), N_('gloss.thyroid_forms'), 'Thyroid_gland'],
   ['stomach', 'stomach', N_('gloss.stomach'), N_('gloss.stomach_def'), null, 'Stomach'],   // i18n-ignore: a BodyParts3D part name (they stay in English)
   ['liver', 'liver', N_('gloss.liver'), N_('gloss.liver_def'), null, 'Liver'],   // i18n-ignore: a BodyParts3D part name (they stay in English)
-  ['gallbladder', 'liver', N_('gloss.gallbladder'), N_('gloss.gallbladder_def'), N_('gloss.gallbladder_forms'), 'Gallbladder'],   // i18n-ignore: a BodyParts3D part name (they stay in English)
-  ['bile_duct', 'liver', N_('gloss.bile_duct'), N_('gloss.bile_duct_def'), N_('gloss.bile_duct_forms'), 'Common_hepatic_duct'],
+  ['gallbladder', 'gallbladder', N_('gloss.gallbladder'), N_('gloss.gallbladder_def'), N_('gloss.gallbladder_forms'), 'Gallbladder'],   // i18n-ignore: a BodyParts3D part name (they stay in English)
+  ['bile_duct', 'gallbladder', N_('gloss.bile_duct'), N_('gloss.bile_duct_def'), N_('gloss.bile_duct_forms'), 'Common_hepatic_duct'],
   ['portal_vein', 'liver', N_('gloss.portal_vein'), N_('gloss.portal_vein_def'), N_('gloss.portal_vein_forms'), 'Hepatic_portal_vein'],
   ['hepatocyte', 'hepatocyte', N_('gloss.hepatocyte'), N_('gloss.hepatocyte_def'), N_('gloss.hepatocyte_forms')],
   ['liver_lobule', 'liver_lobule', N_('gloss.liver_lobule'), N_('gloss.liver_lobule_def'), N_('gloss.liver_lobule_forms')],
@@ -159,9 +159,9 @@ export const TERMS = [
   ['islet', 'pancreatic_islet', N_('gloss.islet'), N_('gloss.islet_def'), N_('gloss.islet_forms')],
   ['glucagon', 'pancreatic_islet', N_('gloss.glucagon'), N_('gloss.glucagon_def'), N_('gloss.glucagon_forms')],
   ['kidney', 'kidneys', N_('gloss.kidney'), N_('gloss.kidney_def'), null, 'Right_kidney'],
-  ['bladder', 'kidneys', N_('gloss.bladder'), N_('gloss.bladder_def'), N_('gloss.bladder_forms'), 'Urinary_bladder'],
-  ['urethra', 'kidneys', N_('gloss.urethra'), N_('gloss.urethra_def'), N_('gloss.urethra_forms'), 'Urethra'],   // i18n-ignore: a BodyParts3D part name (they stay in English)
-  ['adrenal_gland', 'kidneys', N_('gloss.adrenal_gland'), N_('gloss.adrenal_gland_def'), N_('gloss.adrenal_gland_forms'), 'Right_adrenal_gland'],
+  ['bladder', 'bladder', N_('gloss.bladder'), N_('gloss.bladder_def'), N_('gloss.bladder_forms'), 'Urinary_bladder'],
+  ['urethra', 'bladder', N_('gloss.urethra'), N_('gloss.urethra_def'), N_('gloss.urethra_forms'), 'Urethra'],   // i18n-ignore: a BodyParts3D part name (they stay in English)
+  ['adrenal_gland', 'adrenal_glands', N_('gloss.adrenal_gland'), N_('gloss.adrenal_gland_def'), N_('gloss.adrenal_gland_forms'), 'Right_adrenal_gland'],
   ['urine', 'kidneys', N_('gloss.urine'), N_('gloss.urine_def'), N_('gloss.urine_forms')],
   ['podocyte', 'podocyte', N_('gloss.podocyte'), N_('gloss.podocyte_def'), N_('gloss.podocyte_forms')],
   ['cerebrum', 'brain', N_('gloss.cerebrum'), N_('gloss.cerebrum_def'), N_('gloss.cerebrum_forms')],

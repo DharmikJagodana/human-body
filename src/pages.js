@@ -26,17 +26,17 @@ const home = () => [t('seo.home'), href('home')];
 /** The models that belong to each system, organ first, then down to its cells and molecules. */
 export const SYSTEM_MODELS = {
   skin: ['skin', 'cell', 'collagen'],
-  skeleton: ['skull', 'mouth', 'arm', 'leg', 'bone', 'collagen'],
-  muscles: ['arm', 'leg', 'skeletal_fiber', 'sarcomere', 'nmj', 'actin', 'myosin', 'myoglobin'],
+  skeleton: ['skull', 'spine', 'ribcage', 'pelvis', 'mouth', 'arm', 'hand', 'leg', 'foot', 'bone', 'collagen'],
+  muscles: ['arm', 'hand', 'leg', 'foot', 'diaphragm', 'tongue', 'skeletal_fiber', 'sarcomere', 'nmj', 'actin', 'myosin', 'myoglobin'],
   arteries: ['heart', 'artery_wall', 'capillary', 'blood'],
   veins: ['heart', 'capillary', 'blood', 'rbc'],
   nervous: ['brain', 'eye', 'ear', 'neuron', 'synapse', 'retina', 'organ_of_corti', 'na_k_pump', 'k_channel', 'rhodopsin'],
-  digestive: ['mouth', 'stomach', 'liver', 'pancreas', 'small_intestine', 'large_intestine', 'gastric_pit', 'parietal_cell', 'liver_lobule', 'hepatocyte', 'villus', 'enterocyte', 'colon_crypt', 'glucose'],
-  respiratory: ['lungs', 'larynx', 'alveolus', 'capillary', 'hemoglobin'],
+  digestive: ['mouth', 'tongue', 'oesophagus', 'stomach', 'liver', 'gallbladder', 'pancreas', 'small_intestine', 'large_intestine', 'gastric_pit', 'parietal_cell', 'liver_lobule', 'hepatocyte', 'villus', 'enterocyte', 'colon_crypt', 'glucose'],
+  respiratory: ['lungs', 'trachea', 'diaphragm', 'larynx', 'alveolus', 'capillary', 'hemoglobin'],
   heart: ['heart', 'cardiomyocyte', 'blood', 'capillary'],
-  urinary: ['kidneys', 'glomerulus', 'podocyte', 'aquaporin'],
-  lymphoid: ['spleen', 'spleen_pulp', 'larynx', 'pancreatic_islet', 'insulin', 'lymphocyte', 'antibody'],
-  reproductive: ['body'],
+  urinary: ['kidneys', 'bladder', 'adrenal_glands', 'glomerulus', 'podocyte', 'aquaporin'],
+  lymphoid: ['spleen', 'thymus', 'thyroid', 'adrenal_glands', 'spleen_pulp', 'larynx', 'pancreatic_islet', 'insulin', 'lymphocyte', 'antibody'],
+  reproductive: ['male_reproductive'],
 };
 const SYSTEM_ABOUT = {
   skin: N_('systems.about_skin'), skeleton: N_('systems.about_skeleton'), muscles: N_('systems.about_muscles'), arteries: N_('systems.about_arteries'),

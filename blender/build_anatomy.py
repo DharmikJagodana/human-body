@@ -5,6 +5,7 @@ Real whole-body anatomy from BodyParts3D (DBCLS, CC BY 4.0), assembled in Blende
 
 Run first (once):   python3 -I tools/index_bodyparts.py && python3 -I tools/classify_bodyparts.py
 Then:  /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python blender/build_anatomy.py
+Only some organs, from the saved full-body file:  ANAT_ORGANS=thymus,hand Blender -b --factory-startup --python blender/build_anatomy.py
 
 Produces
   blender/output/human_body_full.blend   every part at full resolution, one collection per body system
@@ -364,10 +365,33 @@ def organ_groups():
            and side_r(o) and id(o) not in in_arm and not re.search(HAND + '|' + PELVIC, L(o))]
     mouth = R(r'tooth|tongue|gingiva|mandible|maxilla|palatine bone|hyoid bone')
     skull = R(r'^(frontal|occipital|sphenoid|ethmoid)( bone)?$|^(left|right) (parietal|temporal|zygomatic|nasal|maxilla|lacrimal|palatine|inferior nasal concha)( bone)?$|^mandible$|^vomer$|tooth')
+    # organs of their own that the groups above only show as part of something bigger
+    limb_x = lambda o: centroid(o).x
+    trachea = R(r'^trachea$|main bronchus|bronchial tree|^bronchial (artery|branch)')
+    diaphragm = R(r'^diaphragm$|phrenic')
+    thyroid = R(r'thyroid gland|thyroid artery|^thyroid cartilage$|^cricoid cartilage$|cricothyroid')
+    thymus = R(r'thymus')
+    tongue = R(r'^tongue$|genioglossus|hyoglossus|geniohyoid|mylohyoid|sublingual gland|^hyoid bone$')
+    oesophagus = R(r'^esophagus$|pharyngeal constrictor|palatopharyngeus|pharyngeal raphe|stylopharyngeus|salpingopharyngeus|esophageal artery|oesophageal branches')
+    gall = R(r'gallbladder|cystic duct|hepatic duct|biliary tree|bile duct|cystic artery')
+    adrenal = R(r'adrenal gland|suprarenal (artery|vein)')
+    bladder = R(r'urinary bladder|ureter$|^urethra$')
+    male = [o for o in objs if S(o) == 'reproductive'] + R(r'^urethra$|testicular (artery|vein)|of penis')
+    spine = R(r'vertebra$|^atlas$|^axis$|^sacrum$|^coccyx$|intervertebral dis[ck]', ('skeleton',))
+    ribcage = R(r'\brib$|costal cartilage|^body of sternum$|^manubrium$|^xiphoid process$|thoracic vertebra$|intervertebral disk of .*thoracic', ('skeleton',))
+    pelvis = R(r'hip bone|^sacrum$|^coccyx$|levator ani|coccygeus')
+    # the right hand hangs beside the thigh: below the wrist (the scaphoid sits at ~0.88 m) and outside the leg
+    # and nothing that reaches far up the forearm or the shin (long muscles and vessels that only centre low)
+    top = lambda o: bounds([o])[1].z
+    hand = [o for o in objs if S(o) in limb_sys and limb_x(o) < -0.19 and 0.6 < centroid(o).z < 0.895 and top(o) < 0.93 and not re.search(r'\bleft\b', L(o))]
+    foot = [o for o in objs if S(o) in limb_sys and limb_x(o) < -0.02 and centroid(o).z < 0.085 and top(o) < 0.13 and not re.search(r'\bleft\b|metacarpal', L(o))]
     u = lambda x: list(dict.fromkeys(x))
     return {'heart': u(heart + great), 'brain': u(head + cer_art), 'lungs': u(lungs), 'larynx': u(larynx), 'liver': u(liver),
             'stomach': u(stomach), 'pancreas': u(pancreas), 'spleen': u(spleen), 'small_intestine': u(small),
-            'large_intestine': u(large), 'kidneys': u(kid), 'eye': eye, 'skull': u(skull), 'mouth': u(mouth), 'arm': u(arm), 'leg': leg}
+            'large_intestine': u(large), 'kidneys': u(kid), 'eye': eye, 'skull': u(skull), 'mouth': u(mouth), 'arm': u(arm), 'leg': leg,
+            'trachea': u(trachea), 'diaphragm': u(diaphragm), 'thyroid': u(thyroid), 'thymus': u(thymus), 'tongue': u(tongue),
+            'oesophagus': u(oesophagus), 'gallbladder': u(gall), 'adrenal_glands': u(adrenal), 'bladder': u(bladder),
+            'male_reproductive': u(male), 'spine': u(spine), 'ribcage': u(ribcage), 'pelvis': u(pelvis), 'hand': u(hand), 'foot': u(foot)}
 
 ORGAN_INFO = {
     'heart': ('Heart', 'A fist-sized muscular pump in the middle of the chest, tilted to the left. Four chambers, four one-way valves and its own coronary arteries, shown with the great vessels leaving it.',
@@ -402,7 +426,41 @@ ORGAN_INFO = {
             [['~27', 'bones in each hand'], ['3', 'nerves run the hand: median, ulnar, radial'], ['~30', 'muscles move the hand and fingers'], ['~180°', 'shoulder elevation range']]),
     'leg': ('Right leg', 'Bones, muscles, arteries, veins and nerves of the right lower limb. The femur is the longest bone; the quadriceps and hamstrings move the knee; the calf muscles drive push-off.',
             [['~45–50 cm', 'femur length, adult'], ['~30', 'bones in each leg and foot'], ['~3×', 'body weight through the knee when walking'], ['~1 m', 'length of the sciatic nerve path']]),
+    'trachea': ('Windpipe and bronchi', 'The trachea is a tube about 10–12 cm long, held open by C-shaped rings of cartilage. At its lower end it splits into the left and right main bronchi, which branch again and again into the bronchial trees that carry air deep into each lung.',
+                [['~10–12 cm', 'trachea length, adult'], ['16–20', 'C-shaped cartilage rings'], ['~2 cm', 'trachea width'], ['~23', 'generations of branching down to the air sacs']]),
+    'diaphragm': ('Diaphragm', 'A dome of muscle and tendon between the chest and the abdomen. When it contracts it flattens, the chest gets taller and air is drawn into the lungs; when it relaxes, air flows out. Shown with the phrenic arteries and veins that supply it.',
+                  [['~75%', 'of the air moved in a quiet breath'], ['~1–2 cm', 'how far the dome drops in a quiet breath, up to ~10 cm in a deep one'], ['C3–C5', 'spinal nerve roots of the phrenic nerve that drives it'], ['3', 'large openings: for the aorta, the oesophagus and the inferior vena cava']]),
+    'thyroid': ('Thyroid gland', 'A butterfly-shaped gland wrapped around the front of the windpipe, just below the voice box. Its two lobes take up iodine from food to make the hormones T4 and T3, which set how fast cells all over the body use energy. The gland itself is reconstructed around the real cartilages and arteries.',
+                [['~15–25 g', 'thyroid mass, adult'], ['~80%', 'of its hormone output is T4; most of the rest is T3'], ['~150 µg', 'iodine an adult needs a day'], ['2', 'lobes joined by a narrow bridge, the isthmus']]),
+    'thymus': ('Thymus', 'A soft gland behind the breastbone where young T cells, a kind of white blood cell, mature. Each one is tested: cells that cannot recognise germs, or that would attack the body itself, are removed. It is largest around puberty and is then slowly replaced by fat.',
+               [['~30–40 g', 'mass around puberty, its largest'], ['~95%', 'of young T cells fail the tests and are removed'], ['2', 'lobes'], ['after puberty', 'it slowly turns to fat but keeps working at a lower level']]),
+    'tongue': ('Tongue', 'A muscular organ that moves food while you chew, pushes it back to swallow and shapes the sounds of speech. Its surface carries the taste buds. Shown with the muscles that anchor it to the jaw and to the hyoid bone, and the sublingual salivary glands beneath it.',
+               [['8', 'muscles in each half of the tongue'], ['~2,000–8,000', 'taste buds'], ['5', 'basic tastes: sweet, sour, salty, bitter, umami'], ['~10 cm', 'length, adult']]),
+    'oesophagus': ('Throat and oesophagus', 'Swallowing starts in the throat: three pairs of constrictor muscles squeeze food down past the windpipe. The oesophagus, a muscular tube about 25 cm long, then carries it through the diaphragm to the stomach in waves of contraction called peristalsis.',
+                   [['~25 cm', 'oesophagus length, adult'], ['~5–10 s', 'for swallowed food to reach the stomach'], ['3', 'pairs of throat constrictor muscles'], ['2', 'sphincters, one at each end, keep it closed between swallows']]),
+    'gallbladder': ('Gallbladder and bile ducts', 'A small pear-shaped sac under the liver that stores bile and concentrates it. After a fatty meal it squeezes the bile down the bile duct into the duodenum, where it helps break fat into tiny droplets. Shown with the bile-duct trees that drain the liver.',
+                    [['~7–10 cm', 'gallbladder length'], ['~30–50 mL', 'bile it holds'], ['~5–10×', 'how much it concentrates bile'], ['~10–15%', 'of adults in Western countries have gallstones']]),
+    'adrenal_glands': ('Adrenal glands', 'Two small glands, one on top of each kidney. The outer cortex makes cortisol, which helps the body handle stress, and aldosterone, which keeps salt and blood pressure in balance. The inner medulla releases adrenaline for the fight-or-flight response.',
+                       [['~4–5 g', 'each gland'], ['~5 cm', 'length of each gland'], ['3', 'layers in the cortex, each making different hormones'], ['~80%', "of the medulla's output is adrenaline"]]),
+    'bladder': ('Bladder, ureters and urethra', 'Each ureter carries urine from a kidney down to the bladder in small waves of muscle contraction. The bladder is a stretchy muscular bag that stores it until you choose to empty it through the urethra, which in this male body runs through the prostate and the penis.',
+                [['~400–600 mL', 'bladder capacity, adult'], ['~25–30 cm', 'length of each ureter'], ['~20 cm', 'urethra length in a man (about 4 cm in a woman)'], ['~1–5', 'waves a minute push urine down each ureter']]),
+    'male_reproductive': ('Male reproductive organs', 'The testes make sperm and the hormone testosterone. Sperm mature in the coiled epididymis, then travel up the deferent ducts to the prostate, where the seminal vesicles and the prostate add the fluid of semen. The dataset is of an adult male, so female organs are not shown.',
+                          [['~15–25 mL', 'volume of each testis'], ['~1,500', 'sperm made every second'], ['~20 g', 'prostate mass'], ['~2–3 °C', 'cooler than the body, the temperature sperm need']]),
+    'spine': ('Spine', 'A column of vertebrae that carries the head and trunk and protects the spinal cord in its canal. Seven cervical, twelve thoracic and five lumbar vertebrae sit on the sacrum, with a disc between each pair. The spinal cord and the small coccyx are not in the dataset.',
+              [['33', 'vertebrae at birth; about 26 bones in adults, after the sacrum and coccyx fuse'], ['7 · 12 · 5', 'cervical, thoracic and lumbar vertebrae'], ['~70 cm', 'length, adult man'], ['23', 'discs between the vertebrae']]),
+    'ribcage': ('Ribcage', 'Twelve pairs of ribs, the breastbone and the thoracic vertebrae form a cage that protects the heart and lungs and moves with every breath. The upper seven pairs join the breastbone directly through cartilage; the lowest two, the floating ribs, do not reach it.',
+                [['12', 'pairs of ribs'], ['7', 'pairs of true ribs joined straight to the breastbone'], ['2', 'pairs of floating ribs'], ['~20,000', 'breaths a day lift it']]),
+    'pelvis': ('Pelvis', 'Two hip bones and the sacrum form a strong ring that carries the weight of the upper body onto the legs and holds the bladder and rectum. A bowl of pelvic floor muscles closes it from below. A male pelvis is narrower and taller than a female one.',
+               [['3', 'bones fused into each hip bone: ilium, ischium and pubis'], ['~15–17 years', 'age when they finish fusing'], ['3', 'joints in the ring: 2 sacroiliac joints and the pubic symphysis'], ['~60%', 'of body weight (head, arms and trunk) rests on it when standing']]),
+    'hand': ('Right hand', 'Twenty-seven bones: eight in the wrist, five in the palm and fourteen in the fingers. Small muscles in the palm make fine movements, while strong forearm muscles pull on long tendons. The thumb can turn to touch each fingertip, which makes a precise grip possible.',
+             [['27', 'bones: 8 carpal, 5 metacarpal, 14 phalanges'], ['~34', 'muscles move the fingers and thumb, most of them in the forearm'], ['~17,000', 'touch receptors in the skin of the palm'], ['3', 'nerves run the hand: median, ulnar, radial']]),
+    'foot': ('Right foot', 'Twenty-six bones: seven in the ankle and heel, five in the middle of the foot and fourteen in the toes. Ligaments and muscles hold them in arches that act like springs, absorbing each step and helping push the body forward.',
+             [['26', 'bones: 7 tarsal, 5 metatarsal, 14 phalanges'], ['3', 'arches: medial, lateral and transverse'], ['~20', 'muscles inside the foot itself'], ['~1.2×', 'body weight through each foot at every walking step']]),
 }
+# the order organs are listed in: by body region, head to feet
+ORGAN_ORDER = ['brain', 'eye', 'skull', 'mouth', 'tongue', 'larynx', 'thyroid', 'oesophagus', 'heart', 'lungs', 'trachea', 'thymus', 'diaphragm',
+               'ribcage', 'liver', 'gallbladder', 'stomach', 'pancreas', 'spleen', 'small_intestine', 'large_intestine', 'kidneys',
+               'adrenal_glands', 'bladder', 'male_reproductive', 'spine', 'pelvis', 'arm', 'hand', 'leg', 'foot']
 SYS_INFO = {
     'skin': ('Skin', 'The largest organ: about 2 m² and ~4 kg, it waterproofs, protects, senses and cools the body.'),
     'skeleton': ('Skeleton', 'About 206 bones plus cartilage: the frame that supports, protects organs, stores calcium and makes blood cells in its marrow.'),
@@ -449,6 +507,7 @@ def main():
         t, summ, facts = ORGAN_INFO[k]
         cat['organs'].append({'id': k, 'file': fn, 'title': t, 'summary': summ, 'facts': facts, 'count': len(objs),
                               'min': to3(mn), 'max': to3(mx), 'parts': [o.name for o in objs]})
+    cat['organs'].sort(key=lambda o: ORGAN_ORDER.index(o['id']))
     # every part's name, system and centre is only needed by the 3D view, so it is a file of its own
     with open(os.path.join(OUT, 'catalog_parts.json'), 'w') as f:
         json.dump({'parts': cat.pop('parts')}, f, separators=(',', ':'))
@@ -456,4 +515,25 @@ def main():
         json.dump(cat, f, separators=(',', ':'))
     log('DONE', len(cat['parts']), 'parts')
 
-main()
+def organs_only(ids):
+    """Export only these organ groups from the saved full-body file and add them to catalog_anatomy.json
+    (the rest of the catalog is kept as it is; organs are listed in ORGAN_ORDER)."""
+    bpy.ops.wm.open_mainfile(filepath=FULL)
+    p = os.path.join(OUT, 'catalog_anatomy.json')
+    cat = json.load(open(p))
+    groups = organ_groups()
+    for k in ids:
+        objs = groups[k]
+        fn = f'organ_{k}.glb'
+        export(objs, fn)
+        mn, mx = bounds(objs)
+        t, summ, facts = ORGAN_INFO[k]
+        entry = {'id': k, 'file': fn, 'title': t, 'summary': summ, 'facts': facts, 'count': len(objs),
+                 'min': to3(mn), 'max': to3(mx), 'parts': [o.name for o in objs]}
+        cat['organs'] = [o for o in cat['organs'] if o['id'] != k] + [entry]
+        log(k, len(objs), 'parts')
+    cat['organs'].sort(key=lambda o: ORGAN_ORDER.index(o['id']))
+    with open(p, 'w') as f: json.dump(cat, f, separators=(',', ':'))
+
+ONLY = [s for s in os.environ.get('ANAT_ORGANS', '').split(',') if s]
+organs_only(ONLY) if ONLY else main()

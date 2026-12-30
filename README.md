@@ -21,7 +21,7 @@ It runs in any modern browser, on a phone or a classroom projector, with nothing
 
 | | |
 | --- | --- |
-| **89** 3D models | 1 body · 17 organs · 16 tissues · 18 cells · 30 molecules · 7 atoms |
+| **104** 3D models | 1 body · 32 organs · 16 tissues · 18 cells · 30 molecules · 7 atoms |
 | **2,221** anatomical parts | every bone, muscle, vessel and nerve, each one tappable and named |
 | **8** guided tours | each starts with the whole body and ends at an atom |
 | **10 orders of magnitude** | from ×1 (1.7 m) down to ×10¹⁰ (about 0.1 nm) |
@@ -117,7 +117,7 @@ Each tour flies through one process from the whole body down to an atom, playing
 
 ### Browse everything in the library
 
-All 89 models, grouped by scale, with search and filters.
+All 104 models, grouped by scale, with search and filters.
 
 ![The library: every model as a card, grouped from whole body to atoms](docs/screenshots/library.webp)
 
@@ -201,6 +201,12 @@ This writes:
 - `public/models/anat_<system>.glb`: decimated and Draco-compressed;
 - `public/models/organ_<organ>.glb`;
 - `public/models/catalog_anatomy.json`.
+
+To rebuild only some organs from the saved full-body file (seconds instead of the whole import):
+
+```bash
+ANAT_ORGANS=hand,foot blender -b --factory-startup --python blender/build_anatomy.py
+```
 
 ### Molecules, cells and tissues
 
